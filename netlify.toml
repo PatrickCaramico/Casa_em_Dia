@@ -1,0 +1,4 @@
+# Site do Netlify ligado ao repositório: publica só o app, sem testes nem ferramentas. Não há build: é uma cópia.
+[build]
+  command = "mkdir -p site && cp -r index.html sw.js manifest.json _headers css js fontes icones site/"
+  publish = "site"

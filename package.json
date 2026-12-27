@@ -1,0 +1,19 @@
+{
+  "name": "casa-em-dia",
+  "version": "1.0.0",
+  "description": "Casa em Dia: o quadro da casa que se organiza sozinho, em HTML, CSS e JavaScript puro",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:PatrickCaramico/Casa_em_Dia",
+  "scripts": {
+    "test": "node --test testes/*.test.mjs",
+    "servir": "node ferramentas/servir.mjs",
+    "marca": "node ferramentas/marca.mjs",
+    "navegador": "playwright test",
+    "capturas": "node ferramentas/capturas.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "axe-core": "4.14.1"
+  }
+}

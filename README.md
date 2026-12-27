@@ -1,0 +1,133 @@
+# Casa em Dia
+
+[![Testes](https://github.com/PatrickCaramico/Casa_em_Dia/actions/workflows/testes.yml/badge.svg)](https://github.com/PatrickCaramico/Casa_em_Dia/actions/workflows/testes.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-7B2FD6)](LICENSE)
+
+O quadro da casa que se organiza sozinho, para um casal dividir as tarefas pela **disponibilidade real de cada um**, e não por um 50/50 cego.
+
+Quem está de home office não vira o empregado da casa. Quem chega às 20h não encontra uma pilha de tarefas.
+Faz quem tem tempo e energia naquele momento, e o app compensa ao longo das semanas.
+
+HTML, CSS e JavaScript puro: sem instalação, sem login e sem servidor. Funciona sem internet, e nenhum dado sai do seu navegador.
+
+**[Abrir o Casa em Dia](https://patrickcaramico.github.io/Casa_em_Dia/)** no celular ou no computador.
+
+![Tela Hoje: a casa com uma janela acesa para cada tarefa feita e as tarefas de cada pessoa](docs/hoje.webp)
+
+Cada tarefa do dia é uma janela da casa. Concluir acende a luz, na cor de quem fez.
+
+<img src="docs/celular-hoje.webp" alt="Tela Hoje no celular" width="265"> <img src="docs/celular-opcoes.webp" alt="Opções de uma tarefa: quem fez, hoje não consigo, adiar, trocar e pular" width="265"> <img src="docs/celular-claro.webp" alt="Tema claro, com o motivo de cada escolha" width="265">
+
+![Semana: a divisão medida contra o combinado e a previsão dos próximos sete dias](docs/semana.webp)
+
+<img src="docs/celular-rotina.webp" alt="Rotina de uma pessoa, por dia e período" width="265"> <img src="docs/celular-mutirao.webp" alt="Mutirão antes da visita, dividido pelo tempo de cada um" width="265"> <img src="docs/celular-mes.webp" alt="Imagem com o resumo do mês" width="265">
+
+## Começar em um minuto
+
+1. Diga quem divide a casa e como é a semana de cada um.
+2. Desmarque, entre as 16 tarefas prontas, as que não fazem sentido.
+3. Combinem a divisão. O quadro já abre montado.
+
+No dia a dia, toque no botão grande para concluir. Se foi a outra pessoa, mais um toque no aviso corrige.
+Toque no nome da tarefa para ver o resto: *Hoje não consigo*, *Adiar*, *Trocar*, *Pular esta vez* e *Editar*.
+
+## Como o rodízio decide
+
+Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da última vez". Por trás dela:
+
+1. **Quem pode.** O dia tem quatro períodos: manhã, almoço, tarde e noite. Em cada um a pessoa está livre, em home office ou fora.
+   - *Home office* é horário protegido: só tarefas de até 15 minutos (dá para mudar), e no máximo um intervalo desses por período.
+   - Quem chega às 19h ou depois tem até 45 minutos naquela noite, sem nada pesado, e começa meia hora depois de chegar.
+   - Quem viaja ou está doente não recebe nada.
+2. **Quem está mais longe do combinado.** O esforço é medido em pontos: 1 ponto são 10 minutos de tarefa leve. Média pesa 1,5 e pesada pesa 2.
+   Contam as últimas quatro semanas, o que já está marcado e os favores em aberto.
+3. **Ajustes pequenos:** período preferido, quem fez por último e quanto cada um já tem no dia.
+4. **Teto do dia.** Se passaria do teto, a tarefa vai para outro dia, e a frase diz isso.
+
+**Exceções não viram dívida.** Se um viajou e o outro segurou a casa, aqueles dias não contam contra quem viajou: o rodízio retoma de onde parou.
+
+**Favores voltam.** Passar ou trocar uma vez gera um crédito, que dá prioridade à compensação nas próximas tarefas e some quando ela acontece.
+
+**Atraso não se multiplica.** Cada tarefa tem uma única ocorrência aberta. Dez dias sem varrer continuam sendo uma varrida.
+
+## O que mais ele faz
+
+- **Tenho 10 minutos:** diga o tempo e receba uma lista que cabe nele, começando pelo que atrasou.
+- **Vem visita:** um mutirão dividido pelo tempo de cada um, começando pelo que a visita vê.
+- **Manutenção:** filtro do ar, refil, extintor e backup ficam em uma tela própria, com a última vez e o vencimento.
+- **Projetos da casa:** materiais, custo e fotos de antes e depois.
+- **Histórico:** quem fez o quê, esforço por semana, o que mais atrasa e o resumo do mês em imagem ou texto.
+- **WhatsApp:** você escolhe o que entra e edita o texto antes de mandar.
+
+![Histórico: números do mês e esforço por semana](docs/historico.webp)
+
+## Avisos: o que ele faz e o que não faz
+
+Um app da web sem servidor não consegue garantir notificação quando está fechado, então ele não promete isso.
+
+- Ao abrir, a tela Hoje traz o resumo do dia, o que atrasou e a manutenção que está perto de vencer.
+- Em *Configurações → Lembretes no calendário*, ele gera um arquivo `.ics` com os próximos dias. Aí quem avisa é o calendário do celular.
+  O arquivo é um retrato do momento: se o quadro mudar bastante, exporte de novo.
+
+## Instalar no celular
+
+- **Android (Chrome):** abra o endereço, toque no menu de três pontinhos e em *Instalar app*.
+- **iPhone (Safari):** toque em *Compartilhar* e em *Adicionar à Tela de Início*.
+
+Abra uma vez com internet. Depois, funciona sem conexão. Quando sair uma versão nova, aparece um aviso, e ela só entra quando você tocar em *Atualizar* ou fechar o app.
+
+## Seus dados
+
+Ficam no navegador, neste endereço e neste aparelho. Limpar os dados do navegador apaga tudo, então vale baixar um backup de vez em quando em *Configurações*.
+
+- **Restaurar** pergunta se você quer só acrescentar o que falta ou substituir tudo, e avisa quando o arquivo é mais antigo que o que está no aparelho.
+- **Dois celulares ainda não se conversam.** Na 1.0 o mais simples é usar um aparelho como o quadro da casa, ou levar o backup de um para o outro.
+- As fotos dos projetos ficam só no aparelho e não entram no backup.
+
+Uma política de segurança na própria página impede o navegador de buscar ou enviar qualquer coisa para outro endereço.
+
+## Publicar a sua cópia
+
+**No computador, sem publicar:** baixe o repositório e abra o `index.html` com dois cliques. Só a instalação e o modo sem internet precisam de um endereço `http`.
+
+**GitHub Pages:** faça um fork, vá em *Settings → Pages* e escolha *Source: GitHub Actions*. Cada mudança na `main` publica sozinha.
+
+**Netlify:** em *Add new project*, ligue o seu repositório. O `netlify.toml` já diz o que publicar. Sem ligar ao GitHub, arraste a pasta do projeto para <https://app.netlify.com/drop>.
+
+## Para quem vai mexer no código
+
+Não há build: edite e recarregue. Os módulos são scripts comuns, para que o app também abra direto do disco.
+
+| Onde | O quê |
+|---|---|
+| `js/datas.js`, `js/recorrencia.js` | Calendário e quando cada tarefa volta |
+| `js/disponibilidade.js` | Rotina, exceções e o que cabe em cada período |
+| `js/equilibrio.js`, `js/rodizio.js` | Pontos, divisão combinada, escolha do responsável e previsão da semana |
+| `js/acoes.js`, `js/modos.js` | Concluir, adiar, trocar, créditos, dez minutos e mutirão |
+| `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
+| `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
+| `js/tela-*.js`, `js/ui.js`, `js/casa.js` | Telas, peças comuns e o desenho da casa |
+
+```bash
+npm test              # lógica, contraste dos temas e arquivos do modo sem internet; não precisa instalar nada
+npm install           # uma vez, só para os testes no navegador
+npm run navegador     # fluxos reais, acessibilidade (axe), sem internet e atualização
+npm run servir        # http://localhost:8080
+npm run marca         # depois de mudar qualquer arquivo do app: atualiza o sw.js
+```
+
+Na primeira vez, `npx playwright install chromium` baixa o navegador dos testes. Para usar o Edge ou o Chrome já instalado, defina `NAVEGADOR=msedge` ou `NAVEGADOR=chrome`.
+
+Os testes simulam semanas inteiras: com um em home office e o outro chegando às 20h, o esforço de cada um fica a menos de 5 pontos percentuais do combinado, e ninguém passa do teto do dia.
+
+Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, escreva no `CHANGELOG.md` e rode `npm run marca`.
+
+## Próximos passos
+
+- **Sincronizar os dois celulares**, opcional e com o quadro funcionando sem internet. Cada registro já tem identificador próprio, e o backup já sabe juntar dois quadros sem apagar nada.
+- **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
+- **Lista de mercado:** o que acabou na despensa e os materiais dos projetos em uma lista só.
+
+## Licença
+
+[MIT](LICENSE). As fontes Bricolage Grotesque e Figtree seguem a [SIL Open Font License](fontes/LICENCAS.txt).

@@ -1,0 +1,49 @@
+/* Refaz as capturas do README em docs/, com uma história inventada: npm run servir em um terminal e npm run capturas em outro. */
+import { chromium } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { QUARTA, viverNaPagina } from '../testes/navegador/comum.mjs';
+const docs = fileURLToPath(new URL('../docs/', import.meta.url));
+const nav = await chromium.launch({ channel: process.env.NAVEGADOR || undefined });
+
+/** O navegador converte para WebP: metade do peso do PNG. */
+async function guardar(page, nome, png) {
+  const b64 = await page.evaluate(async (dados) => {
+    const i = new Image();
+    i.src = `data:image/png;base64,${dados}`;
+    await i.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height });
+    c.getContext('2d').drawImage(i, 0, 0);
+    return c.toDataURL('image/webp', 0.88).split(',')[1];
+  }, png.toString('base64'));
+  writeFileSync(`${docs}${nome}.webp`, Buffer.from(b64, 'base64'));
+}
+async function sessao(vp, tema, fotos) {
+  const c = await nav.newContext({ viewport: vp, deviceScaleFactor: vp.width < 500 ? 2 : 1.5, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', reducedMotion: 'reduce' });
+  const p = await c.newPage();
+  await p.clock.setFixedTime(new Date(QUARTA));
+  await p.goto('http://127.0.0.1:8080/');
+  await p.evaluate(viverNaPagina, 40);
+  await p.evaluate((t) => CD.loja.ajustar((e, op) => {
+    e.config.tema = t; e.config.resumoVisto = op.hoje;
+    for (const x of CD.resumos.deHoje(e, op.hoje).slice(1, 3)) CD.acoes.concluir(e, x.id, { hoje: op.hoje, agora: 1130, por: x.proxima.resp });
+  }), tema);
+  for (const [nome, tela, antes] of fotos) {
+    await p.goto(`http://127.0.0.1:8080/#${tela}`);
+    await p.reload();
+    if (antes) await antes(p);
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(200);
+    await guardar(p, nome, await p.screenshot());
+  }
+  await c.close();
+}
+const cel = { width: 390, height: 844 };
+const pc = { width: 1280, height: 800 };
+await Promise.all([
+  sessao(pc, 'escuro', [['hoje', 'hoje'], ['semana', 'semana'], ['historico', 'historico']]),
+  sessao(pc, 'claro', [['hoje-claro', 'hoje']]),
+  sessao(cel, 'escuro', [['celular-hoje', 'hoje'], ['celular-opcoes', 'hoje', (p) => p.locator('.pessoa .t-nome').first().click()], ['celular-mutirao', 'hoje', (p) => p.locator('[data-acao="mutirao"]').click()], ['celular-rotina', 'ajustes', (p) => p.locator('[data-acao="rotina"]').last().click()]]),
+  sessao(cel, 'claro', [['celular-claro', 'hoje', (p) => p.locator('.pessoas').evaluate((x) => { document.documentElement.scrollTop = x.offsetTop - 80; })], ['celular-mes', 'historico', async (p) => { await p.locator('[data-acao="mes"][data-n="-1"]').click(); await p.locator('[data-acao="mes-imagem"]').click(); await p.waitForTimeout(500); await p.locator('.miolo').evaluate((x) => { x.scrollTop = 999; }); }]])
+]);
+await nav.close();
