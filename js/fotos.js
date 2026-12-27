@@ -1,4 +1,4 @@
-/* Casa em Dia: fotos de antes e depois dos projetos. Comprimidas aqui mesmo e guardadas no IndexedDB, só neste aparelho. */
+/* Casa em Dia: fotos de antes e depois dos projetos e, se a pessoa quiser, de tarefas feitas. Comprimidas aqui mesmo e guardadas no IndexedDB, só neste aparelho. */
 (function () {
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
@@ -41,6 +41,7 @@
     guardar: async (projeto, lado, arquivo) => { const b = await comprimir(arquivo); await pedir('readwrite', (s) => s.put(b, chave(projeto, lado))); },
     ler: (projeto, lado) => pedir('readonly', (s) => s.get(chave(projeto, lado))),
     apagar: (projeto, lado) => pedir('readwrite', (s) => s.delete(chave(projeto, lado))),
+    chaves: () => pedir('readonly', (s) => s.getAllKeys()),
     apagarTudo: () => pedir('readwrite', (s) => s.clear())
   };
 })();

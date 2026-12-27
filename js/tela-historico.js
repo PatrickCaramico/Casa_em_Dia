@@ -26,6 +26,14 @@
       <details><summary>Ver como tabela</summary><div class="rolar" tabindex="0" role="region" aria-label="Pontos por semana"><table><thead><tr><th scope="col">Semana</th>${pessoas.map((p) => `<th scope="col">${esc(p.nome)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${s.map((x) => `<tr><th scope="row">${rotulo(x)}</th>${pessoas.map((p) => `<td>${R.decimal(x.pessoas[p.id].feito)}</td>`).join('')}<td>${R.decimal(x.total)}</td></tr>`).join('')}</tbody></table></div></details>`;
   }
 
+  /** Os detalhes que a casa já ganhou, e o próximo. É da casa inteira, mesmo na visão Minhas. */
+  function daCasa(casa, hoje) {
+    const x = CD.enfeites.ver(casa, hoje);
+    const falta = x.proximo && `${x.proximo.faltam === 1 ? 'Mais uma semana em dia traz' : `Mais ${x.proximo.faltam} semanas em dia trazem`} ${x.proximo.nome.toLowerCase()}.`;
+    return `<section class="painel" aria-labelledby="enf"><header><div><h2 id="enf">A casa de vocês</h2><p>${R.plural(x.semanas, 'semana em dia', 'semanas em dia')} ao todo. O que a casa ganha não se perde.</p></div></header>
+      <div class="enfeites"><div>${CD.casa.desenhar(['ciano', 'roxo', 'ciano', 'roxo'], x.desenhos)}</div><div>${x.ganhos.length || x.epoca ? `<ul>${[...x.ganhos.map((g) => g.nome), ...(x.epoca ? [`${x.epoca}, só nesta época`] : [])].map((n) => `<li>${ico('ok')}<span>${esc(n)}</span></li>`).join('')}</ul>` : ''}<p class="dica">${falta ? esc(falta) : 'A casa está completa. Que beleza!'}</p></div></div></section>`;
+  }
+
   function desenhar(casa, { hoje }) {
     const eu = loja.foco();
     const e = CD.perfis.recorte(casa, eu);
@@ -44,10 +52,12 @@
         <div class="linha">${botao(eu ? 'Imagem do mês da casa' : 'Imagem do mês', 'mes-imagem', {}, { icone: 'foto', classe: 'forte' })}${botao('Texto para o WhatsApp', 'compartilhar', { tipo: 'mes', mes }, { icone: 'enviar' })}</div></section>
       <div class="duas"><section class="painel" aria-labelledby="g"><header><div><h2 id="g">Esforço por semana</h2><p>1 ponto é igual a 10 minutos de tarefa leve</p></div></header>${grafico(e, hoje, eu)}</section>
       <section class="painel" aria-labelledby="a"><header><div><h2 id="a">As que mais atrasam</h2><p>Talvez peçam outro dia ou frequência</p></div></header>${atrasam.length ? `<ol class="atrasam">${atrasam.map((x) => `<li><b>${esc(x.nome)}</b><small>${R.plural(x.vezes, 'vez', 'vezes')}, ${R.decimal(x.media)} ${x.media === 1 ? 'dia' : 'dias'} em média</small></li>`).join('')}</ol>` : '<p class="folga">Nenhuma até agora. Que casa!</p>'}</section></div>
-      <section class="painel feitas" aria-labelledby="h"><header><div><h2 id="h">${eu ? 'O que você fez' : 'Quem fez o quê'}</h2></div></header>${[...dias].map(([data, l]) => `<h3>${R.maiuscula(D.relativa(data, hoje))}</h3><ul>${l.map((h) => `<li${h.tipo === 'pulou' ? ' class="apagada"' : ''}>${h.tipo === 'pulou' ? `<span class="avatar vago">${ico('pular')}</span>` : avatares(h.por)}<span>${esc(h.nome)}${h.tipo === 'pulou' ? ' <small>pulada</small>' : ''}</span><time>${h.hora}</time></li>`).join('')}</ul>`).join('')}
+      ${daCasa(casa, hoje)}
+      <section class="painel feitas" aria-labelledby="h"><header><div><h2 id="h">${eu ? 'O que você fez' : 'Quem fez o quê'}</h2></div></header>${[...dias].map(([data, l]) => `<h3>${R.maiuscula(D.relativa(data, hoje))}</h3><ul>${l.map((h) => `<li${h.tipo === 'pulou' ? ' class="apagada"' : ''}>${h.tipo === 'pulou' ? `<span class="avatar vago">${ico('pular')}</span>` : avatares(h.por)}<span>${esc(h.nome)}${h.tipo === 'pulou' ? ' <small>pulada</small>' : ''}</span>${CD.provas.lugar(h)}<time>${h.hora}</time></li>`).join('')}</ul>`).join('')}
         ${ultimos.length > quantos ? botao('Ver mais antigas', 'mais-historico') : ''}</section>`;
   }
   function ligar(el) {
+    CD.provas.preencher(el);
     const d = $('.detalhe', el);
     const mostrar = (b) => { d.textContent = b.dataset.detalhe; $$('.coluna', el).forEach((c) => c.classList.toggle('vista', c === b)); };
     for (const b of $$('.coluna', el)) for (const ev of ['mouseenter', 'focus', 'click']) b.addEventListener(ev, () => mostrar(b));

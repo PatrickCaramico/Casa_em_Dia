@@ -8,7 +8,7 @@
   const APARELHO = 'casa-em-dia:aparelho'; // quem usa este aparelho: fica fora do quadro e do backup
   const VOLTAS = 10;
 
-  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas' }, pilha: [], aoMudar: () => {}, aoGravar: () => {}, aoFalhar: () => {} };
+  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas', enfeites: 0 }, pilha: [], aoMudar: () => {}, aoGravar: () => {}, aoFalhar: () => {} };
   const op = () => ({ hoje: D.hoje(), agora: D.agora() });
 
   function ler() {
@@ -23,7 +23,7 @@
   function lerAparelho() {
     let a = null;
     try { a = JSON.parse(localStorage.getItem(APARELHO)); } catch (_) { /* primeira vez neste aparelho */ }
-    loja.aparelho = { perfil: a && typeof a.perfil === 'string' ? a.perfil : '', visao: a && a.visao === 'casa' ? 'casa' : 'minhas' };
+    loja.aparelho = { perfil: a && typeof a.perfil === 'string' ? a.perfil : '', visao: a && a.visao === 'casa' ? 'casa' : 'minhas', enfeites: a && Number.isInteger(a.enfeites) ? a.enfeites : 0 };
   }
   /** Muda algo só deste aparelho (perfil, visão). */
   function noAparelho(mudancas) {

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.5.0 (27/12/2026)
+
+- **A casa ganha detalhes:** cada semana que termina sem nada para trás conta, e aparecem flores, um gato, uma árvore e mais. Em dezembro, luzes de Natal; em junho e julho, bandeirinhas. O que foi ganho não se perde.
+- **Foto da tarefa feita,** opcional: ligue em "Editar tarefa", e o app oferece juntar uma foto ao concluir. Ela fica só no aparelho, some depois de 90 dias e pode ser compartilhada.
+
 ## 1.4.0 (27/12/2026)
 
 - **Sugestões gentis:** quando uma tarefa atrasa sempre no mesmo dia, é muito pulada ou sai em outro período, o app sugere o ajuste. Um toque aceita, outro dispensa para sempre. No máximo uma por dia.

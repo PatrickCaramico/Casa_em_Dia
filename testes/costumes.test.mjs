@@ -119,3 +119,33 @@ test('busca: sem acento, por palavra, cômodo e atalho', () => {
   e.tarefas[0].pausada = true;
   assert.equal(b('louca')[0].itens[0].acao, 'editar');
 });
+
+test('conquistas: semana limpa conta, semana com sobra não, e o que foi ganho fica', () => {
+  const X = CD.enfeites;
+  const e = casa([tarefa('Louça', { quem: 'p1' })]);
+  viver(e, 21);
+  const hoje = D.somar(SEGUNDA, 21);
+  assert.equal(X.semanas(e, hoje), 3);
+  assert.equal(X.semanas(e, D.somar(SEGUNDA, 6)), 0, 'a semana só conta depois de acabar');
+  // A quarta semana termina com uma sobra, feita na segunda seguinte.
+  for (let k = 21; k < 27; k++) CD.acoes.concluir(e, e.tarefas[0].id, op(D.somar(SEGUNDA, k)));
+  assert.equal(X.semanas(e, D.somar(SEGUNDA, 28)), 3);
+  CD.acoes.concluir(e, e.tarefas[0].id, op(D.somar(SEGUNDA, 28)));
+  assert.equal(X.semanas(e, D.somar(SEGUNDA, 28)), 3);
+  const v = X.ver(e, '2027-02-01');
+  assert.deepEqual(v.desenhos, ['flores', 'gato']);
+  assert.deepEqual(v.proximo, { nome: 'Uma árvore', faltam: 1 });
+});
+test('conquistas de época: Natal, festa junina, e nada para quem acabou de começar', () => {
+  const e = casa([tarefa('Louça', { quem: 'p1' })]);
+  assert.deepEqual(CD.enfeites.ver(e, '2027-12-24').desenhos, []);
+  viver(e, 7);
+  e.tarefas = [];
+  assert.ok(CD.enfeites.ver(e, '2027-12-24').desenhos.includes('natal'));
+  assert.ok(CD.enfeites.ver(e, '2027-06-24').desenhos.includes('junina'));
+  assert.deepEqual(CD.enfeites.ver(e, '2027-09-10').desenhos, ['flores']);
+});
+test('foto ao concluir é uma escolha da tarefa e sobrevive à limpeza', () => {
+  const e = casa([tarefa('Pia', { pedeFoto: true }), tarefa('Lixo')]);
+  assert.deepEqual(CD.modelo.limparEstado(e, SEGUNDA).tarefas.map((t) => t.pedeFoto), [true, false]);
+});

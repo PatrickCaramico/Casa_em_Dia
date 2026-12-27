@@ -73,6 +73,7 @@
         ${escolha('janela', 'Período preferido', { qualquer: 'Qualquer hora', ...Object.fromEntries(JANELAS.map((j) => [j.id, j.nome])) }, x.janela, 'larga')}
         ${escolha('quem', 'Quem pode fazer', { qualquer: 'Qualquer um', ...Object.fromEntries(ativas(e).map((p) => [p.id, `Só ${p.nome}`])), ...(ativas(e).length > 1 ? { juntos: 'Juntos' } : {}) }, x.quem, 'larga')}
         <label class="campo">Observações<textarea name="obs" rows="2" maxlength="500">${esc(x.obs)}</textarea></label>
+        ${marcar('pedeFoto', 'Oferecer uma foto ao concluir (opcional, fica só no aparelho)', x.pedeFoto)}
         ${marcar('manutencao', 'É manutenção de ciclo longo (fica na tela Manutenção)', x.manutencao)}`,
       rodape: nova ? '' : `<button type="button" class="b sutil perigo-t" ${acao('excluir', { id: x.id })}>${ico('lixo')}<span>Excluir</span></button>`,
       ligar: (el) => {
@@ -90,7 +91,7 @@
         if (tipoF === 'dias' && !dias.length) { avisar('Escolha pelo menos um dia da semana.'); return false; }
         const freq = { diaria: {}, dias: { dias }, intervalo: { n: d.get('nDias') }, semanal: { dia: d.get('dia') }, quinzenal: { dia: d.get('dia') }, mensal: { dia: d.get('diaMes') }, meses: { n: d.get('nMeses') }, unica: { data: d.get('data') } }[tipoF];
         const r = loja.mudar(`${nova ? 'Criar' : 'Editar'} ${nome}`, (s, op) => CD.acoes.salvar(s, {
-          ...(t ? { id: t.id } : {}), nome, comodo: d.get('comodo'), minutos: d.get('minutos'), esforco: d.get('esforco'), freq: { tipo: tipoF, ...freq }, janela: d.get('janela'), quem: d.get('quem'), obs: d.get('obs'), manutencao: d.has('manutencao')
+          ...(t ? { id: t.id } : {}), nome, comodo: d.get('comodo'), minutos: d.get('minutos'), esforco: d.get('esforco'), freq: { tipo: tipoF, ...freq }, janela: d.get('janela'), quem: d.get('quem'), obs: d.get('obs'), manutencao: d.has('manutencao'), pedeFoto: d.has('pedeFoto')
         }, op));
         const o = r.proxima;
         comDesfazer(`${nome} salva.${o ? ` Próxima ${D.no(o.data, D.hoje())}${o.resp.length ? `, com ${R.nomes(loja.estado, o.resp)}` : ''}.` : ''}`);

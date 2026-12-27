@@ -29,7 +29,7 @@
   /** Concluída: um toque abre a edição, que vale da próxima vez em diante. Extra ou já excluída é só texto. */
   function linhaFeita(h) {
     const t = h.tarefa && dela(h.tarefa);
-    return `<li>${avatares(h.por)}${t ? `<button type="button" class="f-nome" ${acao('editar', { id: t.id, vez: h.id })} aria-haspopup="dialog"><span class="so-leitor">Editar </span><span>${esc(t.nome)}</span>${ico('editar')}</button>` : `<span>${esc(h.nome)}</span>`}<time>${h.hora}</time></li>`;
+    return `<li>${avatares(h.por)}${t ? `<button type="button" class="f-nome" ${acao('editar', { id: t.id, vez: h.id })} aria-haspopup="dialog"><span class="so-leitor">Editar </span><span>${esc(t.nome)}</span>${ico('editar')}</button>` : `<span>${esc(h.nome)}</span>`}${CD.provas.lugar(h)}<time>${h.hora}</time></li>`;
   }
 
   const textoExcecao = (x, hoje) => `${EXCECOES[x.tipo].nome}${x.ate > hoje ? ` até ${D.relativa(x.ate, hoje)}` : ' hoje'}`;
@@ -72,6 +72,13 @@
     return `<aside class="resumo dica-dia" aria-label="Sugestão"><p>${esc(t.frase)}</p><div class="linha">${botao(t.sim, 'dica-sim', dados)}${botao('Não sugerir mais', 'dica-nao', dados, { classe: 'sutil' })}</div></aside>`;
   }
 
+  /** Um detalhe novo na casa. Aparece até alguém dispensar, uma vez por aparelho. */
+  function cartaoEnfeite(x) {
+    const novos = x.ganhos.slice(loja.aparelho.enfeites);
+    if (!novos.length) return '';
+    return `<aside class="resumo" aria-label="Novidade na casa"><p>${x.semanas === 1 ? 'Uma semana' : `${x.semanas} semanas`} em dia, e a casa ganhou ${esc(R.juntar(novos.map((g) => g.nome.toLowerCase())))}.</p><button type="button" class="b-i" ${acao('enfeite-visto', { n: x.ganhos.length })} aria-label="Dispensar novidade">${ico('fechar')}</button></aside>`;
+  }
+
   /** Na visão pessoal, o que é das outras pessoas fica recolhido no fim. */
   let casaAberta = false;
   function daCasa(e, eu, op) {
@@ -83,7 +90,7 @@
       ${tarde.length ? `<section class="painel"><h3>De outros dias</h3><ul class="tarefas">${tarde.map((t) => linhaTarefa(e, t, op)).join('')}</ul></section>` : ''}
       <div class="pessoas">${outros.map((p) => painelPessoa(e, p, lista, op)).join('')}</div></details>`;
   }
-  const ligar = (el) => { const d = $('.da-casa', el); if (d) d.addEventListener('toggle', () => { casaAberta = d.open; }); };
+  const ligar = (el) => { CD.provas.preencher(el); const d = $('.da-casa', el); if (d) d.addEventListener('toggle', () => { casaAberta = d.open; }); };
 
   function desenhar(e, op) {
     const { hoje } = op;
@@ -97,14 +104,15 @@
     const saldo = R.fraseEquilibrio(e, hoje, CD.rodizio.projetar(e, 7, op));
     const passouTeto = ativas(e).filter((p) => !eu || p.id === eu).filter((p) => lista.filter((t) => t.proxima.resp.includes(p.id)).reduce((s, t) => s + pontos(t), 0) > teto(e, p, hoje));
     const alivio = CD.acoes.aliviar(e, hoje, eu);
+    const enfeites = CD.enfeites.ver(e, hoje);
     const sabado = D.proximoDia(D.somar(hoje, 1), 6);
 
-    return `${CD.ui.visao()}<section class="heroi"><div class="heroi-casa">${CD.casa.desenhar(luzes)}</div>
+    return `${CD.ui.visao()}<section class="heroi"><div class="heroi-casa">${CD.casa.desenhar(luzes, enfeites.desenhos)}</div>
       <div class="heroi-texto"><p class="data">${R.maiuscula(D.nomeDia(hoje))}, ${D.longa(hoje)}</p><h1 tabindex="-1">${esc(eu ? R.fraseMinha(e, hoje, eu) : R.fraseDoDia(e, hoje))}</h1>
       ${total ? `<div class="progresso"><div class="trilho" role="progressbar" aria-label="${eu ? 'Seu progresso no dia' : 'Progresso do dia'}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas.length}" aria-valuetext="${feitas.length} de ${total} feitas"><i style="width:${(feitas.length / total) * 100}%"></i></div><span>${feitas.length} de ${total}</span></div>` : ''}
       <p class="saldo ${saldo.tom}">${esc(saldo.texto)}</p>
       <div class="atalhos">${botao('Tenho 10 minutos', 'rapido', {}, { icone: 'relogio' })}${botao('Vem visita', 'mutirao', {}, { icone: 'visita' })}${botao('Vou sair', 'saida', {}, { icone: 'porta' })}${botao('Compartilhar', 'compartilhar', { tipo: 'dia' }, { icone: 'enviar' })}</div></div></section>
-      ${resumoDoDia(e, op)}${cartaoDica(e, op, eu)}${CD.telaModos.cartao(e)}
+      ${resumoDoDia(e, op)}${cartaoDica(e, op, eu) || cartaoEnfeite(enfeites)}${CD.telaModos.cartao(e)}
       ${passouTeto.length ? `<aside class="resumo atencao"><div><p>${esc(R.juntar(passouTeto.map((p) => R.maiuscula(R.nome(e, p.id)))))} ${passouTeto.length === 1 ? 'está' : 'estão'} acima do teto de hoje.</p></div>${botao('Aliviar o dia', 'aliviar-dia', {}, { classe: 'sutil' })}</aside>` : ''}
       ${atrasadas.length ? `<section class="painel atrasadas" aria-labelledby="atrasadas"><header><div><h2 id="atrasadas">De outros dias</h2><p>${alivio ? `Acumulou um pouco: ${R.duracao(alivio.minutos)} ao todo. Que tal aliviar a semana?` : 'Quando der. Nada aqui se multiplica.'}</p></div></header>
         <ul class="tarefas">${atrasadas.map((t) => linhaTarefa(e, t, op)).join('')}</ul>
@@ -125,7 +133,8 @@
     const e = loja.estado;
     const outros = quem.length === 1 ? ativas(e).filter((p) => p.id !== quem[0]).slice(0, 2) : [];
     // O caso comum em um toque; se foi a outra pessoa, mais um toque corrige.
-    comDesfazer(`${t.nome}: feito por ${R.nomes(e, quem)}.`, outros.map((p) => ({ rotulo: `Foi ${R.nome(e, p.id)}`, fazer: () => { loja.desfazer(); feito(id, [p.id]); } })));
+    const vez = t.pedeFoto && e.historico.filter((h) => h.tarefa === id && h.data === D.hoje()).at(-1);
+    comDesfazer(`${t.nome}: feito por ${R.nomes(e, quem)}.`, [...(vez ? [{ rotulo: 'Juntar foto', fazer: () => CD.provas.juntar(vez.id) }] : []), ...outros.map((p) => ({ rotulo: `Foi ${R.nome(e, p.id)}`, fazer: () => { loja.desfazer(); feito(id, [p.id]); } }))]);
     const agora = $('.casa.pronta');
     if (agora) agora.classList.add('festa');
   }
@@ -252,6 +261,7 @@
       });
       comDesfazer('Rotina normal de volta.');
     },
+    'enfeite-visto': (d) => loja.noAparelho({ enfeites: Number(d.n) }),
     'dica-sim': (d) => {
       const t = loja.mudar('Aceitar a sugestão', (e, op) => CD.insights.aceitar(e, d.id, d.tipo, op));
       if (t) comDesfazer(`Combinado. ${t.nome}: ${CD.recorrencia.descrever(t.freq).toLowerCase()}${d.tipo === 'periodo' ? `, de preferência ${CD.disponibilidade.janela(t.janela).quando}` : ''}. Próxima ${D.no(t.proxima.data, D.hoje())}.`);
