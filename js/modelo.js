@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.2.0';
+  const VERSAO_APP = '1.3.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -59,7 +59,7 @@
         criarPessoa({ id: 'p2', nome: 'Lara', artigo: 'a', cor: 'roxo', rotina: rotinaModelo('fora', '20:00') })
       ],
       meta: { uteis: { p1: 60, p2: 40 }, fds: { p1: 50, p2: 50 } },
-      excecoes: [], tarefas: [], historico: [], creditos: [], projetos: [], mutirao: null,
+      excecoes: [], tarefas: [], historico: [], creditos: [], projetos: [], compras: [], mutirao: null, saida: null,
       config: { tema: 'escuro', minutosHome: 15, resumoVisto: '', backupEm: '' }
     };
   }
@@ -183,6 +183,11 @@
         criadoEm: data(e.mutirao.criadoEm, hoje),
         itens: lista(e.mutirao.itens).filter((i) => existe(i.por)).map((i) => ({ id: id(i.id), tarefa: refId(i.tarefa), nome: texto(i.nome, 80), comodo: um(i.comodo, COMODOS, 'geral'), minutos: inteiro(i.minutos, 1, 480, 10), por: i.por, feito: i.feito === true }))
       } : null,
+      compras: lista(e.compras).slice(0, CD.compras.LIMITE).map((c) => ({ id: refId(c.id), nome: texto(c.nome, 60), falta: c.falta === true, em: data(c.em, hoje) })).filter((c) => c.id && c.nome),
+      saida: e.saida && lista(e.saida.itens).some((i) => texto(i.nome, 80)) ? {
+        criadoEm: data(e.saida.criadoEm, hoje), tipo: um(e.saida.tipo, ['saida', 'viagem'], 'saida'), volta: data(e.saida.volta),
+        itens: lista(e.saida.itens).slice(0, 60).map((i) => ({ id: id(i.id), nome: texto(i.nome, 80), por: existe(i.por) ? i.por : '', feito: i.feito === true })).filter((i) => i.nome)
+      } : null,
       config: { tema: um(c.tema, TEMAS, 'escuro'), minutosHome: inteiro(c.minutosHome, 5, 60, 15), resumoVisto: data(c.resumoVisto), backupEm: data(c.backupEm) }
     };
   }
@@ -208,7 +213,7 @@
     const r = structuredClone(atual);
     const conta = {};
     const nomes = new Set(r.tarefas.map((t) => t.nome.toLowerCase()));
-    for (const chave of ['pessoas', 'tarefas', 'historico', 'projetos', 'excecoes', 'creditos']) {
+    for (const chave of ['pessoas', 'tarefas', 'historico', 'projetos', 'excecoes', 'creditos', 'compras']) {
       const tenho = new Set(r[chave].map((x) => x.id));
       let novos = backup[chave].filter((x) => !tenho.has(x.id));
       if (chave === 'tarefas') novos = novos.filter((t) => !nomes.has(t.nome.toLowerCase()));

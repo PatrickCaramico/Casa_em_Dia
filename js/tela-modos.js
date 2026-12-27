@@ -67,7 +67,56 @@
       }
     });
   }
+  /* ---------- Vou sair ---------- */
+  function saida() {
+    const e = loja.estado;
+    const { hoje } = loja.op();
+    const l = ativas(e);
+    janela({
+      titulo: 'Antes de sair', classe: 'gaveta', rotulo: 'Começar a conferir',
+      corpo: `${escolha('tipo', 'Para onde', { saida: 'Volto hoje', viagem: 'Viagem' }, 'saida', 'larga')}
+        <fieldset class="marcas"><legend>Quem vai</legend>${l.map((p) => marcar('quem', p.nome, true, p.id)).join('')}</fieldset>
+        <div class="grade" data-viagem hidden><label class="campo">Saída<input type="date" name="de" value="${hoje}" min="${hoje}"></label><label class="campo">Volta<input type="date" name="ate" value="${CD.datas.somar(hoje, 2)}" min="${hoje}"></label></div>
+        <label class="campo">O que conferir, um por linha<textarea name="itens" rows="8"></textarea></label>
+        <p class="dica" data-viagem hidden>Quem viaja sai do rodízio nesses dias e volta sem dívida. O que ficaria para a casa vazia espera a volta.</p>`,
+      ligar: (el) => {
+        const montar = () => {
+          const tipo = new FormData($('form', el)).get('tipo');
+          $('textarea', el).value = CD.modos.SAIDA[tipo].join('\n');
+          for (const x of el.querySelectorAll('[data-viagem]')) x.hidden = tipo !== 'viagem';
+        };
+        for (const r of el.querySelectorAll('[name="tipo"]')) r.addEventListener('change', montar);
+        montar();
+      },
+      enviar: (f) => {
+        const [tipo, quem, de, ate] = [f.get('tipo'), f.getAll('quem'), f.get('de'), f.get('ate')];
+        const nomes = f.get('itens').split('\n').map((n) => n.trim()).filter(Boolean);
+        const D = CD.datas;
+        if (!quem.length) { avisar('Marque quem vai sair.'); return false; }
+        if (!nomes.length) { avisar('Escreva pelo menos uma coisa para conferir.'); return false; }
+        if (tipo === 'viagem' && (!D.valida(de) || !D.valida(ate) || ate < de)) { avisar('Confira as datas: a volta vem depois da saída.'); return false; }
+        CD.app.revisarCom(tipo === 'viagem' ? 'Viagem' : 'Antes de sair', (x, op) => {
+          x.saida = { criadoEm: op.hoje, tipo, volta: tipo === 'viagem' ? ate : '', itens: CD.modos.montarSaida(tipo, nomes, quem) };
+          if (tipo === 'viagem') for (const pessoa of quem) x.excecoes.push({ id: CD.modelo.novoId(), pessoa, tipo: 'viagem', de, ate, janelas: null, chega: '' });
+        });
+        if (location.hash !== '#hoje' && location.hash) location.hash = 'hoje';
+        comDesfazer(tipo === 'viagem' ? `Boa viagem! O quadro espera a volta, ${D.no(ate, hoje)}.` : 'Lista pronta. Vão marcando.');
+      }
+    });
+  }
+  function cartaoSaida(e) {
+    const s = e.saida;
+    if (!s) return '';
+    const feitos = s.itens.filter((i) => i.feito).length;
+    const pronto = feitos === s.itens.length;
+    return `<section class="painel mutirao" aria-labelledby="saida"><header><div><h2 id="saida">${s.tipo === 'viagem' ? 'Antes de viajar' : 'Antes de sair'}</h2><p>${feitos} de ${s.itens.length}${pronto ? '. Pode ir tranquilo!' : ''}</p></div>${botao(pronto ? 'Pronto' : 'Encerrar', 'saida-fim', {}, { classe: pronto ? 'forte' : 'sutil' })}</header>
+      <ul class="checar">${s.itens.map((i) => `<li><button type="button" class="item${i.feito ? ' ok' : ''}" ${acao('saida-item', { id: i.id })} aria-pressed="${i.feito}"><i>${ico('ok')}</i><span><b>${esc(i.nome)}</b></span>${i.por && ativas(e).length > 1 ? `<span class="quem">${avatar(R.pessoa(e, i.por))}<span class="so-leitor">${esc(R.pessoa(e, i.por).nome)}</span></span>` : ''}</button></li>`).join('')}</ul></section>`;
+  }
+
   function cartao(e) {
+    return cartaoSaida(e) + cartaoMutirao(e);
+  }
+  function cartaoMutirao(e) {
     const m = e.mutirao;
     if (!m) return '';
     const feitos = m.itens.filter((i) => i.feito).length;
@@ -106,7 +155,9 @@
 
   CD.telaModos = { cartao };
   CD.app.registrar('', null, {
-    rapido, mutirao,
+    rapido, mutirao, saida,
+    'saida-item': (d) => loja.mudar('Conferência', (e) => { const i = e.saida.itens.find((x) => x.id === d.id); i.feito = !i.feito; return true; }),
+    'saida-fim': () => { loja.mudar('Encerrar a conferência', (e) => { e.saida = null; return true; }); comDesfazer('Conferência encerrada.'); },
     'mutirao-item': (d) => {
       const i = loja.estado.mutirao.itens.find((x) => x.id === d.id);
       loja.mudar(`${i.nome} feito`, (e, op) => {

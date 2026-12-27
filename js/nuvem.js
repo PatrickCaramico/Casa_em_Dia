@@ -139,6 +139,7 @@
   function iniciar() {
     if (!disponivel) return;
     nuvem.s = ler();
+    if (nuvem.s && sinc.renovar(nuvem.s, CD.modelo.VERSAO_APP)) guardar();
     // Anota na hora da mudança, mesmo sem internet: é essa hora que decide quem mexeu por último.
     loja.aoGravar = () => {
       if (!nuvem.s || loja.estado.boasVindas) return;

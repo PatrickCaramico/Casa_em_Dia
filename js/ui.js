@@ -27,7 +27,8 @@
     predio: 'M6 20.5V4h12v16.5M3.5 20.5h17M9.5 8h1.5M13.5 8H15M9.5 12h1.5M13.5 12H15M10.5 20.5V16h3v4.5', mala: 'M4 8h16v11.5H4zM9 8V5h6v3M9 8v11.5M15 8v11.5',
     termometro: 'M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v7', bateria: 'M4 8h14v8H4zM20.5 11v2M6.5 10.5v3', baixar: 'M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14', abrir: 'M4 18.5v-13h6l2 2.5h8v10.5z',
     aviso: 'M12 4 3.5 19h17zM12 10v4M12 16.5h.01', foto: 'M4 7.5h4l1.5-2.5h5L16 7.5h4V19H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', cadeado: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', voltar: 'M9 7l-4.5 4.5L9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2',
-    relogioVolta: 'M4.5 5v4.5H9M4.8 9.3A8 8 0 1 1 4 12.5M12 8v4.5l3 1.8', menu: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', celular: 'M8 3.5h8v17H8zM11 17.5h2'
+    relogioVolta: 'M4.5 5v4.5H9M4.8 9.3A8 8 0 1 1 4 12.5M12 8v4.5l3 1.8', menu: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', celular: 'M8 3.5h8v17H8zM11 17.5h2',
+    carrinho: 'M3.5 5H6l2.2 10h9.3L20 8H7M9.5 19h.01M16.5 19h.01', tela: 'M4 5h16v11H4zM9 20h6M12 16v4', porta: 'M6 20.5V4h9v16.5M3.5 20.5h17M12 12h.01M15 7h3v13.5'
   };
   const ico = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[n] || ''}"/></svg>`;
 

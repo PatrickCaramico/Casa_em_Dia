@@ -8,7 +8,8 @@
   const CD = (globalThis.CD = globalThis.CD || {});
   const FORMATO = 1; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
   const LOTE = 200;
-  const LISTAS = { tarefa: 'tarefas', hist: 'historico', excecao: 'excecoes', credito: 'creditos', projeto: 'projetos' };
+  const LISTAS = { tarefa: 'tarefas', hist: 'historico', excecao: 'excecoes', credito: 'creditos', projeto: 'projetos', compra: 'compras' };
+  const CONJUNTOS = { mutirao: 'mutitem', saida: 'saidaitem' }; // uma lista do momento: a capa e os itens, cada um no seu registro
 
   /* ---------- Impressão digital: igual para o mesmo conteúdo, em qualquer ordem de campos ---------- */
   const canonico = (v) => {
@@ -34,9 +35,11 @@
     m.set('meta', estado.meta);
     estado.pessoas.forEach((p, k) => m.set(`pessoa:${p.id}`, { ...p, posicao: k }));
     for (const [tipo, lista] of Object.entries(LISTAS)) for (const x of estado[lista]) m.set(`${tipo}:${x.id}`, x);
-    if (estado.mutirao) {
-      m.set('mutirao', { criadoEm: estado.mutirao.criadoEm });
-      estado.mutirao.itens.forEach((i, k) => m.set(`mutitem:${i.id}`, { ...i, posicao: k }));
+    for (const [nome, tipo] of Object.entries(CONJUNTOS)) {
+      if (!estado[nome]) continue;
+      const { itens, ...capa } = estado[nome];
+      m.set(nome, capa);
+      itens.forEach((i, k) => m.set(`${tipo}:${i.id}`, { ...i, posicao: k }));
     }
     return m;
   }
@@ -45,13 +48,12 @@
     const de = (tipo) => [...m].filter(([k]) => k.startsWith(`${tipo}:`)).map(([, v]) => v);
     const emOrdem = (l) => l.sort((a, b) => a.posicao - b.posicao || (a.id < b.id ? -1 : 1));
     const casa = m.get('casa') || {};
-    const itens = emOrdem(de('mutitem'));
     const e = {
       ...local, criadoEm: casa.criadoEm || local.criadoEm, pessoas: emOrdem(de('pessoa')), meta: m.get('meta') || local.meta,
-      mutirao: m.get('mutirao') && itens.length ? { ...m.get('mutirao'), itens } : null,
       config: { ...local.config, minutosHome: casa.minutosHome || local.config.minutosHome }
     };
     for (const [tipo, lista] of Object.entries(LISTAS)) e[lista] = de(tipo);
+    for (const [nome, tipo] of Object.entries(CONJUNTOS)) e[nome] = m.get(nome) ? { ...m.get(nome), itens: emOrdem(de(tipo)) } : null;
     return CD.modelo.limparEstado(e, hoje);
   }
 
@@ -200,6 +202,13 @@
     return montar(m, estado, hoje);
   }
 
-  const novo = (codigo) => ({ codigo, aparelho: CD.modelo.novoId(), seq: 0, vivos: {}, desvio: 0, em: '' });
-  CD.sinc = { FORMATO, digital, quebrar, montar, reconciliar, novoCodigo, lerCodigo, mostrarCodigo, abrirCofre, notar, fila, acertar, rodada, baixar, aplicar, novo };
+  /** O app foi atualizado: pede tudo de novo, porque agora pode entender registros que antes só guardava marcados. */
+  function renovar(s, versao) {
+    if (s.versao === versao) return false;
+    for (const k of Object.keys(s.vivos)) if (s.vivos[k][3]) delete s.vivos[k];
+    Object.assign(s, { versao, seq: 0 });
+    return true;
+  }
+  const novo = (codigo) => ({ versao: CD.modelo.VERSAO_APP, codigo, aparelho: CD.modelo.novoId(), seq: 0, vivos: {}, desvio: 0, em: '' });
+  CD.sinc = { FORMATO, digital, quebrar, montar, reconciliar, novoCodigo, lerCodigo, mostrarCodigo, abrirCofre, notar, fila, acertar, rodada, baixar, aplicar, renovar, novo };
 })();
