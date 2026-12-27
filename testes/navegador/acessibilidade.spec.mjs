@@ -15,6 +15,8 @@ for (const tema of ['escuro', 'claro']) {
     await page.goto('./');
     if (tema === 'claro') await page.locator('#tema').click();
     await conferir(page, 'boas-vindas');
+    await page.getByLabel('Família').check();
+    await conferir(page, 'boas-vindas, família');
     await comHistoria(page);
     await page.evaluate((t) => CD.loja.ajustar((e) => { e.config.tema = t; }), tema);
     await page.evaluate(() => CD.loja.noAparelho({ perfil: '' }));
@@ -37,7 +39,7 @@ for (const tema of ['escuro', 'claro']) {
   test(`axe nas janelas, tema ${tema}`, async ({ page }) => {
     await comHistoria(page);
     await page.evaluate((t) => CD.loja.ajustar((e) => { e.config.tema = t; }), tema);
-    const janelas = [['opcoes', '.t-nome'], ['rapido', '[data-acao="rapido"]'], ['mutirao', '[data-acao="mutirao"]'], ['compartilhar', '[data-acao="compartilhar"]'], ['excecao', '.modo'], ['perfis', '#perfil'], ['versoes', '#versao'], ['saida', '[data-acao="saida"]']];
+    const janelas = [['opcoes', '.t-nome'], ['rapido', '[data-acao="rapido"]'], ['mutirao', '[data-acao="mutirao"]'], ['compartilhar', '[data-acao="compartilhar"]'], ['excecao', '.modo'], ['perfis', '#perfil'], ['versoes', '#versao'], ['busca', '#buscar'], ['saida', '[data-acao="saida"]']];
     for (const [nome, alvo] of janelas) { await page.locator(alvo).first().click(); await conferir(page, nome); await page.keyboard.press('Escape'); }
     await ir(page, 'ajustes');
     for (const nome of ['rotina', 'pessoa', 'calendario']) { await page.locator(`[data-acao="${nome}"]`).first().click(); await conferir(page, nome); await page.keyboard.press('Escape'); }

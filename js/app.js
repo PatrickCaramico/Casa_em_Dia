@@ -63,6 +63,7 @@
     desenhar({ focar: true });
   }
   app.desenhar = desenhar;
+  app.menu = () => MENU.map(([id, nome]) => [id, nome]);
   app.mudarPrefs = (novas) => loja.ajustar((e) => {
     const p = !e.boasVindas && loja.eu();
     if (p) Object.assign(p.prefs, novas); else if ('tema' in novas) e.config.tema = novas.tema;

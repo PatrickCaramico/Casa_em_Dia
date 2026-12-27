@@ -64,6 +64,14 @@
     return `<aside class="resumo" aria-label="Resumo do dia"><div>${itens.map((i) => `<p>${i}</p>`).join('')}</div><button type="button" class="b-i" ${acao('resumo-visto')} aria-label="Dispensar resumo">${ico('fechar')}</button></aside>`;
   }
 
+  function cartaoDica(e, op, eu) {
+    const d = CD.insights.deHoje(e, op.hoje, eu);
+    if (!d) return '';
+    const t = CD.insights.texto(d);
+    const dados = { id: d.tarefa, tipo: d.tipo };
+    return `<aside class="resumo dica-dia" aria-label="Sugestão"><p>${esc(t.frase)}</p><div class="linha">${botao(t.sim, 'dica-sim', dados)}${botao('Não sugerir mais', 'dica-nao', dados, { classe: 'sutil' })}</div></aside>`;
+  }
+
   /** Na visão pessoal, o que é das outras pessoas fica recolhido no fim. */
   let casaAberta = false;
   function daCasa(e, eu, op) {
@@ -96,7 +104,7 @@
       ${total ? `<div class="progresso"><div class="trilho" role="progressbar" aria-label="${eu ? 'Seu progresso no dia' : 'Progresso do dia'}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas.length}" aria-valuetext="${feitas.length} de ${total} feitas"><i style="width:${(feitas.length / total) * 100}%"></i></div><span>${feitas.length} de ${total}</span></div>` : ''}
       <p class="saldo ${saldo.tom}">${esc(saldo.texto)}</p>
       <div class="atalhos">${botao('Tenho 10 minutos', 'rapido', {}, { icone: 'relogio' })}${botao('Vem visita', 'mutirao', {}, { icone: 'visita' })}${botao('Vou sair', 'saida', {}, { icone: 'porta' })}${botao('Compartilhar', 'compartilhar', { tipo: 'dia' }, { icone: 'enviar' })}</div></div></section>
-      ${resumoDoDia(e, op)}${CD.telaModos.cartao(e)}
+      ${resumoDoDia(e, op)}${cartaoDica(e, op, eu)}${CD.telaModos.cartao(e)}
       ${passouTeto.length ? `<aside class="resumo atencao"><div><p>${esc(R.juntar(passouTeto.map((p) => R.maiuscula(R.nome(e, p.id)))))} ${passouTeto.length === 1 ? 'está' : 'estão'} acima do teto de hoje.</p></div>${botao('Aliviar o dia', 'aliviar-dia', {}, { classe: 'sutil' })}</aside>` : ''}
       ${atrasadas.length ? `<section class="painel atrasadas" aria-labelledby="atrasadas"><header><div><h2 id="atrasadas">De outros dias</h2><p>${alivio ? `Acumulou um pouco: ${R.duracao(alivio.minutos)} ao todo. Que tal aliviar a semana?` : 'Quando der. Nada aqui se multiplica.'}</p></div></header>
         <ul class="tarefas">${atrasadas.map((t) => linhaTarefa(e, t, op)).join('')}</ul>
@@ -244,6 +252,11 @@
       });
       comDesfazer('Rotina normal de volta.');
     },
+    'dica-sim': (d) => {
+      const t = loja.mudar('Aceitar a sugestão', (e, op) => CD.insights.aceitar(e, d.id, d.tipo, op));
+      if (t) comDesfazer(`Combinado. ${t.nome}: ${CD.recorrencia.descrever(t.freq).toLowerCase()}${d.tipo === 'periodo' ? `, de preferência ${CD.disponibilidade.janela(t.janela).quando}` : ''}. Próxima ${D.no(t.proxima.data, D.hoje())}.`);
+    },
+    'dica-nao': (d) => { loja.mudar('Ignorar a sugestão', (e, op) => CD.insights.ignorar(e, d.id, d.tipo, op.hoje)); comDesfazer('Tudo bem, essa não aparece mais.'); },
     'resumo-visto': () => loja.ajustar((e, op) => { e.config.resumoVisto = op.hoje; })
   });
 })();

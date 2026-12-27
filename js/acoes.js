@@ -215,6 +215,7 @@
     const t = achar(estado, id);
     const vence = t.proxima && t.proxima.vence;
     estado.tarefas = estado.tarefas.filter((x) => x !== t);
+    estado.dicas = estado.dicas.filter((d) => d.tarefa !== id);
     estado.creditos = estado.creditos.filter((c) => !(c.tarefa === id && c.vence === vence)); // favor já feito continua valendo
   }
   /** "Última vez feita" informada à mão, na Manutenção: recalcula o vencimento. */

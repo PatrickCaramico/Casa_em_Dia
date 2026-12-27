@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.3.1';
+  const VERSAO_APP = '1.4.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -45,7 +45,7 @@
 
   function criarPessoa(p, posicao = 0) {
     const cores = Object.keys(CORES);
-    return { id: novoId(), nome: 'Pessoa', inicial: '', cor: cores[posicao % cores.length], artigo: '', rotina: rotinaModelo('livre'), teto: { uteis: 8, fds: 14 }, foto: '', avatar: '', pin: '', prefs: { ...CD.perfis.PREFS }, ativa: true, ...p };
+    return { id: novoId(), nome: 'Pessoa', inicial: '', cor: cores[posicao % cores.length], artigo: '', rotina: rotinaModelo('livre'), teto: { uteis: 8, fds: 14 }, foto: '', avatar: '', pin: '', prefs: { ...CD.perfis.PREFS }, crianca: false, ativa: true, ...p };
   }
 
   function estadoInicial(hoje) {
@@ -59,7 +59,7 @@
         criarPessoa({ id: 'p2', nome: 'Lara', artigo: 'a', cor: 'roxo', rotina: rotinaModelo('fora', '20:00') })
       ],
       meta: { uteis: { p1: 60, p2: 40 }, fds: { p1: 50, p2: 50 } },
-      excecoes: [], tarefas: [], historico: [], creditos: [], projetos: [], compras: [], mutirao: null, saida: null,
+      excecoes: [], tarefas: [], historico: [], creditos: [], projetos: [], compras: [], dicas: [], mutirao: null, saida: null,
       config: { tema: 'escuro', minutosHome: 15, resumoVisto: '', backupEm: '' }
     };
   }
@@ -137,7 +137,7 @@
       id: id(p.id), nome, inicial: texto(p.inicial, 2), cor: um(p.cor, CORES, Object.keys(CORES)[k % 6]), artigo: um(p.artigo, ['a', 'o'], ''),
       rotina: rotina.map((r) => { r = objeto(r); return { ...Object.fromEntries(JANELAS.map((j) => [j.id, um(r[j.id], SITUACOES, 'livre')])), chega: hora(r.chega) }; }),
       teto: { uteis: inteiro(objeto(p.teto).uteis, 1, 60, 8), fds: inteiro(objeto(p.teto).fds, 1, 60, 14) },
-      foto: foto(p.foto), avatar: CD.avatares.existe(p.avatar) ? p.avatar : '', pin: /^[a-z0-9]{1,8}$/.test(p.pin) ? p.pin : '', prefs: limparPrefs(p.prefs), ativa: p.ativa !== false
+      foto: foto(p.foto), avatar: CD.avatares.existe(p.avatar) ? p.avatar : '', pin: /^[a-z0-9]{1,8}$/.test(p.pin) ? p.pin : '', prefs: limparPrefs(p.prefs), crianca: p.crianca === true, ativa: p.ativa !== false
     };
   }
   function limparMeta(meta, pessoas) {
@@ -184,6 +184,7 @@
         itens: lista(e.mutirao.itens).filter((i) => existe(i.por)).map((i) => ({ id: id(i.id), tarefa: refId(i.tarefa), nome: texto(i.nome, 80), comodo: um(i.comodo, COMODOS, 'geral'), minutos: inteiro(i.minutos, 1, 480, 10), por: i.por, feito: i.feito === true }))
       } : null,
       compras: lista(e.compras).slice(0, CD.compras.LIMITE).map((c) => ({ id: refId(c.id), nome: texto(c.nome, 60), falta: c.falta === true, em: data(c.em, hoje) })).filter((c) => c.id && c.nome),
+      dicas: lista(e.dicas).slice(-500).map((d) => ({ id: refId(d.id), tarefa: refId(d.tarefa), em: data(d.em), nunca: d.nunca === true })).filter((d) => d.id && d.tarefa && d.em),
       saida: e.saida && lista(e.saida.itens).some((i) => texto(i.nome, 80)) ? {
         criadoEm: data(e.saida.criadoEm, hoje), tipo: um(e.saida.tipo, ['saida', 'viagem'], 'saida'), volta: data(e.saida.volta),
         itens: lista(e.saida.itens).slice(0, 60).map((i) => ({ id: id(i.id), nome: texto(i.nome, 80), por: existe(i.por) ? i.por : '', feito: i.feito === true })).filter((i) => i.nome)
@@ -213,7 +214,7 @@
     const r = structuredClone(atual);
     const conta = {};
     const nomes = new Set(r.tarefas.map((t) => t.nome.toLowerCase()));
-    for (const chave of ['pessoas', 'tarefas', 'historico', 'projetos', 'excecoes', 'creditos', 'compras']) {
+    for (const chave of ['pessoas', 'tarefas', 'historico', 'projetos', 'excecoes', 'creditos', 'compras', 'dicas']) {
       const tenho = new Set(r[chave].map((x) => x.id));
       let novos = backup[chave].filter((x) => !tenho.has(x.id));
       if (chave === 'tarefas') novos = novos.filter((t) => !nomes.has(t.nome.toLowerCase()));

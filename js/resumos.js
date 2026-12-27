@@ -38,7 +38,7 @@
     const vez = `Vez ${nome(estado, id, 'de')}`;
     const barrado = {
       fora: `${outro} está fora`, home: `${outro} está em horário de trabalho`, cansaco: `${outro} chega tarde e esta é pesada`,
-      tempo: `não cabe no tempo que ${outro} tem no dia`, cheio: `${outro} já está com o período cheio`, teto: `${outro} já chegou ao teto do dia`, puxado: `${outro} está num dia mais leve`, cansado: `${outro} está com menos energia hoje`
+      tempo: `não cabe no tempo que ${outro} tem no dia`, cheio: `${outro} já está com o período cheio`, teto: `${outro} já chegou ao teto do dia`, puxado: `${outro} está num dia mais leve`, cansado: `${outro} está com menos energia hoje`, crianca: `${outro} fica só com as leves e rápidas`
     };
     let t = {
       juntos: `Para fazer juntos: dá para todo mundo ${quando}.`,
