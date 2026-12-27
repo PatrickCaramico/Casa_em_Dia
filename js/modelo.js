@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.4.0';
+  const VERSAO_APP = '1.5.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -118,7 +118,7 @@
       id: id(t.id), nome, comodo: um(t.comodo, COMODOS, 'geral'), freq: limparFreq(t.freq), minutos: inteiro(t.minutos, 1, 480, 15),
       esforco: um(t.esforco, ESFORCOS, 'leve'), janela: um(t.janela, JANELAS.map((j) => j.id), 'qualquer'),
       quem: t.quem === 'juntos' || pessoas.some((p) => p.id === t.quem) ? t.quem : 'qualquer',
-      obs: texto(t.obs, 500), manutencao: t.manutencao === true, pausada: t.pausada === true,
+      obs: texto(t.obs, 500), manutencao: t.manutencao === true, pausada: t.pausada === true, pedeFoto: t.pedeFoto === true,
       ultima: t.ultima && data(t.ultima.data) ? { data: t.ultima.data, por: ids(t.ultima.por) } : null,
       proxima: limparOcorrencia(t.proxima, pessoas)
     };

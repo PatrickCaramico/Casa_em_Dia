@@ -182,6 +182,11 @@ input[type="checkbox"] { width: 21px; height: 21px; margin: 0; flex: none; accen
 .vidro rect { fill: var(--casa-vidro); transition: fill .5s; } .vidro path { fill: none; stroke: var(--casa-parede); stroke-width: 2; }
 .vidro.acesa rect { fill: var(--cor-b); filter: drop-shadow(0 0 5px var(--cor-b)); }
 [data-tema="claro"] .vidro.acesa rect { filter: none; }
+/* Detalhes ganhos com as semanas em dia */
+.e-luz > * { fill: var(--cor-b); } .e-lua { fill: var(--ambar-b); } .e-tronco { fill: #7a5638; } .e-copa { fill: var(--verde); } .e-gato, .e-passaro { fill: var(--linha-forte); } .e-gato { stroke: var(--linha-forte); stroke-width: 1.5; stroke-linecap: round; }
+.e-caule, .e-banco, .e-fio { fill: none; stroke-linecap: round; } .e-caule { stroke: var(--verde); stroke-width: 1.8; } .e-banco { stroke: #a8794f; stroke-width: 3; } .e-fio { stroke: var(--linha-forte); stroke-width: 1; } .e-guirlanda { fill: none; stroke: var(--verde-b); stroke-width: 3; }
+.enfeites { display: grid; gap: 18px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } .enfeites .casa { width: min(100%, 230px); } .enfeites ul { display: grid; gap: 6px; margin-bottom: 10px; } .enfeites li { display: flex; align-items: center; gap: 8px; } .enfeites li .i { color: var(--verde); }
+.prova:empty { display: none; } .feitas li > .prova:not(.avatar) { flex: none; } .prova-foto { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; background: var(--superficie-2); }
 .fumaca { fill: var(--suave); opacity: 0; } .pronta .fumaca { opacity: .45; }
 .festa .vidro { animation: piscar .5s ease-out both; }
 .festa .vidro:nth-of-type(even) { animation-delay: .12s; }

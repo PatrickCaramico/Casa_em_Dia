@@ -1,6 +1,20 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.5.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "A casa ganha detalhes:",
+    "d": "cada semana que termina sem nada para trás conta, e aparecem flores, um gato, uma árvore e mais. Em dezembro, luzes de Natal; em junho e julho, bandeirinhas. O que foi ganho não se perde."
+   },
+   {
+    "t": "Foto da tarefa feita,",
+    "d": "opcional: ligue em \"Editar tarefa\", e o app oferece juntar uma foto ao concluir. Ela fica só no aparelho, some depois de 90 dias e pode ser compartilhada."
+   }
+  ]
+ },
+ {
   "versao": "1.4.0",
   "data": "27/12/2026",
   "mudancas": [

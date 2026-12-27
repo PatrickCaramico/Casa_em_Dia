@@ -43,7 +43,7 @@ Opcional e desligado por padrão. Em *Configurações*, uma pessoa toca em **Cri
 - **O código do convite é a chave.** Quem tiver o link vê e muda o quadro inteiro, então guarde como uma senha.
 - **O conteúdo vai cifrado.** O aparelho cifra tudo com o código antes de enviar. A nuvem vê o tipo, o tamanho e a hora de cada registro, e não o conteúdo.
 - **Sem internet, tudo continua funcionando.** As mudanças esperam numa fila. Se os dois mexerem na mesma coisa, vale a mudança mais recente, e a mesma tarefa concluída nos dois aparelhos conta uma vez só.
-- **Vai junto:** tarefas, histórico, perfis (com a foto pequena), projetos e exceções. **Não vai:** as fotos dos projetos, que ficam no aparelho em que foram tiradas.
+- **Vai junto:** tarefas, histórico, perfis (com a foto pequena), projetos e exceções. **Não vai:** as fotos dos projetos e das tarefas, que ficam no aparelho em que foram tiradas.
 - **Sair da casa** para de sincronizar aquele aparelho. **Apagar da nuvem** encerra a casa para todos. Nos dois casos, o quadro local continua inteiro.
 
 ### Ligar a sincronização no seu site
@@ -93,6 +93,8 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
 - **Tipo de casa:** casal, quem mora só, república ou família, com pessoas, divisão e tarefas de partida. Criança recebe só tarefas leves de até 15 minutos.
 - **Busca geral:** na lupa ou com Ctrl+K, acha tarefas, projetos, mercado, telas e atalhos.
 - **Gestos e teclado:** no celular, arraste a tarefa para a direita para concluir ou para a esquerda para adiar. No computador, com o foco em uma tarefa de Hoje, setas andam, Enter abre, C conclui e A adia.
+- **Conquistas leves:** cada semana que termina sem nada para trás traz um detalhe para a casa: flores, um gato, uma árvore, luzes de Natal em dezembro. O que foi ganho não se perde, e não há placar entre vocês.
+- **Foto da tarefa feita,** opcional por tarefa. Fica só no aparelho, some depois de 90 dias e dá para compartilhar.
 - **Energia do dia:** cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe.
 - **Mercado:** "acabou o café" em um toque, junto com os materiais dos projetos, pronto para mandar no WhatsApp.
 - **Vou sair:** janelas, gás, lixo e plantas divididos entre quem sai. Na viagem, quem viaja sai do rodízio e volta sem dívida.
@@ -177,7 +179,7 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | `js/acoes.js`, `js/modos.js` | Concluir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
-| `js/insights.js`, `js/casas.js`, `js/busca.js` | Sugestões, tipos de casa e a busca geral |
+| `js/insights.js`, `js/enfeites.js`, `js/casas.js`, `js/busca.js` | Sugestões, conquistas, tipos de casa e a busca geral |
 | `js/sinc.js`, `js/nuvem.js`, `js/config.js`, `nuvem/supabase.sql` | Sincronização: a regra de juntar, a conexão, o endereço e o banco |
 | `js/tela-*.js`, `js/ui.js`, `js/casa.js` | Telas, peças comuns e o desenho da casa |
 
@@ -199,8 +201,6 @@ Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, esc
 ## Próximos passos
 
 - **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
-- **Conquistas leves:** detalhes novos na casa, como um jardim ou luzes de Natal, conforme as semanas em dia.
-- **Foto de comprovação** opcional por tarefa.
 
 ## Licença
 

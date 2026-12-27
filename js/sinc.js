@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
-  const FORMATO = 2; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
+  const FORMATO = 3; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
   const LOTE = 200;
   const LISTAS = { tarefa: 'tarefas', hist: 'historico', excecao: 'excecoes', credito: 'creditos', projeto: 'projetos', compra: 'compras', dica: 'dicas' };
   const CONJUNTOS = { mutirao: 'mutitem', saida: 'saidaitem' }; // uma lista do momento: a capa e os itens, cada um no seu registro

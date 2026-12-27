@@ -143,6 +143,7 @@
     app.tela = app.telas[location.hash.slice(1)] ? location.hash.slice(1) : 'hoje';
     if (!conferirDia()) desenhar();
     offline();
+    CD.provas.limpar();
     CD.telaCasa.iniciar();
   };
 })();
