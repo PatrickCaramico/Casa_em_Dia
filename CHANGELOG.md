@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.4.0 (27/12/2026)
+
+- **Sugestões gentis:** quando uma tarefa atrasa sempre no mesmo dia, é muito pulada ou sai em outro período, o app sugere o ajuste. Um toque aceita, outro dispensa para sempre. No máximo uma por dia.
+- **Tipos de casa:** casal, quem mora só, república ou família, cada um com pessoas, divisão e tarefas de partida. As tarefas também estão em "Do modelo".
+- **Crianças no quadro:** quem é marcado como criança recebe só tarefas leves de até 15 minutos.
+- **Busca geral** na lupa do topo ou com Ctrl+K: tarefas, projetos, mercado, telas e atalhos.
+- **Arrastar no celular:** para a direita conclui, para a esquerda adia para amanhã.
+- **Teclado na tela Hoje:** com o foco em uma tarefa, setas andam, Enter abre, C conclui e A adia.
+
 ## 1.3.1 (27/12/2026)
 
 - **Tarefa concluída abre com um toque:** em "Feitas hoje", na tela Hoje, toque no nome para editar. O que mudar vale da próxima vez em diante.

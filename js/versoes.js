@@ -1,6 +1,36 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.4.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Sugestões gentis:",
+    "d": "quando uma tarefa atrasa sempre no mesmo dia, é muito pulada ou sai em outro período, o app sugere o ajuste. Um toque aceita, outro dispensa para sempre. No máximo uma por dia."
+   },
+   {
+    "t": "Tipos de casa:",
+    "d": "casal, quem mora só, república ou família, cada um com pessoas, divisão e tarefas de partida. As tarefas também estão em \"Do modelo\"."
+   },
+   {
+    "t": "Crianças no quadro:",
+    "d": "quem é marcado como criança recebe só tarefas leves de até 15 minutos."
+   },
+   {
+    "t": "Busca geral",
+    "d": "na lupa do topo ou com Ctrl+K: tarefas, projetos, mercado, telas e atalhos."
+   },
+   {
+    "t": "Arrastar no celular:",
+    "d": "para a direita conclui, para a esquerda adia para amanhã."
+   },
+   {
+    "t": "Teclado na tela Hoje:",
+    "d": "com o foco em uma tarefa, setas andam, Enter abre, C conclui e A adia."
+   }
+  ]
+ },
+ {
   "versao": "1.3.1",
   "data": "27/12/2026",
   "mudancas": [

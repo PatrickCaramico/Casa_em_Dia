@@ -38,6 +38,8 @@
     for (const id of equipe) {
       const pessoa = estado.pessoas.find((p) => p.id === id);
       const c = carga(id, data);
+      // Criança só entra sozinha no que é leve e rápido, a não ser que a tarefa seja dela.
+      if (pessoa.crianca && equipe.length === 1 && t.quem !== id && (t.manutencao || t.esforco !== 'leve' || t.minutos > 15)) return 'crianca';
       const motivo = impede(doDia(estado, pessoa, data).janelas[janela], t, c.minutos[janela]);
       if (motivo) return motivo;
       // Uma tarefa que sozinha passa do teto só entra em dia vazio.

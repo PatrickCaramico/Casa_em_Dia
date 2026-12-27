@@ -89,6 +89,10 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
 ## O que mais ele faz
 
 - **Tenho 10 minutos:** diga o tempo e receba uma lista que cabe nele, começando pelo que atrasou.
+- **Sugestões gentis:** "ficou para depois em 4 das últimas 6 segundas, quer mudar para terça?". Um toque aceita, outro dispensa para sempre, e nunca há mais de uma por dia.
+- **Tipo de casa:** casal, quem mora só, república ou família, com pessoas, divisão e tarefas de partida. Criança recebe só tarefas leves de até 15 minutos.
+- **Busca geral:** na lupa ou com Ctrl+K, acha tarefas, projetos, mercado, telas e atalhos.
+- **Gestos e teclado:** no celular, arraste a tarefa para a direita para concluir ou para a esquerda para adiar. No computador, com o foco em uma tarefa de Hoje, setas andam, Enter abre, C conclui e A adia.
 - **Energia do dia:** cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe.
 - **Mercado:** "acabou o café" em um toque, junto com os materiais dos projetos, pronto para mandar no WhatsApp.
 - **Vou sair:** janelas, gás, lixo e plantas divididos entre quem sai. Na viagem, quem viaja sai do rodízio e volta sem dívida.
@@ -102,7 +106,7 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
 
 ![Quadro da cozinha: relógio, a casa com as luzes acesas e as tarefas de cada um](docs/quadro.webp)
 
-<img src="docs/celular-mercado.webp" alt="Lista de mercado com sugestões" width="265"> <img src="docs/geladeira.webp" alt="Folha da semana para a geladeira" width="265">
+<img src="docs/celular-mercado.webp" alt="Lista de mercado com sugestões" width="265"> <img src="docs/geladeira.webp" alt="Folha da semana para a geladeira" width="265"> <img src="docs/celular-busca.webp" alt="Busca geral com tarefas e atalhos" width="265">
 
 ![Histórico: números do mês e esforço por semana](docs/historico.webp)
 
@@ -173,6 +177,7 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | `js/acoes.js`, `js/modos.js` | Concluir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
+| `js/insights.js`, `js/casas.js`, `js/busca.js` | Sugestões, tipos de casa e a busca geral |
 | `js/sinc.js`, `js/nuvem.js`, `js/config.js`, `nuvem/supabase.sql` | Sincronização: a regra de juntar, a conexão, o endereço e o banco |
 | `js/tela-*.js`, `js/ui.js`, `js/casa.js` | Telas, peças comuns e o desenho da casa |
 
@@ -194,11 +199,8 @@ Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, esc
 ## Próximos passos
 
 - **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
-- **Insights gentis:** "essa tarefa atrasa toda segunda, quer mudar para terça?", para aceitar em um toque ou ignorar de vez.
 - **Conquistas leves:** detalhes novos na casa, como um jardim ou luzes de Natal, conforme as semanas em dia.
 - **Foto de comprovação** opcional por tarefa.
-- **Modelos por tipo de casa:** casal, quem mora sozinho, república e família com filhos.
-- **Atalhos e gestos:** arrastar para concluir ou adiar, setas e Enter no computador, e uma busca geral.
 
 ## Licença
 

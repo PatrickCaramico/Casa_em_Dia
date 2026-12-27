@@ -130,11 +130,14 @@
   const itemModelo = (t, k, ligado) => `<li><label class="modelo"><input type="checkbox" name="modelo" value="${k}"${ligado ? ' checked' : ''}><span><b>${esc(t.nome)}</b><small>${esc(CD.recorrencia.descrever(t.freq))}, ${t.minutos} min, ${M.ESFORCOS[t.esforco].toLowerCase()}</small></span></label></li>`;
   function doModelo() {
     const tem = new Set(loja.estado.tarefas.map((t) => M.normal(t.nome)));
-    const l = M.MODELO.map((t, k) => [t, k]).filter(([t]) => !tem.has(M.normal(t.nome)));
+    const vistos = new Set();
+    const todas = Object.entries(CD.casas.CASAS).flatMap(([tipo, c]) => CD.casas.tarefas(tipo).map((t) => ({ t, casa: tipo === 'casal' ? '' : c.nome })))
+      .filter(({ t }) => !vistos.has(t.nome) && vistos.add(t.nome));
+    const l = todas.map((x, k) => ({ ...x, k })).filter(({ t }) => !tem.has(M.normal(t.nome)));
     if (!l.length) return avisar('Todas as tarefas do modelo já estão no quadro.');
     janela({
-      titulo: 'Modelo pronto', classe: 'gaveta', rotulo: 'Adicionar marcadas', corpo: `<ul class="modelos">${l.map(([t, k]) => itemModelo(t, k, false)).join('')}</ul>`,
-      enviar: (f) => { const ks = f.getAll('modelo').map(Number); if (!ks.length) { avisar('Marque pelo menos uma.'); return false; } adicionar(ks.map((k) => structuredClone(M.MODELO[k]))); }
+      titulo: 'Modelo pronto', classe: 'gaveta', rotulo: 'Adicionar marcadas', corpo: [...new Set(l.map((x) => x.casa))].map((casa) => `<h3>${casa || 'Para toda casa'}</h3><ul class="modelos">${l.filter((x) => x.casa === casa).map(({ t, k }) => itemModelo(t, k, false)).join('')}</ul>`).join(''),
+      enviar: (f) => { const ks = f.getAll('modelo').map(Number); if (!ks.length) { avisar('Marque pelo menos uma.'); return false; } adicionar(ks.map((k) => todas[k].t)); }
     });
   }
 
