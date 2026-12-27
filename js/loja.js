@@ -46,12 +46,12 @@
     try { localStorage.setItem(CHAVE, JSON.stringify(loja.estado)); return true; } catch (_) { loja.aoFalhar(); return false; }
   }
 
-  /** Faz uma mudança com desfazer. `fazer` recebe o estado e devolve algo; `false` ou `null` cancela. */
-  function mudar(rotulo, fazer) {
+  /** Faz uma mudança com desfazer. `fazer` recebe o estado e devolve algo; `false` ou `null` cancela. `voltar` desfaz o que fica fora do estado, como uma foto. */
+  function mudar(rotulo, fazer, voltar) {
     const antes = JSON.stringify(loja.estado);
     const r = fazer(loja.estado, op());
     if (r === false || r === null) { loja.estado = JSON.parse(antes); return r; }
-    loja.pilha.push({ rotulo, antes });
+    loja.pilha.push({ rotulo, antes, voltar });
     if (loja.pilha.length > VOLTAS) loja.pilha.shift();
     gravar();
     loja.aoMudar();
@@ -69,6 +69,7 @@
     loja.estado = JSON.parse(x.antes);
     gravar();
     loja.aoMudar();
+    if (x.voltar) x.voltar();
     return x.rotulo;
   }
   const trocar = (rotulo, novo) => mudar(rotulo, () => { loja.estado = novo; return true; });

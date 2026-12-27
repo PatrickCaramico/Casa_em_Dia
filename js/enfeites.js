@@ -24,6 +24,7 @@
     const atual = D.segunda(hoje);
     const ficou = (planejada, ate) => { for (let s = D.segunda(planejada); D.somar(s, 6) < ate && s < atual; s = D.somar(s, 7)) sujas.add(s); };
     for (const h of estado.historico) {
+      if (h.tipo === 'reaberta') continue;
       if (h.tipo === 'feito') ativas.add(D.segunda(h.data));
       if (h.tarefa && h.data > h.planejada) ficou(h.planejada, h.data);
     }
@@ -32,7 +33,7 @@
   }
   /** O que a casa tem hoje: { semanas, ganhos: [nomes], desenhos: [códigos], proximo: { nome, faltam } | null }. */
   function ver(estado, hoje) {
-    const n = semanas(estado, hoje);
+    const n = Math.max(semanas(estado, hoje), estado.conquistas || 0); // reabrir uma tarefa não tira o que a casa já ganhou
     const tem = LISTA.filter(([x]) => n >= x);
     const epoca = n >= 1 ? daEpoca(hoje) : null;
     const prox = LISTA.find(([x]) => n < x);

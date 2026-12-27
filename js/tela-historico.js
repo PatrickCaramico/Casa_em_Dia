@@ -4,7 +4,7 @@
   const CD = globalThis.CD;
   const D = CD.datas;
   const R = CD.resumos;
-  const { esc, ico, avatares, acao, botao, vazio, marcar, janela, avisar, $, $$ } = CD.ui;
+  const { esc, ico, acao, botao, vazio, marcar, janela, avisar, $, $$ } = CD.ui;
   const { ativas } = CD.equilibrio;
   const loja = CD.loja;
   let mes = '';
@@ -53,7 +53,7 @@
       <div class="duas"><section class="painel" aria-labelledby="g"><header><div><h2 id="g">Esforço por semana</h2><p>1 ponto é igual a 10 minutos de tarefa leve</p></div></header>${grafico(e, hoje, eu)}</section>
       <section class="painel" aria-labelledby="a"><header><div><h2 id="a">As que mais atrasam</h2><p>Talvez peçam outro dia ou frequência</p></div></header>${atrasam.length ? `<ol class="atrasam">${atrasam.map((x) => `<li><b>${esc(x.nome)}</b><small>${R.plural(x.vezes, 'vez', 'vezes')}, ${R.decimal(x.media)} ${x.media === 1 ? 'dia' : 'dias'} em média</small></li>`).join('')}</ol>` : '<p class="folga">Nenhuma até agora. Que casa!</p>'}</section></div>
       ${daCasa(casa, hoje)}
-      <section class="painel feitas" aria-labelledby="h"><header><div><h2 id="h">${eu ? 'O que você fez' : 'Quem fez o quê'}</h2></div></header>${[...dias].map(([data, l]) => `<h3>${R.maiuscula(D.relativa(data, hoje))}</h3><ul>${l.map((h) => `<li${h.tipo === 'pulou' ? ' class="apagada"' : ''}>${h.tipo === 'pulou' ? `<span class="avatar vago">${ico('pular')}</span>` : avatares(h.por)}<span>${esc(h.nome)}${h.tipo === 'pulou' ? ' <small>pulada</small>' : ''}</span>${CD.provas.lugar(h)}<time>${h.hora}</time></li>`).join('')}</ul>`).join('')}
+      <section class="painel feitas" aria-labelledby="h"><header><div><h2 id="h">${eu ? 'O que você fez' : 'Quem fez o quê'}</h2></div></header>${[...dias].map(([data, l]) => `<h3>${R.maiuscula(D.relativa(data, hoje))}</h3><ul>${l.map((h) => CD.telaConclusao.linha(h)).join('')}</ul>`).join('')}
         ${ultimos.length > quantos ? botao('Ver mais antigas', 'mais-historico') : ''}</section>`;
   }
   function ligar(el) {

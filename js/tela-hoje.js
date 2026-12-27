@@ -26,11 +26,7 @@
       <button type="button" class="feito" ${acao('feito', { id: t.id })} aria-label="Feito: ${esc(t.nome)}">${ico('ok')}</button></li>`;
   }
 
-  /** Concluída: um toque abre a edição, que vale da próxima vez em diante. Extra ou já excluída é só texto. */
-  function linhaFeita(h) {
-    const t = h.tarefa && dela(h.tarefa);
-    return `<li>${avatares(h.por)}${t ? `<button type="button" class="f-nome" ${acao('editar', { id: t.id, vez: h.id })} aria-haspopup="dialog"><span class="so-leitor">Editar </span><span>${esc(t.nome)}</span>${ico('editar')}</button>` : `<span>${esc(h.nome)}</span>`}${CD.provas.lugar(h)}<time>${h.hora}</time></li>`;
-  }
+  const linhaFeita = (h) => CD.telaConclusao.linha(h, (h.tarefa && dela(h.tarefa) || h).nome);
 
   const textoExcecao = (x, hoje) => `${EXCECOES[x.tipo].nome}${x.ate > hoje ? ` até ${D.relativa(x.ate, hoje)}` : ' hoje'}`;
   function painelPessoa(e, p, lista, op) {

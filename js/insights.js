@@ -51,7 +51,7 @@
     if (estado.dicas.some((d) => d.em === hoje)) return null; // já respondeu uma hoje: chega
     const respostas = new Map(estado.dicas.map((d) => [d.id, d]));
     const porTarefa = new Map();
-    for (const h of estado.historico) if (h.tarefa) { if (!porTarefa.has(h.tarefa)) porTarefa.set(h.tarefa, []); porTarefa.get(h.tarefa).push(h); }
+    for (const h of estado.historico) if (h.tarefa && h.tipo !== 'reaberta') { if (!porTarefa.has(h.tarefa)) porTarefa.set(h.tarefa, []); porTarefa.get(h.tarefa).push(h); }
     for (const [tipo, ver] of Object.entries(TIPOS)) {
       for (const t of CD.equilibrio.abertas(estado)) {
         if (t.manutencao || !CD.perfis.minha(t.proxima.resp, eu)) continue;
@@ -83,7 +83,7 @@
   function aceitar(estado, tarefa, tipo, op) {
     const t = CD.acoes.achar(estado, tarefa);
     const r = estado.dicas.find((d) => d.id === idDe(tarefa, tipo));
-    const achado = t && TIPOS[tipo](t, estado.historico.filter((h) => h.tarefa === tarefa && (!r || h.data > r.em)));
+    const achado = t && TIPOS[tipo](t, estado.historico.filter((h) => h.tarefa === tarefa && h.tipo !== 'reaberta' && (!r || h.data > r.em)));
     if (!achado) return null;
     responder(estado, tarefa, tipo, op.hoje, false);
     return CD.acoes.salvar(estado, { id: tarefa, ...(tipo === 'periodo' ? { janela: achado.janela } : { freq: achado.freq }) }, op);

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
-  const FORMATO = 3; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
+  const FORMATO = 4; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
   const LOTE = 200;
   const LISTAS = { tarefa: 'tarefas', hist: 'historico', excecao: 'excecoes', credito: 'creditos', projeto: 'projetos', compra: 'compras', dica: 'dicas' };
   const CONJUNTOS = { mutirao: 'mutitem', saida: 'saidaitem' }; // uma lista do momento: a capa e os itens, cada um no seu registro
@@ -33,6 +33,7 @@
     m.set('formato', FORMATO);
     m.set('casa', { criadoEm: estado.criadoEm, minutosHome: estado.config.minutosHome });
     m.set('meta', estado.meta);
+    if (estado.conquistas) m.set('conquistas', estado.conquistas);
     estado.pessoas.forEach((p, k) => m.set(`pessoa:${p.id}`, { ...p, posicao: k }));
     for (const [tipo, lista] of Object.entries(LISTAS)) for (const x of estado[lista]) m.set(`${tipo}:${x.id}`, x);
     for (const [nome, tipo] of Object.entries(CONJUNTOS)) {
@@ -49,7 +50,7 @@
     const emOrdem = (l) => l.sort((a, b) => a.posicao - b.posicao || (a.id < b.id ? -1 : 1));
     const casa = m.get('casa') || {};
     const e = {
-      ...local, criadoEm: casa.criadoEm || local.criadoEm, pessoas: emOrdem(de('pessoa')), meta: m.get('meta') || local.meta,
+      ...local, criadoEm: casa.criadoEm || local.criadoEm, pessoas: emOrdem(de('pessoa')), meta: m.get('meta') || local.meta, conquistas: m.get('conquistas') || 0,
       config: { ...local.config, minutosHome: casa.minutosHome || local.config.minutosHome }
     };
     for (const [tipo, lista] of Object.entries(LISTAS)) e[lista] = de(tipo);
@@ -65,11 +66,12 @@
     const porId = new Map(estado.historico.map((h) => [h.id, h]));
     let n = 0;
     for (const t of estado.tarefas) {
+      if (CD.acoes.retomarReaberta(estado, t, op)) n++;
       for (let voltas = 0; t.proxima && voltas < 60; voltas++) {
         const h = porId.get(CD.acoes.idDaVez(t, t.proxima));
-        if (!h) break;
+        if (!h || h.tipo === 'reaberta') break;
         if (h.tipo === 'feito' && (!t.ultima || t.ultima.data <= h.data)) t.ultima = { data: h.data, por: h.por };
-        CD.acoes.agendar(estado, t, CD.recorrencia.proxima(t.freq, { vence: t.proxima.vence, feito: h.data, pulou: h.tipo === 'pulou' }), op);
+        CD.acoes.agendar(estado, t, CD.acoes.seguinte(estado, t, h), op);
         n++;
       }
     }

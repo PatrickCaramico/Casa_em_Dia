@@ -7,6 +7,9 @@
   const { loja, app } = CD;
   const LADO = 'prova';
   const DIAS = 90;
+  /** A foto é de uma conclusão: a de antes de reabrir não aparece na seguinte. */
+  const chave = (h) => { const n = (h.passos || []).filter((p) => p.o === 'reaberta').length; return { id: n ? `${h.id}~${n}` : h.id, lado: LADO }; };
+  const idDe = (h) => chave(h).id;
   const registro = (id) => loja.estado.historico.find((h) => h.id === id);
 
   /** O lugar da foto em uma linha do histórico. `preencher` descobre depois, porque as fotos são lidas à parte. */
@@ -22,7 +25,7 @@
     for (const x of lugares) {
       const h = registro(x.dataset.prova);
       if (!h || !x.isConnected) continue;
-      const guardada = tem.has(`${h.id}:${LADO}`);
+      const guardada = tem.has(`${idDe(h)}:${LADO}`);
       if (guardada) x.innerHTML = `<button type="button" class="b-i" ${acao('prova-ver', { id: h.id })} aria-label="Ver a foto de ${esc(h.nome)}" aria-haspopup="dialog">${ico('foto')}</button>`;
       else if ('pede' in x.dataset) x.innerHTML = `<button type="button" class="b sutil" ${acao('prova-juntar', { id: h.id })} aria-label="Juntar foto a ${esc(h.nome)}">${ico('foto')}<span>Juntar foto</span></button>`;
     }
@@ -36,14 +39,14 @@
       const [f] = c.files;
       c.remove();
       if (!f) return;
-      try { await CD.fotos.guardar(id, LADO, f); app.desenhar(); avisar('Foto guardada neste aparelho.'); } catch (_) { avisar('Não consegui guardar esta foto. Tente outra, em JPEG ou PNG.'); }
+      try { await CD.fotos.guardar(idDe(registro(id)), LADO, f); app.desenhar(); avisar('Foto guardada neste aparelho.'); } catch (_) { avisar('Não consegui guardar esta foto. Tente outra, em JPEG ou PNG.'); }
     });
     c.addEventListener('cancel', () => c.remove());
     c.click();
   }
   async function ver(id) {
     const h = registro(id);
-    const foto = h && await CD.fotos.ler(id, LADO).catch(() => null);
+    const foto = h && await CD.fotos.ler(idDe(h), LADO).catch(() => null);
     if (!foto) return avisar('Esta foto não está mais neste aparelho.');
     const url = URL.createObjectURL(foto);
     janela({
@@ -65,16 +68,16 @@
       for (const chave of await CD.fotos.chaves()) {
         if (!chave.endsWith(`:${LADO}`)) continue;
         const id = chave.slice(0, -LADO.length - 1);
-        const h = registro(id);
+        const h = registro(id.split('~')[0]);
         const data = h ? h.data : (id.match(/\d{4}-\d{2}-\d{2}/) || [''])[0];
         if (data && data < limite) await CD.fotos.apagar(id, LADO);
       }
     } catch (_) { /* sem fotos para limpar */ }
   }
 
-  CD.provas = { DIAS, lugar, preencher, juntar, limpar };
+  CD.provas = { DIAS, chave, lugar, preencher, juntar, limpar };
   app.registrar('', null, {
     'prova-juntar': (d) => juntar(d.id), 'prova-ver': (d) => ver(d.id),
-    'prova-tirar': (d) => CD.ui.confirmar('Remover a foto?', 'Ela só existe neste aparelho e não dá para recuperar.', 'Remover', async () => { await CD.fotos.apagar(d.id, LADO); app.desenhar(); })
+    'prova-tirar': (d) => CD.ui.confirmar('Remover a foto?', 'Ela só existe neste aparelho e não dá para recuperar.', 'Remover', async () => { await CD.fotos.apagar(idDe(registro(d.id)), LADO); app.desenhar(); })
   });
 })();
