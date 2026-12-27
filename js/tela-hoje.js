@@ -8,6 +8,7 @@
   const { JANELAS, EXCECOES, excecoesDe } = CD.disponibilidade;
   const { ativas, abertas, pontos, teto } = CD.equilibrio;
   const loja = CD.loja;
+  const { minha } = CD.perfis;
   const dela = (id) => CD.acoes.achar(loja.estado, id);
 
   /* ---------- Tarefa ---------- */
@@ -52,22 +53,36 @@
     return `<aside class="resumo" aria-label="Resumo do dia"><div>${itens.map((i) => `<p>${i}</p>`).join('')}</div><button type="button" class="b-i" ${acao('resumo-visto')} aria-label="Dispensar resumo">${ico('fechar')}</button></aside>`;
   }
 
+  /** Na visão pessoal, o que é das outras pessoas fica recolhido no fim. */
+  let casaAberta = false;
+  function daCasa(e, eu, op) {
+    const outros = ativas(e).filter((p) => p.id !== eu);
+    const lista = R.deHoje(e, op.hoje);
+    const tarde = CD.acoes.atrasadas(e, op.hoje).filter((t) => !minha(t.proxima.resp, eu));
+    const n = lista.filter((t) => !minha(t.proxima.resp, eu)).length + tarde.length;
+    return `<details class="da-casa"${casaAberta ? ' open' : ''}><summary>Da casa <small>${n ? `${R.plural(n, 'tarefa', 'tarefas')} ${esc(R.juntar(outros.map((p) => R.nome(e, p.id, 'de'))))}` : 'nada pendente hoje'}</small></summary>
+      ${tarde.length ? `<section class="painel"><h3>De outros dias</h3><ul class="tarefas">${tarde.map((t) => linhaTarefa(e, t, op)).join('')}</ul></section>` : ''}
+      <div class="pessoas">${outros.map((p) => painelPessoa(e, p, lista, op)).join('')}</div></details>`;
+  }
+  const ligar = (el) => { const d = $('.da-casa', el); if (d) d.addEventListener('toggle', () => { casaAberta = d.open; }); };
+
   function desenhar(e, op) {
     const { hoje } = op;
-    const lista = R.deHoje(e, hoje);
-    const atrasadas = CD.acoes.atrasadas(e, hoje).sort((a, b) => (a.proxima.data < b.proxima.data ? -1 : 1));
-    const feitas = e.historico.filter((h) => h.data === hoje && h.tipo === 'feito');
+    const eu = loja.foco();
+    const lista = R.deHoje(e, hoje).filter((t) => minha(t.proxima.resp, eu));
+    const atrasadas = CD.acoes.atrasadas(e, hoje, eu).sort((a, b) => (a.proxima.data < b.proxima.data ? -1 : 1));
+    const feitas = e.historico.filter((h) => h.data === hoje && h.tipo === 'feito' && minha(h.por, eu));
     const juntos = lista.filter((t) => t.proxima.resp.length !== 1);
     const total = lista.length + atrasadas.length + feitas.length;
     const luzes = [...feitas.map((h) => R.pessoa(e, h.por[0]).cor), ...Array(lista.length + atrasadas.length).fill('')];
     const saldo = R.fraseEquilibrio(e, hoje, CD.rodizio.projetar(e, 7, op));
-    const passouTeto = ativas(e).filter((p) => lista.filter((t) => t.proxima.resp.includes(p.id)).reduce((s, t) => s + pontos(t), 0) > teto(e, p, hoje));
-    const alivio = CD.acoes.aliviar(e, hoje);
+    const passouTeto = ativas(e).filter((p) => !eu || p.id === eu).filter((p) => lista.filter((t) => t.proxima.resp.includes(p.id)).reduce((s, t) => s + pontos(t), 0) > teto(e, p, hoje));
+    const alivio = CD.acoes.aliviar(e, hoje, eu);
     const sabado = D.proximoDia(D.somar(hoje, 1), 6);
 
-    return `<section class="heroi"><div class="heroi-casa">${CD.casa.desenhar(luzes)}</div>
-      <div class="heroi-texto"><p class="data">${R.maiuscula(D.nomeDia(hoje))}, ${D.longa(hoje)}</p><h1 tabindex="-1">${esc(R.fraseDoDia(e, hoje))}</h1>
-      ${total ? `<div class="progresso"><div class="trilho" role="progressbar" aria-label="Progresso do dia" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas.length}" aria-valuetext="${feitas.length} de ${total} feitas"><i style="width:${(feitas.length / total) * 100}%"></i></div><span>${feitas.length} de ${total}</span></div>` : ''}
+    return `${CD.ui.visao()}<section class="heroi"><div class="heroi-casa">${CD.casa.desenhar(luzes)}</div>
+      <div class="heroi-texto"><p class="data">${R.maiuscula(D.nomeDia(hoje))}, ${D.longa(hoje)}</p><h1 tabindex="-1">${esc(eu ? R.fraseMinha(e, hoje, eu) : R.fraseDoDia(e, hoje))}</h1>
+      ${total ? `<div class="progresso"><div class="trilho" role="progressbar" aria-label="${eu ? 'Seu progresso no dia' : 'Progresso do dia'}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas.length}" aria-valuetext="${feitas.length} de ${total} feitas"><i style="width:${(feitas.length / total) * 100}%"></i></div><span>${feitas.length} de ${total}</span></div>` : ''}
       <p class="saldo ${saldo.tom}">${esc(saldo.texto)}</p>
       <div class="atalhos">${botao('Tenho 10 minutos', 'rapido', {}, { icone: 'relogio' })}${botao('Vem visita', 'mutirao', {}, { icone: 'visita' })}${botao('Compartilhar', 'compartilhar', { tipo: 'dia' }, { icone: 'enviar' })}</div></div></section>
       ${resumoDoDia(e, op)}${CD.telaModos.cartao(e)}
@@ -77,8 +92,8 @@
         <div class="linha">${botao(`Empurrar tudo para ${D.relativa(sabado, hoje)}`, 'empurrar', { data: sabado }, { icone: 'adiar' })}${botao('Espalhar nos próximos dias', 'empurrar', { data: hoje, espalhar: 1 }, { classe: 'sutil' })}
         ${alivio && alivio.frequentes.length ? botao('Pular as de rotina', 'pular-rotina', {}, { classe: 'sutil' }) : ''}</div></section>` : ''}
       ${juntos.length ? `<section class="painel" aria-labelledby="juntos"><header><div><h2 id="juntos">${juntos.some((t) => !t.proxima.resp.length) ? 'Juntos ou a combinar' : 'Para fazer juntos'}</h2></div></header><ul class="tarefas">${juntos.map((t) => linhaTarefa(e, t, op)).join('')}</ul></section>` : ''}
-      ${e.tarefas.length ? `<div class="pessoas">${ativas(e).map((p) => painelPessoa(e, p, lista, op)).join('')}</div>` : vazio('O quadro está vazio', 'Comece pelo modelo pronto ou cole a sua lista.', botao('Escolher do modelo', 'do-modelo', {}, { classe: 'forte' }) + botao('Colar uma lista', 'colar', {}))}
-      ${feitas.length ? `<section class="painel feitas" aria-labelledby="feitas"><header><div><h2 id="feitas">Feitas hoje</h2></div></header><ul>${feitas.map((h) => `<li>${avatares(h.por)}<span>${esc(h.nome)}</span><time>${h.hora}</time></li>`).join('')}</ul></section>` : ''}`;
+      ${e.tarefas.length ? `<div class="pessoas${eu ? ' so-eu' : ''}">${ativas(e).filter((p) => !eu || p.id === eu).map((p) => painelPessoa(e, p, lista, op)).join('')}</div>` : vazio('O quadro está vazio', 'Comece pelo modelo pronto ou cole a sua lista.', botao('Escolher do modelo', 'do-modelo', {}, { classe: 'forte' }) + botao('Colar uma lista', 'colar', {}))}
+      ${feitas.length ? `<section class="painel feitas" aria-labelledby="feitas"><header><div><h2 id="feitas">Feitas hoje</h2></div></header><ul>${feitas.map((h) => `<li>${avatares(h.por)}<span>${esc(h.nome)}</span><time>${h.hora}</time></li>`).join('')}</ul></section>` : ''}${eu && e.tarefas.length ? daCasa(e, eu, op) : ''}`;
   }
 
   /* ---------- Concluir ---------- */
@@ -172,7 +187,7 @@
   };
   const comQuem = (o) => (o.resp.length ? `com ${R.nomes(loja.estado, o.resp)}` : 'a combinar');
 
-  app.registrar('hoje', { titulo: 'Hoje', desenhar }, {
+  app.registrar('hoje', { titulo: 'Hoje', desenhar, ligar }, {
     feito: (d) => feito(d.id),
     'feito-por': (d) => { CD.ui.fecharJanela(); feito(d.id, d.por.split(',')); },
     opcoes: (d) => opcoes(d.id),
@@ -181,19 +196,19 @@
     trocar: (d) => comTarefa(d, 'Trocar', (e, op) => CD.acoes.trocar(e, d.id, op), (o, t) => `${t.nome} agora está ${comQuem(o)}, ${D.relativa(o.data, D.hoje())}.`),
     pular: (d) => comTarefa(d, 'Pular', (e, op) => CD.acoes.pular(e, d.id, op), (o, t) => `${t.nome} pulada desta vez. Volta ${D.no(o.data, D.hoje())}.`),
     empurrar: (d) => {
-      const r = loja.mudar('Reagendar as atrasadas', (e, op) => CD.acoes.empurrar(e, d.espalhar ? D.somar(op.hoje, 1) : d.data, op));
+      const r = loja.mudar('Reagendar as atrasadas', (e, op) => CD.acoes.empurrar(e, d.espalhar ? D.somar(op.hoje, 1) : d.data, { ...op, eu: loja.foco() }));
       const partes = Object.entries(r.destino).sort().map(([data, n]) => `${n} ${D.para(data, D.hoje())}`);
       comDesfazer(`Reagendadas: ${R.juntar(partes)}.${partes.length > 1 && !d.espalhar ? ' O que passaria do teto seguiu para os dias seguintes.' : ''}`);
     },
     'pular-rotina': () => {
-      const ids = CD.acoes.aliviar(loja.estado, D.hoje()).frequentes;
+      const ids = CD.acoes.aliviar(loja.estado, D.hoje(), loja.foco()).frequentes;
       loja.mudar('Pular as de rotina', (e, op) => { ids.forEach((id) => CD.acoes.pular(e, id, op)); return true; });
       comDesfazer(`${R.plural(ids.length, 'tarefa pulada', 'tarefas puladas')}. A próxima vez vem na data normal.`);
     },
     'aliviar-dia': () => {
       const n = loja.mudar('Aliviar o dia', (e, op) => {
         let movidas = 0;
-        for (const p of ativas(e)) {
+        for (const p of ativas(e).filter((x) => !loja.foco() || x.id === loja.foco())) {
           const minhas = () => R.deHoje(e, op.hoje).filter((t) => t.proxima.resp.includes(p.id)).sort((a, b) => CD.recorrencia.ciclo(b.freq) - CD.recorrencia.ciclo(a.freq));
           // Sai primeiro o que é menos frequente; o de todo dia fica.
           while (minhas().length > 1 && minhas().reduce((s, t) => s + pontos(t), 0) > teto(e, p, op.hoje)) { if (!CD.acoes.naoConsigo(e, minhas()[0].id, 'reagendar', op)) break; movidas++; }

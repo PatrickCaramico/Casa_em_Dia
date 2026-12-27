@@ -5,9 +5,10 @@
   const D = CD.datas;
   const CHAVE = 'casa-em-dia';
   const QUEBRADO = 'casa-em-dia:recuperar'; // se o que está salvo não puder ser lido, fica guardado aqui em vez de ser apagado
+  const APARELHO = 'casa-em-dia:aparelho'; // quem usa este aparelho: fica fora do quadro e do backup
   const VOLTAS = 10;
 
-  const loja = { estado: null, pilha: [], aoMudar: () => {}, aoFalhar: () => {} };
+  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas' }, pilha: [], aoMudar: () => {}, aoFalhar: () => {} };
   const op = () => ({ hoje: D.hoje(), agora: D.agora() });
 
   function ler() {
@@ -19,6 +20,22 @@
       return null;
     }
   }
+  function lerAparelho() {
+    let a = null;
+    try { a = JSON.parse(localStorage.getItem(APARELHO)); } catch (_) { /* primeira vez neste aparelho */ }
+    loja.aparelho = { perfil: a && typeof a.perfil === 'string' ? a.perfil : '', visao: a && a.visao === 'casa' ? 'casa' : 'minhas' };
+  }
+  /** Muda algo só deste aparelho (perfil, visão). */
+  function noAparelho(mudancas) {
+    Object.assign(loja.aparelho, mudancas);
+    try { localStorage.setItem(APARELHO, JSON.stringify(loja.aparelho)); } catch (_) { loja.aoFalhar(); }
+    loja.aoMudar();
+  }
+  /** Perfil em uso: id da pessoa, 'casa' (aparelho de todos) ou '' quando falta escolher. */
+  const perfil = () => CD.perfis.perfilValido(loja.estado, loja.aparelho.perfil);
+  const eu = () => loja.estado.pessoas.find((p) => p.ativa && p.id === perfil()) || null;
+  /** Id de quem recorta a tela, ou '' para mostrar a casa toda. */
+  const foco = () => (loja.aparelho.visao === 'minhas' && loja.estado.pessoas.filter((p) => p.ativa).length > 1 && eu() ? eu().id : '');
   function carregar() {
     loja.estado = ler() || CD.modelo.estadoInicial(D.hoje());
     return loja.estado;
@@ -57,6 +74,8 @@
   function apagarTudo() {
     localStorage.removeItem(CHAVE);
     localStorage.removeItem(QUEBRADO);
+    localStorage.removeItem(APARELHO);
+    lerAparelho();
     loja.pilha = [];
     loja.estado = CD.modelo.estadoInicial(D.hoje());
   }
@@ -68,5 +87,6 @@
     loja.aoMudar();
   });
 
-  CD.loja = Object.assign(loja, { CHAVE, carregar, mudar, ajustar, desfazer, trocar, apagarTudo, op });
+  lerAparelho();
+  CD.loja = Object.assign(loja, { CHAVE, noAparelho, perfil, eu, foco, carregar, mudar, ajustar, desfazer, trocar, apagarTudo, op });
 })();

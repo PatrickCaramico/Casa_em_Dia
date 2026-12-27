@@ -57,21 +57,21 @@
     const l = ativas(e);
     const secao = (id, titulo, texto, corpo) => `<section class="painel" aria-labelledby="s-${id}"><header><div><h2 id="s-${id}">${titulo}</h2>${texto ? `<p>${texto}</p>` : ''}</div></header>${corpo}</section>`;
     return `<h1 tabindex="-1">Configurações</h1><div class="duas">
+      ${CD.telaPerfis.secao(e, secao)}
       ${secao('pessoas', 'Pessoas e rotina', 'O rodízio só chama quem pode naquele período.', `<ul class="cadastro">${l.map((p) => `<li>${avatar(p, 'grande')}<button type="button" class="t-corpo" ${acao('pessoa', { id: p.id })}><b>${esc(p.nome)}</b><small>${esc(resumoRotina(p))}</small></button>${botao('Rotina', 'rotina', { id: p.id }, { icone: 'relogio', classe: 'sutil', extra: `aria-label="Rotina ${esc(R.nome(e, p.id, 'de'))}"` })}</li>`).join('')}</ul>
         ${l.length < M.MAX_PESSOAS ? `<div class="linha">${botao('Adicionar pessoa', 'pessoa', {}, { icone: 'mais' })}</div>` : ''}`)}
       ${secao('meta', 'Divisão combinada', 'A parte do esforço de cada um. O app compensa ao longo das semanas.', `${meta(e, 'uteis')}${meta(e, 'fds')}${l.length < 2 ? '<p class="folga">Com uma pessoa só, não há o que dividir.</p>' : ''}
         <label class="campo linha-campo">No home office, só tarefas de até<select id="minutos-home">${opcoes({ 5: '5 minutos', 10: '10 minutos', 15: '15 minutos', 20: '20 minutos', 30: '30 minutos' }, e.config.minutosHome)}</select></label>`)}
-      ${secao('tema', 'Aparência', '', escolha('tema', 'Tema', { escuro: 'Escuro', claro: 'Claro', auto: 'Seguir o sistema' }, e.config.tema, 'larga'))}
       ${secao('calendario', 'Lembretes no calendário', 'Sem servidor, o app não consegue avisar com ele fechado. O calendário do celular consegue.', `<div class="linha">${botao('Exportar para o calendário', 'calendario', { tipo: 'tudo' }, { icone: 'semana' })}</div>`)}
       ${secao('backup', 'Backup', `Os dados ficam só neste navegador.${e.config.backupEm ? ` Último backup: ${D.relativa(e.config.backupEm, hoje)}.` : ' Você ainda não baixou nenhum backup.'}`, `<div class="linha">${botao('Baixar backup', 'backup', {}, { icone: 'baixar', classe: 'forte' })}<label class="b"><input type="file" id="restaurar" accept=".json,application/json" class="so-leitor">${ico('abrir')}<span>Restaurar</span></label></div><p class="dica">As fotos dos projetos não entram no arquivo.</p>`)}
       ${secao('app', 'Usar como aplicativo', 'Funciona sem internet depois da primeira visita.', app.instalar ? `<div class="linha">${botao('Instalar', 'instalar', {}, { icone: 'celular', classe: 'forte' })}</div>` : '<p class="dica"><b>Android:</b> menu do Chrome, Instalar app. <b>iPhone:</b> no Safari, Compartilhar e Adicionar à Tela de Início.</p>')}
       ${secao('privacidade', 'Privacidade', 'Nada sai deste navegador: sem conta, sem rastreador, sem servidor. Um texto só vai para o WhatsApp quando você manda.', `<div class="linha">${botao('Apagar tudo', 'apagar', {}, { icone: 'lixo', classe: 'sutil perigo-t' })}</div>`)}
-      </div><p class="versao">Casa em Dia ${M.VERSAO_APP}, <a href="https://github.com/PatrickCaramico/Casa_em_Dia" rel="noopener" target="_blank">código no GitHub</a></p>`;
+      </div><p class="versao"><button type="button" class="b sutil" ${acao('versoes')}>${ico('relogioVolta')}<span>Casa em Dia ${M.VERSAO_APP}, ver versões</span></button> <a href="https://github.com/PatrickCaramico/Casa_em_Dia" rel="noopener" target="_blank">código no GitHub</a></p>`;
   }
   function ligar(el) {
     ligarMetas(el);
     $('#minutos-home', el).addEventListener('change', (ev) => app.revisarCom('Mudar o limite do home office', (e) => { e.config.minutosHome = Number(ev.target.value); }));
-    for (const r of $$('[name="tema"]', el)) { r.id = `tema-${r.value}`; r.addEventListener('change', () => loja.ajustar((e) => { e.config.tema = r.value; })); }
+    CD.telaPerfis.ligar(el);
     $('#restaurar', el).addEventListener('change', async (ev) => { const [f] = ev.target.files; ev.target.value = ''; if (f) restaurar(await f.text()); });
   }
 
@@ -170,7 +170,7 @@
     janela({
       titulo: 'Levar ao calendário', classe: 'gaveta', rotulo: 'Baixar arquivo .ics',
       corpo: `${escolha('tipo', 'O quê', { tudo: 'Todas as tarefas', manutencao: 'Só a manutenção' }, tipo, 'larga')}
-        ${escolha('pessoa', 'De quem', { '': 'De todos', ...Object.fromEntries(ativas(e).map((p) => [p.id, p.nome])) }, '', 'larga')}
+        ${escolha('pessoa', 'De quem', { '': 'De todos', ...Object.fromEntries(ativas(e).map((p) => [p.id, p.nome])) }, loja.foco(), 'larga')}
         ${escolha('dias', 'Período', { 7: '7 dias', 14: '14 dias', 30: '30 dias' }, 14, 'larga')}
         ${escolha('aviso', 'Avisar', { 0: 'Na hora', 15: '15 min antes', 60: '1 h antes', '-1': 'Sem aviso' }, 0, 'larga')}
         <p class="dica">Abra o arquivo no celular para adicionar à agenda. É um retrato de agora: se o quadro mudar, exporte de novo.</p>`,

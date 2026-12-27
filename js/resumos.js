@@ -86,6 +86,19 @@
     return `${frase}.`;
   }
 
+  /** A mesma frase, dita para quem está usando: "Você tem 2 tarefas leves hoje, cerca de 25 min." */
+  function fraseMinha(estado, hoje, eu) {
+    const minha = (t) => CD.perfis.minha(t.proxima.resp, eu);
+    const lista = deHoje(estado, hoje).filter(minha);
+    const atraso = CD.acoes.atrasadas(estado, hoje).filter(minha).length;
+    if (!lista.length) {
+      if (atraso) return `Nada novo para você hoje. ${atraso === 1 ? 'Ficou uma tarefa' : `Ficaram ${atraso} tarefas`} de outros dias, sem pressa.`;
+      return estado.historico.some((h) => h.data === hoje && h.tipo === 'feito' && h.por.includes(eu)) ? 'Sua parte de hoje está feita!' : 'Você está livre hoje. Aproveite.';
+    }
+    if (lista.length === 1) return `Hoje você só tem uma: ${lista[0].nome}.`;
+    return `Hoje você tem ${lista.length} tarefas${lista.every((t) => t.esforco === 'leve') ? ' leves' : ''}, cerca de ${duracao(lista.reduce((s, t) => s + t.minutos, 0))}.`;
+  }
+
   /** Como anda a divisão. `previsao` (de projetar) diz em que dia a compensação aparece. */
   function fraseEquilibrio(estado, hoje, previsao = []) {
     const { total, pessoas } = medir(estado, D.somar(hoje, 1 - MEMORIA), hoje);
@@ -192,7 +205,7 @@
   }
 
   CD.resumos = {
-    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, deHoje, fraseDoDia, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
+    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
     textoDia, textoSemana, textoMes, pontos
   };
 })();

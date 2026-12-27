@@ -17,14 +17,17 @@
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <link rel="stylesheet" href="css/estilo.css">
+<script src="js/perfis.js"></script>
 <script src="js/tema.js"></script>
 </head>
 <body>
 <a class="pular" href="#tela" data-acao="ir-conteudo">Ir para o conteúdo</a>
 <header id="topo">
   <a class="marca-app" href="#hoje"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mt" d="M2.5 15 16 3.5 29.5 15z"/><path class="mp" d="M6 15h20v13.5H6z"/><path class="m1" d="M9.5 18h5v6.5h-5z"/><path class="m2" d="M17.5 18h5v6.5h-5z"/></svg><span>Casa em Dia</span></a>
+  <button type="button" id="versao" data-acao="versoes" data-foco="versoes" aria-haspopup="dialog"></button>
   <div><button type="button" class="b-i" id="desfazer" data-acao="desfazer" aria-label="Desfazer a última ação" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-4.5 4.5L9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/></svg></button>
-  <button type="button" class="b-i" id="tema" data-acao="tema"></button></div>
+  <button type="button" class="b-i" id="tema" data-acao="tema"></button>
+  <button type="button" class="b-i" id="perfil" data-acao="perfis" data-foco="perfis" aria-haspopup="dialog"></button></div>
 </header>
 <nav id="menu" aria-label="Principal"></nav>
 <main id="tela" tabindex="-1"></main>
@@ -36,6 +39,7 @@
 <script src="js/equilibrio.js"></script>
 <script src="js/rodizio.js"></script>
 <script src="js/acoes.js"></script>
+<script src="js/avatares.js"></script>
 <script src="js/modelo.js"></script>
 <script src="js/modos.js"></script>
 <script src="js/resumos.js"></script>
@@ -45,6 +49,9 @@
 <script src="js/ui.js"></script>
 <script src="js/casa.js"></script>
 <script src="js/app.js"></script>
+<script src="js/versoes.js"></script>
+<script src="js/tela-versoes.js"></script>
+<script src="js/tela-perfis.js"></script>
 <script src="js/tela-modos.js"></script>
 <script src="js/tela-hoje.js"></script>
 <script src="js/tela-semana.js"></script>

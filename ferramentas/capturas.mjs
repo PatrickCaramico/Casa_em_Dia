@@ -26,6 +26,7 @@ async function sessao(vp, tema, fotos) {
   await p.evaluate(viverNaPagina, 40);
   await p.evaluate((t) => CD.loja.ajustar((e, op) => {
     e.config.tema = t; e.config.resumoVisto = op.hoje;
+    e.pessoas[0].avatar = 'barba'; e.pessoas[1].avatar = 'cachos';
     for (const x of CD.resumos.deHoje(e, op.hoje).slice(1, 3)) CD.acoes.concluir(e, x.id, { hoje: op.hoje, agora: 1130, por: x.proxima.resp });
   }), tema);
   for (const [nome, tela, antes] of fotos) {
@@ -43,6 +44,7 @@ const pc = { width: 1280, height: 800 };
 await Promise.all([
   sessao(pc, 'escuro', [['hoje', 'hoje'], ['semana', 'semana'], ['historico', 'historico']]),
   sessao(pc, 'claro', [['hoje-claro', 'hoje']]),
+  sessao(cel, 'escuro', [['celular-perfis', 'hoje', (p) => p.locator('#perfil').click()], ['celular-minhas', 'hoje', (p) => p.getByRole('button', { name: 'Minhas' }).click()], ['celular-avatares', 'ajustes', (p) => p.locator('[data-acao="avatar"]').click()]]),
   sessao(cel, 'escuro', [['celular-hoje', 'hoje'], ['celular-opcoes', 'hoje', (p) => p.locator('.pessoa .t-nome').first().click()], ['celular-mutirao', 'hoje', (p) => p.locator('[data-acao="mutirao"]').click()], ['celular-rotina', 'ajustes', (p) => p.locator('[data-acao="rotina"]').last().click()]]),
   sessao(cel, 'claro', [['celular-claro', 'hoje', (p) => p.locator('.pessoas').evaluate((x) => { document.documentElement.scrollTop = x.offsetTop - 80; })], ['celular-mes', 'historico', async (p) => { await p.locator('[data-acao="mes"][data-n="-1"]').click(); await p.locator('[data-acao="mes-imagem"]').click(); await p.waitForTimeout(500); await p.locator('.miolo').evaluate((x) => { x.scrollTop = 999; }); }]])
 ]);

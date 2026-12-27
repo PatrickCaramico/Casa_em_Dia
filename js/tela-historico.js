@@ -11,9 +11,9 @@
   let quantos = 40;
 
   /** Colunas empilhadas por pessoa. Os números de cada semana aparecem ao apontar, ao focar e na tabela. */
-  function grafico(e, hoje) {
+  function grafico(e, hoje, eu) {
     const s = R.porSemana(e, hoje);
-    const pessoas = e.pessoas.filter((p) => p.ativa || s.some((x) => x.pessoas[p.id].feito));
+    const pessoas = e.pessoas.filter((p) => (eu ? p.id === eu : p.ativa) || s.some((x) => x.pessoas[p.id].feito));
     const maximo = Math.max(...s.map((x) => x.total), 1);
     const passo = [5, 10, 20, 25, 50, 100, 200, 500].find((n) => maximo / n <= 4) || 1000;
     const topo = Math.ceil(maximo / passo) * passo;
@@ -26,8 +26,10 @@
       <details><summary>Ver como tabela</summary><div class="rolar" tabindex="0" role="region" aria-label="Pontos por semana"><table><thead><tr><th scope="col">Semana</th>${pessoas.map((p) => `<th scope="col">${esc(p.nome)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${s.map((x) => `<tr><th scope="row">${rotulo(x)}</th>${pessoas.map((p) => `<td>${R.decimal(x.pessoas[p.id].feito)}</td>`).join('')}<td>${R.decimal(x.total)}</td></tr>`).join('')}</tbody></table></div></details>`;
   }
 
-  function desenhar(e, { hoje }) {
-    if (!e.historico.length) return `<h1 tabindex="-1">Histórico</h1>${vazio('A história começa hoje', 'Quando a primeira tarefa for concluída, ela aparece aqui.')}`;
+  function desenhar(casa, { hoje }) {
+    const eu = loja.foco();
+    const e = CD.perfis.recorte(casa, eu);
+    if (!casa.historico.length) return `<h1 tabindex="-1">Histórico</h1>${vazio('A história começa hoje', 'Quando a primeira tarefa for concluída, ela aparece aqui.')}`;
     mes = mes || hoje.slice(0, 7);
     const m = R.doMes(e, mes);
     const seq = R.sequencia(e, hoje);
@@ -36,13 +38,13 @@
     const dias = new Map();
     for (const h of ultimos.slice(0, quantos)) dias.set(h.data, [...(dias.get(h.data) || []), h]);
     const vizinho = (n) => D.somarMeses(`${mes}-01`, n).slice(0, 7);
-    return `<h1 tabindex="-1">Histórico</h1>
-      <section class="painel mes" aria-labelledby="mes"><header><button type="button" class="b-i" ${acao('mes', { n: -1 })} aria-label="Mês anterior"${mes <= e.historico[0].data.slice(0, 7) ? ' disabled' : ''}>‹</button><h2 id="mes">${m.titulo}</h2><button type="button" class="b-i" ${acao('mes', { n: 1 })} aria-label="Próximo mês"${vizinho(1) > hoje.slice(0, 7) ? ' disabled' : ''}>›</button></header>
+    return `<div class="titulo"><h1 tabindex="-1">Histórico</h1>${CD.ui.visao()}</div>
+      <section class="painel mes" aria-labelledby="mes"><header><button type="button" class="b-i" ${acao('mes', { n: -1 })} aria-label="Mês anterior"${mes <= casa.historico[0].data.slice(0, 7) ? ' disabled' : ''}>‹</button><h2 id="mes">${m.titulo}</h2><button type="button" class="b-i" ${acao('mes', { n: 1 })} aria-label="Próximo mês"${vizinho(1) > hoje.slice(0, 7) ? ' disabled' : ''}>›</button></header>
         <dl class="numeros"><div><dt>Tarefas feitas</dt><dd>${m.tarefas}</dd></div><div><dt>Tempo de cuidado</dt><dd>${R.duracao(m.minutos)}</dd></div><div><dt>No dia planejado</dt><dd>${m.noDia}%</dd></div><div><dt>Semanas em dia, seguidas</dt><dd>${seq}</dd></div></dl>
-        <div class="linha">${botao('Imagem do mês', 'mes-imagem', {}, { icone: 'foto', classe: 'forte' })}${botao('Texto para o WhatsApp', 'compartilhar', { tipo: 'mes', mes }, { icone: 'enviar' })}</div></section>
-      <div class="duas"><section class="painel" aria-labelledby="g"><header><div><h2 id="g">Esforço por semana</h2><p>1 ponto é igual a 10 minutos de tarefa leve</p></div></header>${grafico(e, hoje)}</section>
+        <div class="linha">${botao(eu ? 'Imagem do mês da casa' : 'Imagem do mês', 'mes-imagem', {}, { icone: 'foto', classe: 'forte' })}${botao('Texto para o WhatsApp', 'compartilhar', { tipo: 'mes', mes }, { icone: 'enviar' })}</div></section>
+      <div class="duas"><section class="painel" aria-labelledby="g"><header><div><h2 id="g">Esforço por semana</h2><p>1 ponto é igual a 10 minutos de tarefa leve</p></div></header>${grafico(e, hoje, eu)}</section>
       <section class="painel" aria-labelledby="a"><header><div><h2 id="a">As que mais atrasam</h2><p>Talvez peçam outro dia ou frequência</p></div></header>${atrasam.length ? `<ol class="atrasam">${atrasam.map((x) => `<li><b>${esc(x.nome)}</b><small>${R.plural(x.vezes, 'vez', 'vezes')}, ${R.decimal(x.media)} ${x.media === 1 ? 'dia' : 'dias'} em média</small></li>`).join('')}</ol>` : '<p class="folga">Nenhuma até agora. Que casa!</p>'}</section></div>
-      <section class="painel feitas" aria-labelledby="h"><header><div><h2 id="h">Quem fez o quê</h2></div></header>${[...dias].map(([data, l]) => `<h3>${R.maiuscula(D.relativa(data, hoje))}</h3><ul>${l.map((h) => `<li${h.tipo === 'pulou' ? ' class="apagada"' : ''}>${h.tipo === 'pulou' ? `<span class="avatar vago">${ico('pular')}</span>` : avatares(h.por)}<span>${esc(h.nome)}${h.tipo === 'pulou' ? ' <small>pulada</small>' : ''}</span><time>${h.hora}</time></li>`).join('')}</ul>`).join('')}
+      <section class="painel feitas" aria-labelledby="h"><header><div><h2 id="h">${eu ? 'O que você fez' : 'Quem fez o quê'}</h2></div></header>${[...dias].map(([data, l]) => `<h3>${R.maiuscula(D.relativa(data, hoje))}</h3><ul>${l.map((h) => `<li${h.tipo === 'pulou' ? ' class="apagada"' : ''}>${h.tipo === 'pulou' ? `<span class="avatar vago">${ico('pular')}</span>` : avatares(h.por)}<span>${esc(h.nome)}${h.tipo === 'pulou' ? ' <small>pulada</small>' : ''}</span><time>${h.hora}</time></li>`).join('')}</ul>`).join('')}
         ${ultimos.length > quantos ? botao('Ver mais antigas', 'mais-historico') : ''}</section>`;
   }
   function ligar(el) {

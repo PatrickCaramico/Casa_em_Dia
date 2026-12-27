@@ -13,6 +13,7 @@ test('versão nova: avisa, só troca quando a pessoa pede e não perde dados', a
     if (!existsSync(arquivo)) { res.writeHead(404); return res.end(); }
     let corpo = readFileSync(arquivo);
     if (nova && caminho === '/sw.js') corpo = corpo.toString().replace(/MARCA = '\w+'/, "MARCA = 'nova'");
+    if (nova && caminho === '/js/versoes.js') corpo = corpo.toString().replace('[', '[{"versao":"9.9.9","data":"01/01/2030","mudancas":[{"t":"Uma grande novidade.","d":"Detalhes."}]},');
     if (nova && caminho === '/index.html') corpo = corpo.toString().replace('<main', '<main data-nova="1"');
     res.writeHead(200, { 'Content-Type': TIPOS[extname(caminho)], 'Cache-Control': 'no-cache' });
     res.end(corpo);
@@ -21,10 +22,12 @@ test('versão nova: avisa, só troca quando a pessoa pede e não perde dados', a
   try {
     await page.goto(`http://127.0.0.1:${servidor.address().port}/`);
     for (const nome of ['Escolher as tarefas', 'Combinar a divisão', 'Montar o quadro']) await page.getByRole('button', { name: nome }).click();
+    await page.locator('.perfil').first().click();
     await page.evaluate(async () => { const r = await navigator.serviceWorker.ready; while (r.active.state !== 'activated') await new Promise((ok) => setTimeout(ok, 50)); });
     nova = true;
     await page.reload();
-    await expect(page.locator('#aviso')).toContainText('versão nova');
+    await expect(page.locator('#aviso')).toContainText('Chegou a versão 9.9.9');
+    await expect(page.locator('#aviso li').first()).toHaveText('Uma grande novidade.');
     await expect(page.locator('main[data-nova]')).toHaveCount(0);
     await page.locator('#aviso').getByRole('button', { name: 'Atualizar' }).click();
     await expect(page.locator('main[data-nova]')).toHaveCount(1);
