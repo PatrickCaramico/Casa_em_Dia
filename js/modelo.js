@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.5.0';
+  const VERSAO_APP = '1.6.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -59,7 +59,7 @@
         criarPessoa({ id: 'p2', nome: 'Lara', artigo: 'a', cor: 'roxo', rotina: rotinaModelo('fora', '20:00') })
       ],
       meta: { uteis: { p1: 60, p2: 40 }, fds: { p1: 50, p2: 50 } },
-      excecoes: [], tarefas: [], historico: [], creditos: [], projetos: [], compras: [], dicas: [], mutirao: null, saida: null,
+      excecoes: [], tarefas: [], historico: [], creditos: [], projetos: [], compras: [], dicas: [], conquistas: 0, mutirao: null, saida: null,
       config: { tema: 'escuro', minutosHome: 15, resumoVisto: '', backupEm: '' }
     };
   }
@@ -155,6 +155,24 @@
     };
   }
 
+  const limparCredito = (x) => ({ id: id(x.id), data: x.data, de: x.de, para: x.para, pontos: numero(x.pontos), saldo: numero(x.saldo), tarefa: refId(x.tarefa), nome: texto(x.nome, 80), vence: data(x.vence, x.data) });
+  /** O que só alguns registros têm: o que foi reaberto ou corrigido, e o que a conclusão mudou nos favores. */
+  function extrasDoRegistro(h, creditoVale) {
+    const r = {};
+    if (numero(h.quando)) r.quando = h.quando;
+    if (h.tipo === 'reaberta' && ['hoje', 'original'].includes(h.pendente)) r.pendente = h.pendente;
+    const passos = lista(h.passos).filter((p) => ['reaberta', 'corrigida'].includes(p.o) && data(p.em)).slice(-10).map((p) => {
+      const a = objeto(p.antes);
+      return { o: p.o, por: refId(p.por), em: p.em, antes: { por: ids(a.por), data: data(a.data, p.em), hora: hora(a.hora) }, ...(p.pulou === true ? { pulou: true } : {}) };
+    });
+    if (passos.length) r.passos = passos;
+    const abateu = lista(h.abateu).filter((a) => refId(a.id) && numero(a.pontos)).map((a) => ({ id: a.id, pontos: a.pontos }));
+    if (abateu.length) r.abateu = abateu;
+    const favores = lista(h.favores).filter(creditoVale).map(limparCredito);
+    if (favores.length) r.favores = favores;
+    return r;
+  }
+
   function limparEstado(bruto, hoje) {
     const e = objeto(bruto);
     const base = estadoInicial(hoje);
@@ -163,6 +181,7 @@
     if (!pessoas.some((p) => p.ativa)) pessoas = base.pessoas;
     const existe = (x) => pessoas.some((p) => p.id === x);
     const c = objeto(e.config);
+    const creditoVale = (x) => existe(x.de) && existe(x.para) && !!data(x.data);
     return {
       versao: VERSAO_DADOS, criadoEm: data(e.criadoEm, hoje), alteradoEm: texto(e.alteradoEm, 30), boasVindas: e.boasVindas === true,
       pessoas, meta: limparMeta(e.meta || base.meta, pessoas),
@@ -170,14 +189,13 @@
         .map((x) => ({ id: id(x.id), pessoa: x.pessoa, tipo: x.tipo, de: x.de, ate: x.ate, janelas: janelas(x.janelas), chega: hora(x.chega) })),
       tarefas: lista(e.tarefas).map((t) => limparTarefa(t, pessoas)).filter(Boolean),
       historico: lista(e.historico).filter((h) => data(h.data)).map((h) => ({
-        id: id(h.id), tipo: um(h.tipo, ['feito', 'pulou'], 'feito'), tarefa: refId(h.tarefa), nome: texto(h.nome, 80), comodo: um(h.comodo, COMODOS, 'geral'),
+        id: id(h.id), tipo: um(h.tipo, ['feito', 'pulou', 'reaberta'], 'feito'), tarefa: refId(h.tarefa), nome: texto(h.nome, 80), comodo: um(h.comodo, COMODOS, 'geral'),
         data: h.data, hora: hora(h.hora), por: ids(h.por), resp: ids(h.resp), pontos: numero(h.pontos), minutos: numero(h.minutos), janela: um(h.janela, JANELAS.map((j) => j.id), 'noite'),
         vence: data(h.vence, h.data), planejada: data(h.planejada, h.data),
-        partilha: Object.fromEntries(Object.entries(objeto(h.partilha)).filter(([k, v]) => refId(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.min(1, Math.max(0, v))]))
+        partilha: Object.fromEntries(Object.entries(objeto(h.partilha)).filter(([k, v]) => refId(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.min(1, Math.max(0, v))])),
+        ...extrasDoRegistro(h, creditoVale)
       })).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)),
-      creditos: lista(e.creditos).filter((x) => existe(x.de) && existe(x.para) && data(x.data)).map((x) => ({
-        id: id(x.id), data: x.data, de: x.de, para: x.para, pontos: numero(x.pontos), saldo: numero(x.saldo), tarefa: refId(x.tarefa), nome: texto(x.nome, 80), vence: data(x.vence, x.data)
-      })),
+      creditos: lista(e.creditos).filter(creditoVale).map(limparCredito), conquistas: inteiro(e.conquistas, 0, 9999, 0),
       projetos: lista(e.projetos).map(limparProjeto).filter(Boolean),
       mutirao: e.mutirao && lista(e.mutirao.itens).length ? {
         criadoEm: data(e.mutirao.criadoEm, hoje),

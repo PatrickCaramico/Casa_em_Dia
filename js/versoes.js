@@ -1,6 +1,36 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.6.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Reabrir uma tarefa feita:",
+    "d": "em \"Feitas hoje\" e no Histórico, toque em Reabrir e ela volta para o quadro hoje, com o motivo de quem ficou com ela. Mais um toque deixa na data em que estava marcada. Vale para tarefa que se repete, de uma vez só, manutenção e vez pulada."
+   },
+   {
+    "t": "Corrigir a conclusão:",
+    "d": "os três pontinhos ao lado mudam quem fez, o dia, a hora e a foto, sem reabrir."
+   },
+   {
+    "t": "Uma vez só no quadro:",
+    "d": "a próxima vez que já estava marcada dá lugar à reaberta e só volta a ser marcada quando você concluir de novo."
+   },
+   {
+    "t": "Contas certas:",
+    "d": "esforço, favores, \"última vez feita\" e estatísticas acompanham. O que a casa já ganhou não se perde."
+   },
+   {
+    "t": "Nada some em silêncio:",
+    "d": "o Histórico mostra \"feita por Lara, reaberta por Patrick\" e o que foi corrigido."
+   },
+   {
+    "t": "Nos dois celulares:",
+    "d": "a reabertura chega ao outro aparelho. Se um reabrir e o outro concluir sem internet, vale o mais recente, uma vez só. Os dois precisam estar na 1.6.0."
+   }
+  ]
+ },
+ {
   "versao": "1.5.0",
   "data": "27/12/2026",
   "mudancas": [

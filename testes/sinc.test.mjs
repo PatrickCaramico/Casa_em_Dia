@@ -155,6 +155,99 @@ teste('desfazer aqui não apaga o que o outro fez, e a exclusão chega nos dois'
   await acertarTudo(a, b);
   assert.equal(nome(a, 'Pano'), undefined);
 });
+const espera = () => new Promise((ok) => setTimeout(ok, 5));
+const reabrir = (x, n, original) => x.mudar((e) => CD.acoes.reabrir(e, e.historico.findLast((h) => h.nome === n && h.tipo === 'feito').id, { ...op(x.hoje), eu: 'p1', original }));
+const contam = (x, n) => x.estado.historico.filter((h) => h.nome === n && h.tipo === 'feito');
+teste('reabrir em um aparelho chega no outro, e concluir de novo conta uma vez', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  await acertarTudo(a, b);
+  reabrir(a, 'Louça');
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(nome(b, 'Louça').proxima.vence, SEGUNDA);
+  assert.equal(contam(b, 'Louça').length, 0);
+  // Os dois concluem de novo sem internet.
+  concluir(a, 'Louça', ['p1']);
+  concluir(b, 'Louça', ['p2']);
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(contam(a, 'Louça').length, 1);
+  assert.equal(a.estado.historico.length, 1);
+  assert.ok(nome(a, 'Louça').proxima.vence > SEGUNDA);
+});
+for (const primeiro of ['reabrir', 'concluir']) teste(`um reabre e o outro conclui, sem internet: vale o mais recente (${primeiro} veio antes)`, async () => {
+  for (const ordem of [0, 1]) {
+    const { a, b } = await doisCelulares();
+    concluir(a, 'Louça', ['p1']);
+    await acertarTudo(a, b);
+    await espera();
+    const passos = [() => reabrir(a, 'Louça'), () => concluir(b, 'Louça', ['p2'])]; // b conclui a vez seguinte: não sabe da reabertura
+    if (primeiro === 'concluir') passos.reverse();
+    passos[0]();
+    await espera();
+    passos[1]();
+    await acertarTudo(...(ordem ? [a, b] : [b, a]));
+    iguais(a, b);
+    assert.equal(contam(a, 'Louça').length, 1, 'uma conclusão só');
+    const t = nome(a, 'Louça');
+    if (primeiro === 'reabrir') assert.ok(t.proxima.vence > CD.datas.somar(SEGUNDA, 1), 'a conclusão mais nova vale');
+    else assert.equal(t.proxima.vence, SEGUNDA, 'a reabertura mais nova vale');
+    concluir(b, 'Louça', ['p2']);
+    await acertarTudo(a, b);
+    iguais(a, b);
+    assert.equal(new Set(a.estado.historico.map((h) => h.vence)).size, a.estado.historico.length);
+    assert.ok(!a.estado.historico.some((h) => h.vence === nome(a, 'Louça').proxima.vence));
+  }
+});
+teste('mesma vez aberta nos dois: a conclusão antiga não ressuscita o que foi reaberto', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(b, 'Louça', ['p2']);
+  await espera();
+  concluir(a, 'Louça', ['p1']);
+  reabrir(a, 'Louça');
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(contam(b, 'Louça').length, 0);
+  assert.equal(nome(b, 'Louça').proxima.vence, SEGUNDA);
+});
+teste('um reabre e o outro só edita a tarefa: ela continua no quadro, com a edição', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  await acertarTudo(a, b);
+  reabrir(a, 'Louça');
+  await espera();
+  b.mudar(() => { nome(b, 'Louça').obs = 'Esponja nova'; });
+  await acertarTudo(b, a);
+  iguais(a, b);
+  assert.equal(nome(b, 'Louça').proxima.vence, SEGUNDA);
+  assert.equal(nome(a, 'Louça').obs, 'Esponja nova');
+  assert.equal(nome(a, 'Louça').ultima, null);
+});
+teste('desfazer a reabertura volta ao que era, nos dois', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  await acertarTudo(a, b);
+  const antes = structuredClone(a.estado);
+  reabrir(a, 'Louça');
+  await acertarTudo(a, b);
+  a.desfazer();
+  assert.deepEqual(a.estado, antes);
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(contam(b, 'Louça').length, 1);
+  assert.ok(nome(b, 'Louça').proxima.vence > SEGUNDA);
+});
+teste('corrigir quem fez e a conquista guardada viajam', async () => {
+  const { a, b } = await doisCelulares();
+  a.mudar((e) => viver(e, 14));
+  a.hoje = b.hoje = CD.datas.somar(SEGUNDA, 14);
+  a.mudar((e) => { const h = e.historico.at(-1); CD.acoes.corrigir(e, h.id, { por: ['p1', 'p2'], data: h.data, hora: '08:00' }, { ...op(a.hoje), eu: 'p2' }); });
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(b.estado.conquistas, 2);
+  assert.equal(b.estado.historico.filter((h) => h.passos).length, 1);
+});
 teste('casa com muito histórico vem em páginas; pessoa nova chega antes das tarefas dela', async () => {
   const { a, b } = await doisCelulares(CD.modelo.MODELO);
   a.mudar((e) => { viver(e, 300); const p = CD.modelo.criarPessoa({ id: 'p3', nome: 'Bia' }, 2); e.pessoas.push(CD.modelo.limparPessoa(p, 2)); e.meta.uteis.p3 = 30; e.meta.fds.p3 = 30; for (const t of e.tarefas) t.quem = 'p3'; });

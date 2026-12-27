@@ -42,7 +42,7 @@ Opcional e desligado por padrão. Em *Configurações*, uma pessoa toca em **Cri
 
 - **O código do convite é a chave.** Quem tiver o link vê e muda o quadro inteiro, então guarde como uma senha.
 - **O conteúdo vai cifrado.** O aparelho cifra tudo com o código antes de enviar. A nuvem vê o tipo, o tamanho e a hora de cada registro, e não o conteúdo.
-- **Sem internet, tudo continua funcionando.** As mudanças esperam numa fila. Se os dois mexerem na mesma coisa, vale a mudança mais recente, e a mesma tarefa concluída nos dois aparelhos conta uma vez só.
+- **Sem internet, tudo continua funcionando.** As mudanças esperam numa fila. Se os dois mexerem na mesma coisa, vale a mudança mais recente, e a mesma tarefa concluída nos dois aparelhos conta uma vez só. Se um reabre e o outro conclui, vale o mais recente.
 - **Vai junto:** tarefas, histórico, perfis (com a foto pequena), projetos e exceções. **Não vai:** as fotos dos projetos e das tarefas, que ficam no aparelho em que foram tiradas.
 - **Sair da casa** para de sincronizar aquele aparelho. **Apagar da nuvem** encerra a casa para todos. Nos dois casos, o quadro local continua inteiro.
 
@@ -66,6 +66,10 @@ No plano gratuito, o Supabase pausa projetos sem uso por cerca de uma semana. Ba
 
 No dia a dia, toque no botão grande para concluir. Se foi a outra pessoa, mais um toque no aviso corrige.
 Toque no nome da tarefa para ver o resto: *Hoje não consigo*, *Adiar*, *Trocar*, *Pular esta vez* e *Editar*.
+
+**Marcou por engano?** Em *Feitas hoje* ou no *Histórico*, toque em **Reabrir** e a tarefa volta para hoje; no aviso, mais um toque deixa na data em que estava marcada. Se ela foi feita, mas por outra pessoa ou em outro dia, toque nos três pontinhos ao lado e corrija quem fez, o dia, a hora ou a foto. Nos dois casos os pontos e a próxima vez se ajustam, dá para desfazer, e o Histórico guarda a anotação.
+
+<img src="docs/celular-feitas.webp" alt="Feitas hoje, com o botão Reabrir em cada tarefa" width="265"> <img src="docs/celular-corrigir.webp" alt="Corrigir uma conclusão: quem fez, dia, hora e foto" width="265">
 
 ## Como o rodízio decide
 
@@ -176,7 +180,7 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | `js/perfis.js`, `js/avatares.js` | O que é de cada perfil, o recorte Minhas e os avatares |
 | `js/disponibilidade.js` | Rotina, exceções e o que cabe em cada período |
 | `js/equilibrio.js`, `js/rodizio.js` | Pontos, divisão combinada, escolha do responsável e previsão da semana |
-| `js/acoes.js`, `js/modos.js` | Concluir, adiar, trocar, créditos, dez minutos e mutirão |
+| `js/acoes.js`, `js/modos.js` | Concluir, reabrir, corrigir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
 | `js/insights.js`, `js/enfeites.js`, `js/casas.js`, `js/busca.js` | Sugestões, conquistas, tipos de casa e a busca geral |

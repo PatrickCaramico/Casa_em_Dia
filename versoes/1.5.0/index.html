@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- O próprio navegador garante a promessa: só este endereço e a nuvem opcional da casa (Supabase, desligada por padrão) podem ser usados. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: blob: data:; style-src 'self' file: 'unsafe-inline'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="../visita.js" data-versao="1.5.0"></script>
+<title>Casa em Dia</title>
+<meta name="description" content="O quadro da casa que se organiza sozinho e divide as tarefas pela disponibilidade real de cada um.">
+<meta name="theme-color" content="#0a0b1a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Casa em Dia">
+<meta property="og:description" content="O quadro da casa que se organiza sozinho e divide as tarefas pela disponibilidade real de cada um.">
+<meta property="og:image" content="https://patrickcaramico.github.io/Casa_em_Dia/icones/compartilhar.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="stylesheet" href="css/estilo.css">
+<script src="js/perfis.js"></script>
+<script src="js/tema.js"></script>
+</head>
+<body>
+<a class="pular" href="#tela" data-acao="ir-conteudo">Ir para o conteúdo</a>
+<header id="topo">
+  <a class="marca-app" href="#hoje"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mt" d="M2.5 15 16 3.5 29.5 15z"/><path class="mp" d="M6 15h20v13.5H6z"/><path class="m1" d="M9.5 18h5v6.5h-5z"/><path class="m2" d="M17.5 18h5v6.5h-5z"/></svg><span>Casa em Dia</span></a>
+  <button type="button" id="versao" data-acao="versoes" data-foco="versoes" aria-haspopup="dialog"></button>
+  <div><button type="button" class="b-i" id="desfazer" data-acao="desfazer" aria-label="Desfazer a última ação" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-4.5 4.5L9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/></svg></button>
+  <button type="button" class="b-i" id="buscar" data-acao="buscar" data-foco="buscar" aria-label="Buscar" aria-keyshortcuts="Control+K" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M16 16l4.5 4.5"/></svg></button>
+  <button type="button" class="b-i" id="tema" data-acao="tema"></button>
+  <button type="button" class="b-i" id="perfil" data-acao="perfis" data-foco="perfis" aria-haspopup="dialog"></button></div>
+</header>
+<nav id="menu" aria-label="Principal"></nav>
+<main id="tela" tabindex="-1"></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<noscript><p>O Casa em Dia precisa de JavaScript para funcionar. Nada é enviado para fora do seu navegador.</p></noscript>
+<script src="js/datas.js"></script>
+<script src="js/recorrencia.js"></script>
+<script src="js/disponibilidade.js"></script>
+<script src="js/equilibrio.js"></script>
+<script src="js/rodizio.js"></script>
+<script src="js/acoes.js"></script>
+<script src="js/avatares.js"></script>
+<script src="js/compras.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/casas.js"></script>
+<script src="js/modos.js"></script>
+<script src="js/resumos.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/enfeites.js"></script>
+<script src="js/busca.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/sinc.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/loja.js"></script>
+<script src="js/config.js"></script>
+<script src="js/nuvem.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/casa.js"></script>
+<script src="js/app.js"></script>
+<script src="js/versoes.js"></script>
+<script src="js/tela-versoes.js"></script>
+<script src="js/tela-perfis.js"></script>
+<script src="js/tela-casa.js"></script>
+<script src="js/tela-provas.js"></script>
+<script src="js/tela-modos.js"></script>
+<script src="js/tela-hoje.js"></script>
+<script src="js/tela-semana.js"></script>
+<script src="js/tela-tarefas.js"></script>
+<script src="js/tela-manutencao.js"></script>
+<script src="js/tela-projetos.js"></script>
+<script src="js/tela-compras.js"></script>
+<script src="js/tela-quadro.js"></script>
+<script src="js/tela-historico.js"></script>
+<script src="js/tela-busca.js"></script>
+<script src="js/tela-ajustes.js"></script>
+<script src="js/tela-boasvindas.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

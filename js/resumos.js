@@ -62,6 +62,20 @@
     return t;
   }
 
+  /* ---------- O que mudou em uma conclusão ---------- */
+  /** "feita por Lara, reaberta por Patrick hoje": uma frase por anotação, da mais antiga para a mais nova. */
+  function notas(estado, h, hoje) {
+    const por = (ids) => (ids.length ? ` por ${nomes(estado, ids)}` : '');
+    const quando = (x) => `${D.no(x.data, hoje)}${x.hora ? ` às ${x.hora}` : ''}`;
+    const passos = h.passos || [];
+    return passos.map((p, k) => {
+      const autor = `${por(p.por ? [p.por] : [])} ${D.no(p.em, hoje)}`;
+      if (p.o === 'corrigida') return `corrigida${autor} (antes:${p.antes.por.length ? ` ${nomes(estado, p.antes.por)},` : ''} ${quando(p.antes)})`;
+      const feita = p.pulou ? 'pulada' : `feita${por(p.antes.por)}`;
+      return h.tipo === 'reaberta' && k === passos.length - 1 ? `${feita}, reaberta${autor}` : `antes, ${feita} ${quando(p.antes)} e reaberta${autor}`;
+    });
+  }
+
   /* ---------- Frases ---------- */
   const deHoje = (estado, hoje) => abertas(estado).filter((t) => t.proxima.data === hoje && !t.manutencao);
   /** "Hoje são 4 tarefas leves; a Lara só tem uma, à noite." */
@@ -132,7 +146,7 @@
     for (let s = D.segunda(hoje); s >= comeco; s = D.somar(s, -7)) {
       const domingo = D.somar(s, 6);
       const limite = domingo < hoje ? domingo : D.somar(hoje, -1);
-      const ficou = estado.historico.some((h) => h.planejada <= limite && h.data > limite && h.tarefa) || abertas(estado).some((t) => t.proxima.data <= limite);
+      const ficou = estado.historico.some((h) => h.planejada <= limite && h.data > limite && h.tarefa && h.tipo !== 'reaberta') || abertas(estado).some((t) => t.proxima.data <= limite);
       if (ficou && s < D.segunda(hoje)) break;
       if (!ficou) n++;
     }
@@ -225,7 +239,7 @@
   }
 
   CD.resumos = {
-    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
+    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, notas, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
     diaEmDados, textoDia, textoSemana, textoMes, pontos
   };
 })();

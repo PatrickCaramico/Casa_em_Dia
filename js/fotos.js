@@ -38,6 +38,9 @@
 
   const chave = (projeto, lado) => `${projeto}:${lado}`;
   CD.fotos = {
+    comprimir,
+    /** Põe uma foto já comprimida, ou tira (sem `foto`): é o que o desfazer usa. */
+    repor: (projeto, lado, foto) => pedir('readwrite', (s) => (foto ? s.put(foto, chave(projeto, lado)) : s.delete(chave(projeto, lado)))),
     guardar: async (projeto, lado, arquivo) => { const b = await comprimir(arquivo); await pedir('readwrite', (s) => s.put(b, chave(projeto, lado))); },
     ler: (projeto, lado) => pedir('readonly', (s) => s.get(chave(projeto, lado))),
     apagar: (projeto, lado) => pedir('readwrite', (s) => s.delete(chave(projeto, lado))),

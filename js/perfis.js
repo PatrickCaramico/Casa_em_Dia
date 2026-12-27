@@ -37,7 +37,7 @@
     return {
       ...estado,
       tarefas: estado.tarefas.filter((t) => t.proxima && t.proxima.resp.includes(eu)),
-      historico: estado.historico.filter((h) => (h.tipo === 'pulou' ? h.resp : h.por).includes(eu)).map((h) => (h.por.length > 1 ? { ...h, por: [eu] } : h))
+      historico: estado.historico.filter((h) => (h.por.length ? h.por : h.resp).includes(eu)).map((h) => (h.por.length > 1 ? { ...h, por: [eu] } : h))
     };
   }
 

@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.6.0 (27/12/2026)
+
+- **Reabrir uma tarefa feita:** em "Feitas hoje" e no Histórico, toque em **Reabrir** e ela volta para o quadro hoje, com o motivo de quem ficou com ela. Mais um toque deixa na data em que estava marcada. Vale para tarefa que se repete, de uma vez só, manutenção e vez pulada.
+- **Corrigir a conclusão:** os três pontinhos ao lado mudam quem fez, o dia, a hora e a foto, sem reabrir.
+- **Uma vez só no quadro:** a próxima vez que já estava marcada dá lugar à reaberta e só volta a ser marcada quando você concluir de novo.
+- **Contas certas:** esforço, favores, "última vez feita" e estatísticas acompanham. O que a casa já ganhou não se perde.
+- **Nada some em silêncio:** o Histórico mostra "feita por Lara, reaberta por Patrick" e o que foi corrigido.
+- **Nos dois celulares:** a reabertura chega ao outro aparelho. Se um reabrir e o outro concluir sem internet, vale o mais recente, uma vez só. Os dois precisam estar na 1.6.0.
+
 ## 1.5.0 (27/12/2026)
 
 - **A casa ganha detalhes:** cada semana que termina sem nada para trás conta, e aparecem flores, um gato, uma árvore e mais. Em dezembro, luzes de Natal; em junho e julho, bandeirinhas. O que foi ganho não se perde.
