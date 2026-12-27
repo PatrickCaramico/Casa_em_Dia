@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.3.1 (27/12/2026)
+
+- **Tarefa concluída abre com um toque:** em "Feitas hoje", na tela Hoje, toque no nome para editar. O que mudar vale da próxima vez em diante.
+- **Corrigido:** editar uma tarefa de uma vez só, já feita, não a traz mais de volta ao quadro.
+- **Corrigido:** mudar a frequência de uma tarefa feita hoje não a marca de novo para hoje.
+
 ## 1.3.0 (27/12/2026)
 
 - **Energia do dia:** cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe.

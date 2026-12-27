@@ -190,13 +190,19 @@
     const t = CD.modelo.limparTarefa({ ...antiga, ...dados }, estado.pessoas);
     if (!t) return null;
     const retrato = (x) => JSON.stringify([x.quem, x.janela, x.minutos, x.esforco]);
-    const novaData = !antiga || !antiga.proxima || JSON.stringify(antiga.freq) !== JSON.stringify(t.freq);
+    // Tarefa de uma vez só, já feita: corrigir o nome não a traz de volta. Só uma data nova traz.
+    const novaData = !antiga || (!antiga.proxima && t.freq.tipo !== 'unica') || JSON.stringify(antiga.freq) !== JSON.stringify(t.freq);
     const novasRegras = antiga && retrato(antiga) !== retrato(t);
     const alvo = antiga ? Object.assign(antiga, t) : t;
     if (!antiga) estado.tarefas.push(t);
     if (op.vence) agendar(estado, alvo, op.vence, op);
-    else if (novaData) agendar(estado, alvo, CD.recorrencia.primeira(alvo.freq, op.hoje, alvo.ultima && alvo.ultima.data), op);
-    else if (novasRegras) agendar(estado, alvo, alvo.proxima.vence, op);
+    else if (novaData) {
+      // Já feita hoje: a frequência nova começa a contar de amanhã.
+      const ultima = alvo.ultima && alvo.ultima.data;
+      const de = ultima === op.hoje && alvo.freq.tipo !== 'unica' ? D.somar(op.hoje, 1) : op.hoje;
+      agendar(estado, alvo, CD.recorrencia.primeira(alvo.freq, de, ultima), op);
+    }
+    else if (novasRegras && alvo.proxima) agendar(estado, alvo, alvo.proxima.vence, op);
     return alvo;
   }
   function pausar(estado, id, pausada, op) {

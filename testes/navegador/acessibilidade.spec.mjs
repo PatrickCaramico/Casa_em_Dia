@@ -11,7 +11,7 @@ async function conferir(page, onde) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${onde} não rola para o lado`).toBeLessThanOrEqual(0);
 }
 for (const tema of ['escuro', 'claro']) {
-  test(`axe em todas as telas, tema ${tema}`, async ({ page }) => {
+  for (const [parte, telas] of [['1', TELAS.slice(0, 5)], ['2', TELAS.slice(5)]]) test(`axe em todas as telas, parte ${parte}, tema ${tema}`, async ({ page }) => {
     await page.goto('./');
     if (tema === 'claro') await page.locator('#tema').click();
     await conferir(page, 'boas-vindas');
@@ -25,7 +25,14 @@ for (const tema of ['escuro', 'claro']) {
     await page.evaluate(() => { CD.app.mudarPrefs({ contraste: true, fonte: 'enorme' }); });
     for (const t of ['hoje', 'ajustes']) { await ir(page, t); await conferir(page, `${t} em alto contraste e letra enorme`); }
     await page.evaluate(() => { CD.app.mudarPrefs({ contraste: false, fonte: 'normal' }); CD.loja.noAparelho({ visao: 'casa' }); });
-    for (const t of TELAS) { await ir(page, t); await conferir(page, t); }
+    for (const t of telas) { await ir(page, t); await conferir(page, t); }
+  });
+  test(`axe nas concluídas de hoje, tema ${tema}`, async ({ page }) => {
+    await comHistoria(page);
+    await page.evaluate((t) => CD.loja.ajustar((e) => { e.config.tema = t; }), tema);
+    await page.getByRole('button', { name: 'Feito: Lavar a louça' }).click();
+    await expect(page.locator('.f-nome')).toHaveCount(1);
+    await conferir(page, 'concluídas');
   });
   test(`axe nas janelas, tema ${tema}`, async ({ page }) => {
     await comHistoria(page);

@@ -76,3 +76,17 @@ test('folha para a geladeira e o dia em JSON', async ({ page }) => {
   expect([r.app, r.data, r.formato]).toEqual(['casa-em-dia', '2027-01-06', 1]);
   expect(r.tarefas.length).toBe(r.resumo.pendentes + r.resumo.atrasadas + r.resumo.feitas);
 });
+
+test('tarefa concluída abre para editar com um toque na tela Hoje', async ({ page }) => {
+  await comHistoria(page);
+  await page.getByRole('button', { name: 'Feito: Lavar a louça' }).click();
+  const antes = await estado(page);
+  await page.locator('.feitas').getByRole('button', { name: 'Editar Lavar a louça' }).click();
+  await expect(page.getByRole('heading', { name: 'Editar tarefa' })).toBeVisible();
+  await page.getByLabel('Nome', { exact: true }).fill('Lavar a louça do jantar');
+  await page.locator('dialog button[type="submit"]').click();
+  await expect(page.locator('.feitas')).toContainText('Lavar a louça do jantar');
+  const depois = await estado(page);
+  expect(depois.historico).toEqual(antes.historico);
+  expect(depois.tarefas.find((t) => t.nome === 'Lavar a louça do jantar').proxima.data).toBe('2027-01-07');
+});

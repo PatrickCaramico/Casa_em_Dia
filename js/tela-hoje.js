@@ -26,6 +26,12 @@
       <button type="button" class="feito" ${acao('feito', { id: t.id })} aria-label="Feito: ${esc(t.nome)}">${ico('ok')}</button></li>`;
   }
 
+  /** Concluída: um toque abre a edição, que vale da próxima vez em diante. Extra ou já excluída é só texto. */
+  function linhaFeita(h) {
+    const t = h.tarefa && dela(h.tarefa);
+    return `<li>${avatares(h.por)}${t ? `<button type="button" class="f-nome" ${acao('editar', { id: t.id, vez: h.id })} aria-haspopup="dialog"><span class="so-leitor">Editar </span><span>${esc(t.nome)}</span>${ico('editar')}</button>` : `<span>${esc(h.nome)}</span>`}<time>${h.hora}</time></li>`;
+  }
+
   const textoExcecao = (x, hoje) => `${EXCECOES[x.tipo].nome}${x.ate > hoje ? ` até ${D.relativa(x.ate, hoje)}` : ' hoje'}`;
   function painelPessoa(e, p, lista, op) {
     const minhas = lista.filter((t) => t.proxima.resp.length === 1 && t.proxima.resp[0] === p.id);
@@ -98,7 +104,7 @@
         ${alivio && alivio.frequentes.length ? botao('Pular as de rotina', 'pular-rotina', {}, { classe: 'sutil' }) : ''}</div></section>` : ''}
       ${juntos.length ? `<section class="painel" aria-labelledby="juntos"><header><div><h2 id="juntos">${juntos.some((t) => !t.proxima.resp.length) ? 'Juntos ou a combinar' : 'Para fazer juntos'}</h2></div></header><ul class="tarefas">${juntos.map((t) => linhaTarefa(e, t, op)).join('')}</ul></section>` : ''}
       ${e.tarefas.length ? `<div class="pessoas${eu ? ' so-eu' : ''}">${ativas(e).filter((p) => !eu || p.id === eu).map((p) => painelPessoa(e, p, lista, op)).join('')}</div>` : vazio('O quadro está vazio', 'Comece pelo modelo pronto ou cole a sua lista.', botao('Escolher do modelo', 'do-modelo', {}, { classe: 'forte' }) + botao('Colar uma lista', 'colar', {}))}
-      ${feitas.length ? `<section class="painel feitas" aria-labelledby="feitas"><header><div><h2 id="feitas">Feitas hoje</h2></div></header><ul>${feitas.map((h) => `<li>${avatares(h.por)}<span>${esc(h.nome)}</span><time>${h.hora}</time></li>`).join('')}</ul></section>` : ''}${eu && e.tarefas.length ? daCasa(e, eu, op) : ''}`;
+      ${feitas.length ? `<section class="painel feitas" aria-labelledby="feitas"><header><div><h2 id="feitas">Feitas hoje</h2></div></header><ul>${feitas.map(linhaFeita).join('')}</ul></section>` : ''}${eu && e.tarefas.length ? daCasa(e, eu, op) : ''}`;
   }
 
   /* ---------- Concluir ---------- */
