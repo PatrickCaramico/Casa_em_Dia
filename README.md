@@ -89,11 +89,20 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
 ## O que mais ele faz
 
 - **Tenho 10 minutos:** diga o tempo e receba uma lista que cabe nele, começando pelo que atrasou.
+- **Energia do dia:** cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe.
+- **Mercado:** "acabou o café" em um toque, junto com os materiais dos projetos, pronto para mandar no WhatsApp.
+- **Vou sair:** janelas, gás, lixo e plantas divididos entre quem sai. Na viagem, quem viaja sai do rodízio e volta sem dívida.
+- **Quadro da cozinha:** tela cheia com relógio e letra grande, para um tablet ou TV.
+- **Folha para a geladeira:** a semana em uma imagem A4, com QR para abrir o app. Fica na tela Semana.
 - **Vem visita:** um mutirão dividido pelo tempo de cada um, começando pelo que a visita vê.
 - **Manutenção:** filtro do ar, refil, extintor e backup ficam em uma tela própria, com a última vez e o vencimento.
 - **Projetos da casa:** materiais, custo e fotos de antes e depois.
 - **Histórico:** quem fez o quê, esforço por semana, o que mais atrasa e o resumo do mês em imagem ou texto.
 - **WhatsApp:** você escolhe o que entra e edita o texto antes de mandar.
+
+![Quadro da cozinha: relógio, a casa com as luzes acesas e as tarefas de cada um](docs/quadro.webp)
+
+<img src="docs/celular-mercado.webp" alt="Lista de mercado com sugestões" width="265"> <img src="docs/geladeira.webp" alt="Folha da semana para a geladeira" width="265">
 
 ![Histórico: números do mês e esforço por semana](docs/historico.webp)
 
@@ -124,6 +133,24 @@ Ficam no navegador, neste endereço e neste aparelho, e também na nuvem da casa
 - As fotos dos projetos ficam só no aparelho e não entram no backup.
 
 Uma política de segurança na própria página só deixa o navegador falar com este endereço e com a nuvem opcional (`*.supabase.co`), que fica muda até alguém criar uma casa.
+
+## O dia em JSON
+
+Em *Configurações → Backup → Só o dia, em JSON*, o app baixa um arquivo simples para outros programas lerem. Só sai quando você pede.
+
+```json
+{
+ "app": "casa-em-dia", "tipo": "dia", "formato": 1, "data": "2027-01-06",
+ "frase": "Hoje são 2 tarefas leves.",
+ "resumo": { "pendentes": 2, "atrasadas": 0, "feitas": 1 },
+ "tarefas": [
+  { "nome": "Lavar a louça", "comodo": "Cozinha", "periodo": "Noite", "minutos": 20,
+    "responsaveis": ["Patrick"], "situacao": "pendente", "data": "2027-01-06", "diasDeAtraso": 0 }
+ ]
+}
+```
+
+`situacao` é `pendente`, `atrasada` ou `feita`. Se algum campo mudar de sentido, `formato` sobe.
 
 ## Publicar a sua cópia
 
@@ -167,7 +194,11 @@ Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, esc
 ## Próximos passos
 
 - **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
-- **Lista de mercado:** o que acabou na despensa e os materiais dos projetos em uma lista só.
+- **Insights gentis:** "essa tarefa atrasa toda segunda, quer mudar para terça?", para aceitar em um toque ou ignorar de vez.
+- **Conquistas leves:** detalhes novos na casa, como um jardim ou luzes de Natal, conforme as semanas em dia.
+- **Foto de comprovação** opcional por tarefa.
+- **Modelos por tipo de casa:** casal, quem mora sozinho, república e família com filhos.
+- **Atalhos e gestos:** arrastar para concluir ou adiar, setas e Enter no computador, e uma busca geral.
 
 ## Licença
 

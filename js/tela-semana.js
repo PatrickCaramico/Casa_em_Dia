@@ -38,7 +38,7 @@
         ${l.length ? `<ul>${l.map((x) => `<li><button type="button" class="item-dia" ${acao(x.planejada === (CD.acoes.achar(e, x.tarefa).proxima || {}).data ? 'opcoes' : 'editar', { id: x.tarefa, dia: data })}><span class="quem">${avatares(x.resp)}</span><span><b>${esc(x.nome)}</b><small>${x.planejada < hoje ? 'de outro dia' : CD.disponibilidade.janela(x.janela).nome}, ${R.duracao(x.minutos)}</small></span></button></li>`).join('')}</ul>` : '<p class="folga">Livre</p>'}</section>`;
     }).join('');
     return `<div class="titulo"><h1 tabindex="-1">Semana</h1>${CD.ui.visao()}</div>
-      <section class="painel equilibrio" aria-labelledby="eq"><header><div><h2 id="eq">${esc(frase.texto)}</h2><p>Esforço das últimas 4 semanas. O risco marca o combinado.</p></div>${botao('Compartilhar', 'compartilhar', { tipo: 'semana' }, { icone: 'enviar', classe: 'sutil' })}</header>
+      <section class="painel equilibrio" aria-labelledby="eq"><header><div><h2 id="eq">${esc(frase.texto)}</h2><p>Esforço das últimas 4 semanas. O risco marca o combinado.</p></div><div class="linha">${botao('Folha para a geladeira', 'geladeira', {}, { icone: 'foto', classe: 'sutil' })}${botao('Compartilhar', 'compartilhar', { tipo: 'semana' }, { icone: 'enviar', classe: 'sutil' })}</div></header>
         ${divisao(e, hoje)}
         ${favores.length ? `<div class="favores"><h3>Compensando</h3><ul>${favores.slice(-5).map((c) => `<li>${avatar(R.pessoa(e, c.para))}<span>${esc(R.maiuscula(R.nome(e, c.para)))} segurou ${esc(c.nome)} ${esc(R.nome(e, c.de, 'para'))}. As próximas voltam aos poucos.</span></li>`).join('')}</ul></div>` : ''}</section>
       <p class="dica">Previsão se tudo correr como planejado. As barrinhas mostram o esforço de cada um diante do teto do dia.</p>

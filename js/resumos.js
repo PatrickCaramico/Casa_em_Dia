@@ -38,7 +38,7 @@
     const vez = `Vez ${nome(estado, id, 'de')}`;
     const barrado = {
       fora: `${outro} está fora`, home: `${outro} está em horário de trabalho`, cansaco: `${outro} chega tarde e esta é pesada`,
-      tempo: `não cabe no tempo que ${outro} tem no dia`, cheio: `${outro} já está com o período cheio`, teto: `${outro} já chegou ao teto do dia`, puxado: `${outro} está num dia mais leve`
+      tempo: `não cabe no tempo que ${outro} tem no dia`, cheio: `${outro} já está com o período cheio`, teto: `${outro} já chegou ao teto do dia`, puxado: `${outro} está num dia mais leve`, cansado: `${outro} está com menos energia hoje`
     };
     let t = {
       juntos: `Para fazer juntos: dá para todo mundo ${quando}.`,
@@ -50,7 +50,8 @@
       cobriu: `${maiuscula(nome(estado, id))} cobriu a vez ${m.outro ? nome(estado, m.outro, 'de') : ''}. O app compensa nas próximas.`,
       trocada: `Vez trocada com ${outro}. O app compensa nas próximas.`,
       reagendada: 'Reagendada com calma, na primeira data que cabe.',
-      escolhida: 'Data escolhida por vocês.'
+      escolhida: 'Data escolhida por vocês.',
+      adiantada: `Adiantada: ${nome(estado, id)} está com energia de sobra hoje.`
     }[m.cod] || `${vez}: pode ${quando} e está dentro do combinado.`;
     if (m.saiuDe) {
       const dia = D.relativa(m.saiuDe, hoje);
@@ -204,8 +205,27 @@
     return saida.join('\n');
   }
 
+  /** O dia em dados simples, para outros programas lerem. O formato está no README; mudou, sobe `formato`. */
+  function diaEmDados(estado, hoje) {
+    const linhaDe = (t, situacao) => ({
+      nome: t.nome, comodo: CD.modelo.COMODOS[t.comodo], periodo: janela(t.proxima.janela).nome, minutos: t.minutos, responsaveis: t.proxima.resp.map((id) => pessoa(estado, id).nome),
+      situacao, data: t.proxima.data, diasDeAtraso: Math.max(0, D.diferenca(t.proxima.data, hoje))
+    });
+    const feitas = estado.historico.filter((h) => h.data === hoje && h.tipo === 'feito');
+    const pendentes = deHoje(estado, hoje);
+    const atrasadas = CD.acoes.atrasadas(estado, hoje);
+    return {
+      app: 'casa-em-dia', tipo: 'dia', formato: 1, data: hoje, frase: fraseDoDia(estado, hoje),
+      resumo: { pendentes: pendentes.length, atrasadas: atrasadas.length, feitas: feitas.length },
+      tarefas: [
+        ...atrasadas.map((t) => linhaDe(t, 'atrasada')), ...pendentes.map((t) => linhaDe(t, 'pendente')),
+        ...feitas.map((h) => ({ nome: h.nome, comodo: CD.modelo.COMODOS[h.comodo], periodo: janela(h.janela).nome, minutos: h.minutos, responsaveis: h.por.map((id) => pessoa(estado, id).nome), situacao: 'feita', data: hoje, diasDeAtraso: 0 }))
+      ]
+    };
+  }
+
   CD.resumos = {
     pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
-    textoDia, textoSemana, textoMes, pontos
+    diaEmDados, textoDia, textoSemana, textoMes, pontos
   };
 })();

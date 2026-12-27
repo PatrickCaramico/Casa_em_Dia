@@ -5,7 +5,9 @@
   const D = CD.datas;
   const R = CD.resumos;
   const { esc, ico, avatar, avatares, acao, botao, vazio, janela, avisar, comDesfazer, $ } = CD.ui;
-  const { JANELAS, EXCECOES, excecoesDe } = CD.disponibilidade;
+  const { JANELAS, EXCECOES, excecoesDe, energiaDe } = CD.disponibilidade;
+  const MOTIVOS = Object.entries(EXCECOES).filter(([, x]) => !x.energia);
+  const ENERGIA = { cansado: ['Cansado', 'bateria'], normal: ['Normal', 'relogio'], disposto: ['Disposto', 'sol'] };
   const { ativas, abertas, pontos, teto } = CD.equilibrio;
   const loja = CD.loja;
   const { minha } = CD.perfis;
@@ -27,7 +29,10 @@
   const textoExcecao = (x, hoje) => `${EXCECOES[x.tipo].nome}${x.ate > hoje ? ` até ${D.relativa(x.ate, hoje)}` : ' hoje'}`;
   function painelPessoa(e, p, lista, op) {
     const minhas = lista.filter((t) => t.proxima.resp.length === 1 && t.proxima.resp[0] === p.id);
-    const ex = excecoesDe(e, p.id, op.hoje);
+    const ex = excecoesDe(e, p.id, op.hoje).filter((x) => !EXCECOES[x.tipo].energia);
+    const nivel = energiaDe(e, p.id, op.hoje);
+    // Cada um diz a própria energia; no aparelho da casa, dá para dizer a de todos.
+    const energia = loja.eu() && loja.eu().id !== p.id ? '' : `<div class="energia" role="group" aria-label="Energia ${esc(R.nome(e, p.id, 'de'))} hoje"><span>Energia hoje</span>${Object.entries(ENERGIA).map(([n, [rotulo, icone]]) => `<button type="button" ${acao('energia', { pessoa: p.id, n })} aria-pressed="${n === nivel}">${ico(icone)}${rotulo}</button>`).join('')}</div>`;
     const min = minhas.reduce((s, t) => s + t.minutos, 0);
     const blocos = JANELAS.map((j) => {
       const l = minhas.filter((t) => t.proxima.janela === j.id);
@@ -36,7 +41,7 @@
     return `<section class="painel pessoa" data-cor="${p.cor}" aria-labelledby="p-${p.id}">
       <header>${avatar(p, 'grande')}<div><h2 id="p-${p.id}">${esc(p.nome)}</h2><p>${minhas.length ? `${R.plural(minhas.length, 'tarefa', 'tarefas')}, ${R.duracao(min)}` : 'Livre por hoje'}</p></div>
       <button type="button" class="b sutil modo${ex.length ? ' ligado' : ''}" ${acao('excecao', { pessoa: p.id })} aria-haspopup="dialog">${ico(ex.length ? EXCECOES[ex[ex.length - 1].tipo].icone : 'relogio')}<span>${ex.length ? esc(textoExcecao(ex[ex.length - 1], op.hoje)) : 'Rotina normal'}</span></button></header>
-      ${blocos || '<p class="folga">Nada marcado. Descanso também é da rotina.</p>'}</section>`;
+      ${energia}${blocos || '<p class="folga">Nada marcado. Descanso também é da rotina.</p>'}</section>`;
   }
 
   function resumoDoDia(e, op) {
@@ -84,7 +89,7 @@
       <div class="heroi-texto"><p class="data">${R.maiuscula(D.nomeDia(hoje))}, ${D.longa(hoje)}</p><h1 tabindex="-1">${esc(eu ? R.fraseMinha(e, hoje, eu) : R.fraseDoDia(e, hoje))}</h1>
       ${total ? `<div class="progresso"><div class="trilho" role="progressbar" aria-label="${eu ? 'Seu progresso no dia' : 'Progresso do dia'}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas.length}" aria-valuetext="${feitas.length} de ${total} feitas"><i style="width:${(feitas.length / total) * 100}%"></i></div><span>${feitas.length} de ${total}</span></div>` : ''}
       <p class="saldo ${saldo.tom}">${esc(saldo.texto)}</p>
-      <div class="atalhos">${botao('Tenho 10 minutos', 'rapido', {}, { icone: 'relogio' })}${botao('Vem visita', 'mutirao', {}, { icone: 'visita' })}${botao('Compartilhar', 'compartilhar', { tipo: 'dia' }, { icone: 'enviar' })}</div></div></section>
+      <div class="atalhos">${botao('Tenho 10 minutos', 'rapido', {}, { icone: 'relogio' })}${botao('Vem visita', 'mutirao', {}, { icone: 'visita' })}${botao('Vou sair', 'saida', {}, { icone: 'porta' })}${botao('Compartilhar', 'compartilhar', { tipo: 'dia' }, { icone: 'enviar' })}</div></div></section>
       ${resumoDoDia(e, op)}${CD.telaModos.cartao(e)}
       ${passouTeto.length ? `<aside class="resumo atencao"><div><p>${esc(R.juntar(passouTeto.map((p) => R.maiuscula(R.nome(e, p.id)))))} ${passouTeto.length === 1 ? 'está' : 'estão'} acima do teto de hoje.</p></div>${botao('Aliviar o dia', 'aliviar-dia', {}, { classe: 'sutil' })}</aside>` : ''}
       ${atrasadas.length ? `<section class="painel atrasadas" aria-labelledby="atrasadas"><header><div><h2 id="atrasadas">De outros dias</h2><p>${alivio ? `Acumulou um pouco: ${R.duracao(alivio.minutos)} ao todo. Que tal aliviar a semana?` : 'Quando der. Nada aqui se multiplica.'}</p></div></header>
@@ -145,13 +150,13 @@
     const e = loja.estado;
     const { hoje } = loja.op();
     const p = R.pessoa(e, pessoa);
-    const futuras = e.excecoes.filter((x) => x.pessoa === pessoa && x.ate >= hoje);
+    const futuras = e.excecoes.filter((x) => x.pessoa === pessoa && x.ate >= hoje && !EXCECOES[x.tipo].energia);
     janela({
       titulo: `Como está o dia ${R.nome(e, pessoa, 'de')}?`, classe: 'gaveta', rotulo: 'Aplicar no período',
       corpo: `${futuras.length ? `<ul class="excecoes">${futuras.map((x) => `<li>${ico(EXCECOES[x.tipo].icone)}<span><b>${EXCECOES[x.tipo].nome}</b> ${x.de === x.ate ? D.relativa(x.de, hoje) : `de ${D.curta(x.de)} a ${D.curta(x.ate)}`}${x.janelas ? ` (${R.juntar(x.janelas.map((j) => CD.disponibilidade.janela(j).nome.toLowerCase()))})` : ''}</span>${botao('Encerrar', 'excecao-fim', { id: x.id }, { classe: 'sutil' })}</li>`).join('')}</ul>` : ''}
-        <h3>Hoje, em um toque</h3><div class="modos">${Object.entries(EXCECOES).map(([tipo, x]) => `<button type="button" class="opcao" ${acao('excecao-hoje', { pessoa, tipo })}>${ico(x.icone)}<span><b>${x.nome}</b><small>${x.dica}</small></span></button>`).join('')}</div>
+        <h3>Hoje, em um toque</h3><div class="modos">${MOTIVOS.map(([tipo, x]) => `<button type="button" class="opcao" ${acao('excecao-hoje', { pessoa, tipo })}>${ico(x.icone)}<span><b>${x.nome}</b><small>${x.dica}</small></span></button>`).join('')}</div>
         <details class="periodo-det"><summary>Escolher datas ou períodos do dia</summary><div class="grade">
-          <label class="campo">O que muda<select name="tipo">${CD.ui.opcoes(Object.fromEntries(Object.entries(EXCECOES).map(([k, x]) => [k, x.nome])), 'viagem')}</select></label>
+          <label class="campo">O que muda<select name="tipo">${CD.ui.opcoes(Object.fromEntries(MOTIVOS.map(([k, x]) => [k, x.nome])), 'viagem')}</select></label>
           <label class="campo">De<input type="date" name="de" value="${hoje}"></label><label class="campo">Até<input type="date" name="ate" value="${hoje}"></label>
           <label class="campo">Chega às (se presencial)<input type="time" name="chega" value="${CD.disponibilidade.chegadaDeCostume(p)}"></label></div>
           <fieldset class="marcas"><legend>Vale para</legend>${JANELAS.map((j) => CD.ui.marcar('janelas', j.nome, true, j.id)).join('')}</fieldset></details>
@@ -216,6 +221,12 @@
         return movidas || null;
       });
       if (n) comDesfazer(`${R.plural(n, 'tarefa foi', 'tarefas foram')} para outro dia.`); else avisar('Hoje só tem o essencial, não achei o que mover.');
+    },
+    energia: (d) => {
+      if (energiaDe(loja.estado, d.pessoa, D.hoje()) === d.n) return;
+      const n = loja.mudar('Energia do dia', (e, op) => ({ n: CD.modos.energia(e, d.pessoa, d.n, op) })).n;
+      const mudou = n ? `${R.plural(n, 'tarefa mudou', 'tarefas mudaram')} de dia ou de mãos.` : 'O dia já cabia.';
+      comDesfazer({ cansado: `Dia mais leve, sem culpa. ${mudou}`, normal: `Energia normal. ${mudou}`, disposto: n ? `Boa! ${R.plural(n, 'tarefa veio', 'tarefas vieram')} para hoje.` : 'Boa! Nada para adiantar: aproveite.' }[d.n]);
     },
     excecao: (d) => excecao(d.pessoa),
     'excecao-hoje': (d) => { CD.ui.fecharJanela(); const { hoje } = loja.op(); aplicarExcecao({ pessoa: d.pessoa, tipo: d.tipo, de: hoje, ate: hoje }); },

@@ -72,5 +72,47 @@
     return { itens, ficaram };
   }
 
-  CD.modos = { montarRapido, montarMutirao };
+  /* ---------- Energia do dia ---------- */
+  /**
+   * Cansado, normal ou disposto, só hoje. Menos energia: o que passa do teto vai para outra pessoa ou outro dia.
+   * Mais energia: volta o que tinha sido adiado e, se couber, adianta até duas tarefas que já eram da pessoa.
+   * Devolve quantas mudaram.
+   */
+  function energia(estado, pessoa, nivel, op) {
+    const { EXCECOES } = CD.disponibilidade;
+    const { hoje } = op;
+    const retrato = () => Object.fromEntries(CD.equilibrio.abertas(estado).map((t) => [t.id, t.proxima.data + t.proxima.resp]));
+    const antes = retrato();
+    estado.excecoes = estado.excecoes.filter((x) => !(x.pessoa === pessoa && x.de === hoje && EXCECOES[x.tipo].energia));
+    if (nivel !== 'normal') estado.excecoes.push({ id: `e-${pessoa}-${hoje}`, pessoa, tipo: nivel, de: hoje, ate: hoje, janelas: null, chega: '' });
+    CD.rodizio.revisar(estado, op);
+    if (nivel !== 'cansado') {
+      let adiantadas = 0;
+      const lista = CD.equilibrio.abertas(estado)
+        .filter(({ proxima: o, manutencao }) => !manutencao && !o.fixo && o.data > hoje && String(o.resp) === pessoa)
+        .sort((a, b) => (a.proxima.vence <= hoje ? 0 : 1) - (b.proxima.vence <= hoje ? 0 : 1) || (a.proxima.data < b.proxima.data ? -1 : 1));
+      for (const t of lista) {
+        const adiada = t.proxima.vence <= hoje;
+        if (!adiada && (nivel !== 'disposto' || adiantadas >= 2 || t.proxima.data > CD.datas.somar(hoje, 2) || CD.recorrencia.ciclo(t.freq) < 7)) continue;
+        const nova = CD.rodizio.distribuir(estado, t, hoje, { ...op, fixarData: true, preferir: pessoa });
+        if (String(nova.resp) !== pessoa || nova.aviso) continue;
+        Object.assign(t.proxima, nova, adiada ? {} : { motivo: { cod: 'adiantada' } });
+        if (!adiada) adiantadas++;
+      }
+    }
+    const depois = retrato();
+    return Object.keys(depois).filter((id) => antes[id] !== depois[id]).length;
+  }
+
+  /* ---------- Sair de casa ---------- */
+  const SAIDA = {
+    saida: ['Fechar as janelas', 'Desligar o fogão e o gás', 'Apagar as luzes', 'Tirar aparelhos da tomada', 'Trancar as portas'],
+    viagem: ['Fechar as janelas', 'Fechar o registro do gás', 'Fechar o registro da água', 'Tirar o lixo', 'Esvaziar o que estraga da geladeira', 'Regar as plantas', 'Tirar aparelhos da tomada', 'Separar documentos e remédios', 'Apagar as luzes', 'Trancar as portas']
+  };
+  /** Divide a conferência entre quem sai, um item para cada, na ordem. */
+  function montarSaida(tipo, nomes, pessoas) {
+    return nomes.map((nome, k) => ({ id: CD.modelo.novoId(), nome, por: pessoas.length ? pessoas[k % pessoas.length] : '', feito: false }));
+  }
+
+  CD.modos = { SAIDA, energia, montarSaida, montarRapido, montarMutirao };
 })();

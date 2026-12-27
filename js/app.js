@@ -8,7 +8,7 @@
   /** Ordem do menu. `principal`: fica na barra do celular; as outras entram em "Mais". */
   const MENU = [
     ['hoje', 'Hoje', 'casa', true], ['semana', 'Semana', 'semana', true], ['tarefas', 'Tarefas', 'lista', true], ['manutencao', 'Manutenção', 'chave', true],
-    ['projetos', 'Projetos', 'projeto'], ['historico', 'Histórico', 'grafico'], ['ajustes', 'Configurações', 'ajustes']
+    ['mercado', 'Mercado', 'carrinho'], ['projetos', 'Projetos', 'projeto'], ['historico', 'Histórico', 'grafico'], ['quadro', 'Quadro da cozinha', 'tela'], ['ajustes', 'Configurações', 'ajustes']
   ];
   const app = (CD.app = CD.app || { telas: {}, acoes: {} });
   app.tela = 'hoje';
@@ -22,6 +22,7 @@
     const posicao = guardar ? $$('#tela [data-foco]').findIndex((x) => x === ativo) : -1;
     const especial = e.boasVindas ? 'boasvindas' : loja.perfil() ? '' : 'quem'; // sem menu: uma coisa de cada vez
     document.body.classList.toggle('chegando', !!especial);
+    document.body.classList.toggle('no-quadro', !especial && app.tela === 'quadro');
     CD.tema.aplicar(CD.perfis.prefsDe(e, loja.perfil()));
     CD.ui.folhaDeFotos(e.pessoas);
     const tela = app.telas[especial || app.tela];

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test, expect, comHistoria, ir } from './comum.mjs';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const TELAS = ['hoje', 'semana', 'tarefas', 'manutencao', 'projetos', 'historico', 'ajustes'];
+const TELAS = ['hoje', 'semana', 'tarefas', 'manutencao', 'mercado', 'quadro', 'projetos', 'historico', 'ajustes'];
 
 async function conferir(page, onde) {
   await page.evaluate(axe);
@@ -30,7 +30,7 @@ for (const tema of ['escuro', 'claro']) {
   test(`axe nas janelas, tema ${tema}`, async ({ page }) => {
     await comHistoria(page);
     await page.evaluate((t) => CD.loja.ajustar((e) => { e.config.tema = t; }), tema);
-    const janelas = [['opcoes', '.t-nome'], ['rapido', '[data-acao="rapido"]'], ['mutirao', '[data-acao="mutirao"]'], ['compartilhar', '[data-acao="compartilhar"]'], ['excecao', '.modo'], ['perfis', '#perfil'], ['versoes', '#versao']];
+    const janelas = [['opcoes', '.t-nome'], ['rapido', '[data-acao="rapido"]'], ['mutirao', '[data-acao="mutirao"]'], ['compartilhar', '[data-acao="compartilhar"]'], ['excecao', '.modo'], ['perfis', '#perfil'], ['versoes', '#versao'], ['saida', '[data-acao="saida"]']];
     for (const [nome, alvo] of janelas) { await page.locator(alvo).first().click(); await conferir(page, nome); await page.keyboard.press('Escape'); }
     await ir(page, 'ajustes');
     for (const nome of ['rotina', 'pessoa', 'calendario']) { await page.locator(`[data-acao="${nome}"]`).first().click(); await conferir(page, nome); await page.keyboard.press('Escape'); }

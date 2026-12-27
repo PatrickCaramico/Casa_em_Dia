@@ -49,9 +49,9 @@ const convite = (p) => p.evaluate(() => {
 const cel = { width: 390, height: 844 };
 const pc = { width: 1280, height: 800 };
 await Promise.all([
-  sessao(pc, 'escuro', [['hoje', 'hoje'], ['semana', 'semana'], ['historico', 'historico']]),
+  sessao(pc, 'escuro', [['hoje', 'hoje'], ['semana', 'semana'], ['historico', 'historico'], ['quadro', 'quadro']]),
   sessao(pc, 'claro', [['hoje-claro', 'hoje']]),
-  sessao(cel, 'escuro', [['celular-perfis', 'hoje', (p) => p.locator('#perfil').click()], ['celular-minhas', 'hoje', (p) => p.getByRole('button', { name: 'Minhas' }).click()], ['celular-avatares', 'ajustes', (p) => p.locator('[data-acao="avatar"]').click()], ['celular-convite', 'ajustes', convite]]),
+  sessao(cel, 'escuro', [['celular-perfis', 'hoje', (p) => p.locator('#perfil').click()], ['celular-minhas', 'hoje', (p) => p.getByRole('button', { name: 'Minhas' }).click()], ['celular-avatares', 'ajustes', (p) => p.locator('[data-acao="avatar"]').click()], ['celular-convite', 'ajustes', convite], ['celular-mercado', 'mercado', (p) => p.evaluate(() => CD.loja.ajustar((e, op) => { CD.compras.acabou(e, 'Café, Esponja, Tomate, Sabonete', op.hoje); CD.compras.marcar(e, 'c-esponja', op.hoje); }))], ['geladeira', 'semana', async (p) => { await p.locator('[data-acao="geladeira"]').click(); await p.waitForTimeout(900); }]]),
   sessao(cel, 'escuro', [['celular-hoje', 'hoje'], ['celular-opcoes', 'hoje', (p) => p.locator('.pessoa .t-nome').first().click()], ['celular-mutirao', 'hoje', (p) => p.locator('[data-acao="mutirao"]').click()], ['celular-rotina', 'ajustes', (p) => p.locator('[data-acao="rotina"]').last().click()]]),
   sessao(cel, 'claro', [['celular-claro', 'hoje', (p) => p.locator('.pessoas').evaluate((x) => { document.documentElement.scrollTop = x.offsetTop - 80; })], ['celular-mes', 'historico', async (p) => { await p.locator('[data-acao="mes"][data-n="-1"]').click(); await p.locator('[data-acao="mes-imagem"]').click(); await p.waitForTimeout(500); await p.locator('.miolo').evaluate((x) => { x.scrollTop = 999; }); }]])
 ]);

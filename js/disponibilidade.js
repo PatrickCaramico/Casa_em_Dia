@@ -24,7 +24,10 @@
     doente: { nome: 'Doente', icone: 'termometro', dica: 'não recebe nada' },
     ferias: { nome: 'Férias em casa', icone: 'sol', dica: 'livre o dia todo' },
     puxado: { nome: 'Dia puxado', icone: 'bateria', dica: 'só o leve, e metade do teto' },
-    visita: { nome: 'Visita em casa', icone: 'visita', dica: 'só tarefas leves e rápidas' }
+    visita: { nome: 'Visita em casa', icone: 'visita', dica: 'só tarefas leves e rápidas' },
+    // A energia do dia usa o mesmo caminho das exceções, mas tem botões próprios.
+    cansado: { nome: 'Cansado', icone: 'bateria', dica: 'menos esforço e nada pesado', energia: true },
+    disposto: { nome: 'Disposto', icone: 'sol', dica: 'cabe um pouco mais', energia: true }
   };
   const BLOQUEIAM = ['viagem', 'doente'];
 
@@ -33,6 +36,7 @@
 
   const excecoesDe = (estado, pessoaId, data) =>
     estado.excecoes.filter((e) => e.pessoa === pessoaId && e.de <= data && data <= e.ate);
+  const energiaDe = (estado, pessoaId, data) => (excecoesDe(estado, pessoaId, data).find((e) => EXCECOES[e.tipo].energia) || { tipo: 'normal' }).tipo;
   const bloqueado = (estado, pessoaId, data) =>
     excecoesDe(estado, pessoaId, data).some((e) => BLOQUEIAM.includes(e.tipo) && !e.janelas);
 
@@ -59,6 +63,8 @@
       if (e.tipo === 'presencial') { por(DE_DIA, 'fora'); por(['noite'], 'livre'); if (!e.janelas) dia.chega = e.chega || chegadaDeCostume(pessoa); }
       if (e.tipo === 'ferias') { por(JANELAS.map((j) => j.id), 'livre'); if (!e.janelas) dia.chega = ''; }
       if (e.tipo === 'puxado') { if (!e.janelas) dia.tetoFator = 0.5; JANELAS.filter((j) => vale(j.id)).forEach((j) => { dia.janelas[j.id].soLeve = true; }); }
+      if (e.tipo === 'cansado') { dia.tetoFator = Math.min(dia.tetoFator, 0.6); for (const j of JANELAS) Object.assign(dia.janelas[j.id], { pesado: false, cansado: true }); }
+      if (e.tipo === 'disposto' && dia.tetoFator === 1) dia.tetoFator = 1.4;
       if (e.tipo === 'visita') JANELAS.filter((j) => vale(j.id)).forEach((j) => { Object.assign(dia.janelas[j.id], { soLeve: true, rapida: true }); });
     }
     // Viagem e doença valem mais que qualquer outra exceção do mesmo dia.
@@ -86,7 +92,7 @@
   function impede(x, tarefa, ocupado = 0) {
     if (x.situacao === 'fora') return 'fora';
     if (x.soLeve && tarefa.esforco !== 'leve') return 'puxado';
-    if (!x.pesado && tarefa.esforco === 'pesado') return x.situacao === 'home' ? 'home' : 'cansaco';
+    if (!x.pesado && tarefa.esforco === 'pesado') return x.situacao === 'home' ? 'home' : x.cansado ? 'cansado' : 'cansaco';
     if (tarefa.minutos > x.maximo) return x.situacao === 'home' ? 'home' : 'tempo';
     if (ocupado + tarefa.minutos > x.tempo) return 'cheio';
     return '';
@@ -103,5 +109,5 @@
     return Array.from({ length: 7 }, (_, d) => (d === 0 || d === 6 ? livre() : util()));
   }
 
-  CD.disponibilidade = { JANELAS, EXCECOES, BLOQUEIAM, janela, janelaAgora, excecoesDe, bloqueado, doDia, impede, rotinaModelo, chegadaDeCostume };
+  CD.disponibilidade = { JANELAS, EXCECOES, BLOQUEIAM, janela, janelaAgora, excecoesDe, energiaDe, bloqueado, doDia, impede, rotinaModelo, chegadaDeCostume };
 })();

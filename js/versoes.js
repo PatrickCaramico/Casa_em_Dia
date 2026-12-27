@@ -1,6 +1,36 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.3.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Energia do dia:",
+    "d": "cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe."
+   },
+   {
+    "t": "Lista de mercado",
+    "d": "com botão de \"acabou\", sugestões do que a casa costuma comprar, materiais dos projetos e envio pelo WhatsApp."
+   },
+   {
+    "t": "Vou sair:",
+    "d": "conferência dividida entre quem sai. Na viagem, quem viaja sai do rodízio e volta sem dívida."
+   },
+   {
+    "t": "Quadro da cozinha:",
+    "d": "tela cheia com relógio, letras grandes e as luzes da casa, para um tablet ou TV."
+   },
+   {
+    "t": "Folha para a geladeira:",
+    "d": "a semana em uma imagem A4, com QR para abrir o app."
+   },
+   {
+    "t": "O dia em JSON,",
+    "d": "simples de ler, para levar a outros programas."
+   }
+  ]
+ },
+ {
   "versao": "1.2.0",
   "data": "27/12/2026",
   "mudancas": [

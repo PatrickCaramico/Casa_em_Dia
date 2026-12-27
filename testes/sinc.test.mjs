@@ -174,6 +174,28 @@ teste('registro que este app não conhece não é apagado da nuvem', async () =>
   await nuvem.pedir('cd_sincronizar', { senha: cofre.senha, desde: 0, aparelho: 'novo', mudancas: [{ chave: 'formato', valor: await cofre.fechar('formato', 99), quando: Date.now() + 1000 }] });
   await assert.rejects(a.sincronizar(), /app_antigo/);
 });
+teste('app atualizado passa a entender o que antes só guardava', async () => {
+  const { a, b } = await doisCelulares();
+  a.mudar((e) => { CD.compras.acabou(e, 'Café', SEGUNDA); });
+  await a.sincronizar();
+  // Como se `b` fosse da versão anterior: recebeu o registro, não soube usar e só marcou.
+  await b.sincronizar();
+  b.estado.compras = [];
+  b.s.vivos['compra:c-cafe'][3] = 1;
+  b.s.versao = '1.2.0';
+  assert.equal(S.renovar(b.s, CD.modelo.VERSAO_APP), true);
+  await acertarTudo(a, b);
+  assert.deepEqual(b.estado.compras.map((c) => c.nome), ['Café']);
+  iguais(a, b);
+});
+teste('acabou o café nos dois celulares: um café só', async () => {
+  const { a, b } = await doisCelulares();
+  a.mudar((e) => { CD.compras.acabou(e, 'Café', SEGUNDA); });
+  b.mudar((e) => { CD.compras.acabou(e, 'cafe', SEGUNDA); });
+  await acertarTudo(a, b);
+  assert.equal(a.estado.compras.length, 1);
+  iguais(a, b);
+});
 teste('servidor: só as funções, só com a senha, nada legível no banco', async () => {
   const { a, cofre } = await doisCelulares();
   await assert.rejects(nuvem.db.query('select * from casa_privado.registros'), /permission denied/);

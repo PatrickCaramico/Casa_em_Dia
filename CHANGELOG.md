@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.3.0 (27/12/2026)
+
+- **Energia do dia:** cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe.
+- **Lista de mercado** com botão de "acabou", sugestões do que a casa costuma comprar, materiais dos projetos e envio pelo WhatsApp.
+- **Vou sair:** conferência dividida entre quem sai. Na viagem, quem viaja sai do rodízio e volta sem dívida.
+- **Quadro da cozinha:** tela cheia com relógio, letras grandes e as luzes da casa, para um tablet ou TV.
+- **Folha para a geladeira:** a semana em uma imagem A4, com QR para abrir o app.
+- **O dia em JSON,** simples de ler, para levar a outros programas.
+
 ## 1.2.0 (27/12/2026)
 
 - **O mesmo quadro nos dois celulares.** Quem quiser cria uma casa em Configurações e convida com um link ou QR. É opcional e vem desligado.
