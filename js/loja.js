@@ -1,4 +1,4 @@
-/* Casa em Dia: guarda o estado no navegador e cuida do desfazer. Nada daqui sai do aparelho. */
+/* Casa em Dia: guarda o estado no navegador e cuida do desfazer. Quem sincroniza, só se a casa ligar, é js/nuvem.js. */
 (function () {
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
@@ -8,7 +8,7 @@
   const APARELHO = 'casa-em-dia:aparelho'; // quem usa este aparelho: fica fora do quadro e do backup
   const VOLTAS = 10;
 
-  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas' }, pilha: [], aoMudar: () => {}, aoFalhar: () => {} };
+  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas' }, pilha: [], aoMudar: () => {}, aoGravar: () => {}, aoFalhar: () => {} };
   const op = () => ({ hoje: D.hoje(), agora: D.agora() });
 
   function ler() {
@@ -42,6 +42,7 @@
   }
   function gravar() {
     loja.estado.alteradoEm = new Date().toISOString();
+    loja.aoGravar();
     try { localStorage.setItem(CHAVE, JSON.stringify(loja.estado)); return true; } catch (_) { loja.aoFalhar(); return false; }
   }
 
@@ -71,6 +72,13 @@
     return x.rotulo;
   }
   const trocar = (rotulo, novo) => mudar(rotulo, () => { loja.estado = novo; return true; });
+  /** Chegou mudança de outro aparelho. `aplicar` também passa pelas cópias do desfazer: voltar atrás aqui não apaga o que o outro fez. */
+  function receber(estado, aplicar) {
+    loja.estado = estado;
+    for (const x of loja.pilha) x.antes = JSON.stringify(aplicar(JSON.parse(x.antes)));
+    gravar();
+    loja.aoMudar();
+  }
   function apagarTudo() {
     localStorage.removeItem(CHAVE);
     localStorage.removeItem(QUEBRADO);
@@ -88,5 +96,5 @@
   });
 
   lerAparelho();
-  CD.loja = Object.assign(loja, { CHAVE, noAparelho, perfil, eu, foco, carregar, mudar, ajustar, desfazer, trocar, apagarTudo, op });
+  CD.loja = Object.assign(loja, { CHAVE, noAparelho, perfil, eu, foco, carregar, mudar, ajustar, desfazer, trocar, receber, apagarTudo, op });
 })();

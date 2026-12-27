@@ -8,7 +8,7 @@ O quadro da casa que se organiza sozinho, para um casal dividir as tarefas pela 
 Quem está de home office não vira o empregado da casa. Quem chega às 20h não encontra uma pilha de tarefas.
 Faz quem tem tempo e energia naquele momento, e o app compensa ao longo das semanas.
 
-HTML, CSS e JavaScript puro: sem instalação, sem login e sem servidor. Funciona sem internet, e nenhum dado sai do seu navegador.
+HTML, CSS e JavaScript puro: sem instalação e sem login. Funciona sem internet, e nenhum dado sai do seu navegador, a menos que você ligue a sincronização da casa, que é opcional.
 
 **[Abrir o Casa em Dia](https://patrickcaramico.github.io/Casa_em_Dia/)** no celular ou no computador.
 
@@ -33,6 +33,30 @@ Na primeira vez em cada aparelho, o app pergunta **quem está usando** e passa a
 - **Tema, tamanho da letra, alto contraste e teto do dia** são de cada perfil. O tema pode ser escuro, claro, o do sistema ou por horário.
 - **PIN opcional,** pedido na troca de perfil. É uma trava contra toque errado, não segurança: não esconde os dados de quem tem o aparelho nas mãos.
 - **Todos:** para um tablet na sala, que mostra a casa toda.
+
+## O mesmo quadro nos dois celulares
+
+Opcional e desligado por padrão. Em *Configurações*, uma pessoa toca em **Criar a casa** e a outra aponta a câmera para o QR ou abre o link. Sem conta e sem senha.
+
+<img src="docs/celular-convite.webp" alt="Convite da casa com QR e código" width="265">
+
+- **O código do convite é a chave.** Quem tiver o link vê e muda o quadro inteiro, então guarde como uma senha.
+- **O conteúdo vai cifrado.** O aparelho cifra tudo com o código antes de enviar. A nuvem vê o tipo, o tamanho e a hora de cada registro, e não o conteúdo.
+- **Sem internet, tudo continua funcionando.** As mudanças esperam numa fila. Se os dois mexerem na mesma coisa, vale a mudança mais recente, e a mesma tarefa concluída nos dois aparelhos conta uma vez só.
+- **Vai junto:** tarefas, histórico, perfis (com a foto pequena), projetos e exceções. **Não vai:** as fotos dos projetos, que ficam no aparelho em que foram tiradas.
+- **Sair da casa** para de sincronizar aquele aparelho. **Apagar da nuvem** encerra a casa para todos. Nos dois casos, o quadro local continua inteiro.
+
+### Ligar a sincronização no seu site
+
+Quem publica o site faz isto uma vez, em uns 10 minutos:
+
+1. Crie uma conta e um projeto gratuito em <https://supabase.com/dashboard>. Escolha a região *São Paulo* e guarde a senha do banco: o app não precisa dela.
+2. Em **SQL Editor**, cole todo o conteúdo de [`nuvem/supabase.sql`](nuvem/supabase.sql) e clique em **Run**.
+3. Em **Project Settings → API Keys**, copie a chave **pública** (*publishable*, começa com `sb_publishable_`). O endereço do projeto está em **Data API** e termina em `.supabase.co`.
+4. Cole os dois em [`js/config.js`](js/config.js), rode `npm run marca` e publique.
+
+Nunca use a chave secreta (`sb_secret_` ou `service_role`). A pública pode ficar no site: as tabelas estão fechadas por Row Level Security, e só as três funções do SQL respondem, com a senha derivada do código da casa.
+No plano gratuito, o Supabase pausa projetos sem uso por cerca de uma semana. Basta reativar no painel; os aparelhos guardam tudo e continuam de onde pararam.
 
 ## Começar em um minuto
 
@@ -94,13 +118,12 @@ O número no topo abre a lista de versões, com o que mudou em cada uma. Dá par
 
 ## Seus dados
 
-Ficam no navegador, neste endereço e neste aparelho. Limpar os dados do navegador apaga tudo, então vale baixar um backup de vez em quando em *Configurações*.
+Ficam no navegador, neste endereço e neste aparelho, e também na nuvem da casa se você criar uma. Limpar os dados do navegador apaga tudo, então vale baixar um backup de vez em quando em *Configurações*.
 
 - **Restaurar** pergunta se você quer só acrescentar o que falta ou substituir tudo, e avisa quando o arquivo é mais antigo que o que está no aparelho.
-- **Dois celulares ainda não se conversam.** Na 1.0 o mais simples é usar um aparelho como o quadro da casa, ou levar o backup de um para o outro.
 - As fotos dos projetos ficam só no aparelho e não entram no backup.
 
-Uma política de segurança na própria página impede o navegador de buscar ou enviar qualquer coisa para outro endereço.
+Uma política de segurança na própria página só deixa o navegador falar com este endereço e com a nuvem opcional (`*.supabase.co`), que fica muda até alguém criar uma casa.
 
 ## Publicar a sua cópia
 
@@ -123,11 +146,12 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | `js/acoes.js`, `js/modos.js` | Concluir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
+| `js/sinc.js`, `js/nuvem.js`, `js/config.js`, `nuvem/supabase.sql` | Sincronização: a regra de juntar, a conexão, o endereço e o banco |
 | `js/tela-*.js`, `js/ui.js`, `js/casa.js` | Telas, peças comuns e o desenho da casa |
 
 ```bash
-npm test              # lógica, contraste dos temas e arquivos do modo sem internet; não precisa instalar nada
-npm install           # uma vez, só para os testes no navegador
+npm install           # uma vez, só para os testes
+npm test              # lógica, sincronização em um Postgres local, contraste dos temas e modo sem internet
 npm run navegador     # fluxos reais, acessibilidade (axe), sem internet e atualização
 npm run servir        # http://localhost:8080
 npm run marca         # depois de mudar qualquer arquivo do app ou o CHANGELOG: atualiza js/versoes.js e sw.js
@@ -142,7 +166,6 @@ Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, esc
 
 ## Próximos passos
 
-- **Sincronizar os dois celulares**, opcional e com o quadro funcionando sem internet. Cada registro já tem identificador próprio, e o backup já sabe juntar dois quadros sem apagar nada.
 - **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
 - **Lista de mercado:** o que acabou na despensa e os materiais dos projetos em uma lista só.
 

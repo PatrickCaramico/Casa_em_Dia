@@ -1,0 +1,204 @@
+/* Sincronização: dois aparelhos, uma nuvem de verdade (Postgres com o SQL do repositório) e a internet que cai. */
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { CD, casa, tarefa, viver, SEGUNDA } from './base.mjs';
+const S = CD.sinc;
+const op = (hoje = SEGUNDA, agora = 600) => ({ hoje, agora });
+
+let nuvem = null;
+let motivo = '';
+try { const { abrirNuvem } = await import('./nuvem-de-teste.mjs'); nuvem = await abrirNuvem(); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; motivo = 'sem npm ci: falta o Postgres de teste'; }
+const teste = (nome, fazer) => test(nome, { skip: motivo || false }, fazer);
+after(() => nuvem && nuvem.db.close());
+
+/** Um celular da casa. `rede`: 'ok', 'sem' ou 'corta' (o servidor recebe, mas a resposta se perde). */
+function aparelho(estado, s) {
+  const a = {
+    s, estado, rede: 'ok', pilha: [], hoje: SEGUNDA,
+    mudar: (f) => { a.pilha.push(JSON.stringify(a.estado)); f(a.estado); S.notar(a.s, a.estado); },
+    desfazer: () => { a.estado = JSON.parse(a.pilha.pop()); S.notar(a.s, a.estado); },
+    pedir: async (f, d) => { if (a.rede === 'sem') throw new Error('sem_rede'); const r = await nuvem.pedir(f, structuredClone(d)); if (a.rede === 'corta') throw new Error('sem_rede'); return r; },
+    quadro: {
+      ler: () => a.estado,
+      receber: (novos) => {
+        a.estado = S.aplicar(a.estado, novos, a.hoje);
+        S.acertar(a.s, novos, a.estado);
+        S.reconciliar(a.estado, op(a.hoje));
+        a.pilha = a.pilha.map((x) => JSON.stringify(S.aplicar(JSON.parse(x), novos, a.hoje)));
+        S.notar(a.s, a.estado);
+      }
+    },
+    sincronizar: () => S.rodada(a.s, a.cofre, a.quadro, a.pedir)
+  };
+  return a;
+}
+async function doisCelulares(tarefas = [tarefa('Louça'), tarefa('Lixo'), tarefa('Pano')]) {
+  const codigo = S.novoCodigo();
+  const cofre = await S.abrirCofre(codigo);
+  await nuvem.pedir('cd_criar', { senha: cofre.senha });
+  const a = aparelho(casa(tarefas), S.novo(codigo));
+  a.cofre = cofre;
+  await a.sincronizar();
+  const s = S.novo(codigo);
+  const b = aparelho(await S.baixar(s, cofre, nuvem.pedir, CD.modelo.estadoInicial(SEGUNDA), SEGUNDA), s);
+  b.cofre = cofre;
+  return { a, b, cofre };
+}
+const nome = (x, n) => x.estado.tarefas.find((t) => t.nome === n);
+const concluir = (x, n, por) => x.mudar((e) => CD.acoes.concluir(e, nome(x, n).id, { por, ...op(x.hoje) }));
+/** Iguais no que é da casa. */
+function iguais(a, b) {
+  const d = (x) => Object.fromEntries([...S.quebrar(x.estado)].sort(([m], [n]) => (m < n ? -1 : 1)).map(([k, v]) => [k, S.digital(v)]));
+  assert.deepEqual(d(a), d(b));
+}
+const acertarTudo = async (...l) => { for (let k = 0; k < 3; k++) for (const x of l) await x.sincronizar(); for (const x of l) assert.equal(S.fila(x.s).length, 0); };
+
+test('quebrar e montar devolve o mesmo quadro', () => {
+  const e = casa(CD.modelo.MODELO, (x) => { x.projetos.push(CD.modelo.limparProjeto({ nome: 'Prateleira', itens: [{ nome: 'Bucha' }] })); });
+  viver(e, 20);
+  const volta = S.montar(S.quebrar(e), CD.modelo.estadoInicial(SEGUNDA), SEGUNDA);
+  const d = (x) => [...S.quebrar(x)].map(([k, v]) => k + S.digital(v)).sort();
+  assert.deepEqual(d(volta), d(e));
+  assert.equal(S.digital({ a: 1, b: [2] }), S.digital({ b: [2], a: 1 }));
+});
+test('código da casa: aceita link, traço e minúscula; recusa o resto', () => {
+  const c = S.novoCodigo();
+  assert.equal(c.length, 20);
+  for (const v of [c, S.mostrarCodigo(c), c.toLowerCase(), ` https://x.y/#casa=${c} `]) assert.equal(S.lerCodigo(v), c);
+  for (const v of ['', null, c.slice(1), `${c}A`, 'O'.repeat(20)]) assert.equal(S.lerCodigo(v), '');
+});
+test('duas conclusões da mesma vez têm o mesmo nome; vencimento repetido, não', () => {
+  const [a, b] = [casa([tarefa('Louça')]), null];
+  const c = structuredClone(a);
+  const id = a.tarefas[0].id;
+  CD.acoes.concluir(a, id, { por: ['p1'], ...op() });
+  CD.acoes.concluir(c, id, { por: ['p2'], ...op() });
+  assert.equal(a.historico[0].id, c.historico[0].id);
+  CD.acoes.agendar(a, a.tarefas[0], SEGUNDA, op());
+  CD.acoes.concluir(a, id, { por: ['p1'], ...op() });
+  assert.equal(new Set(a.historico.map((h) => h.id)).size, 2);
+  assert.equal(b, null);
+});
+
+teste('o segundo celular recebe o quadro inteiro, sem mandar nada dele', async () => {
+  const { a, b } = await doisCelulares(CD.modelo.MODELO);
+  iguais(a, b);
+  assert.equal(S.fila(b.s).length, 0);
+  assert.equal(await b.sincronizar(), 0);
+});
+teste('conclusão feita sem internet chega depois e não se perde', async () => {
+  const { a, b } = await doisCelulares();
+  a.rede = 'sem';
+  concluir(a, 'Louça', ['p1']);
+  await assert.rejects(a.sincronizar(), /sem_rede/);
+  a.s = JSON.parse(JSON.stringify(a.s)); // fechou e abriu o app
+  concluir(b, 'Lixo', ['p2']);
+  await b.sincronizar();
+  a.rede = 'ok';
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.deepEqual(a.estado.historico.map((h) => h.nome).sort(), ['Lixo', 'Louça']);
+});
+teste('os dois concluem a mesma tarefa sem internet: conta uma vez só', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  concluir(b, 'Louça', ['p2']);
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(a.estado.historico.length, 1);
+  assert.ok(nome(a, 'Louça').proxima.vence > SEGUNDA);
+});
+teste('resposta perdida no caminho: reenviar não duplica', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  a.rede = 'corta';
+  await assert.rejects(a.sincronizar());
+  await assert.rejects(a.sincronizar());
+  a.rede = 'ok';
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(b.estado.historico.length, 1);
+});
+teste('um conclui sem internet e o outro edita a mesma tarefa: a conclusão fica e a tarefa anda', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  await new Promise((ok) => setTimeout(ok, 5));
+  b.mudar(() => { nome(b, 'Louça').obs = 'Usar a esponja nova'; });
+  await b.sincronizar();
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(a.estado.historico.length, 1);
+  assert.equal(nome(a, 'Louça').obs, 'Usar a esponja nova');
+  assert.ok(nome(a, 'Louça').proxima.vence > SEGUNDA, 'não volta a aparecer como aberta');
+});
+teste('vale quem mexeu por último, mesmo que envie primeiro', async () => {
+  const { a, b } = await doisCelulares();
+  a.mudar(() => { nome(a, 'Pano').minutos = 11; });
+  await new Promise((ok) => setTimeout(ok, 5));
+  b.mudar(() => { nome(b, 'Pano').minutos = 22; });
+  await b.sincronizar();
+  await acertarTudo(a, b);
+  assert.equal(nome(a, 'Pano').minutos, 22);
+  iguais(a, b);
+});
+teste('desfazer aqui não apaga o que o outro fez, e a exclusão chega nos dois', async () => {
+  const { a, b } = await doisCelulares();
+  concluir(a, 'Louça', ['p1']);
+  concluir(b, 'Lixo', ['p2']);
+  await acertarTudo(a, b);
+  a.desfazer();
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.deepEqual(a.estado.historico.map((h) => h.nome), ['Lixo']);
+  const { id } = nome(b, 'Pano');
+  b.mudar((e) => CD.acoes.excluir(e, id));
+  await acertarTudo(a, b);
+  assert.equal(nome(a, 'Pano'), undefined);
+});
+teste('casa com muito histórico vem em páginas; pessoa nova chega antes das tarefas dela', async () => {
+  const { a, b } = await doisCelulares(CD.modelo.MODELO);
+  a.mudar((e) => { viver(e, 300); const p = CD.modelo.criarPessoa({ id: 'p3', nome: 'Bia' }, 2); e.pessoas.push(CD.modelo.limparPessoa(p, 2)); e.meta.uteis.p3 = 30; e.meta.fds.p3 = 30; for (const t of e.tarefas) t.quem = 'p3'; });
+  assert.ok(a.estado.historico.length > 700);
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.ok(b.estado.tarefas.every((t) => t.quem === 'p3'));
+});
+teste('registro que este app não conhece não é apagado da nuvem', async () => {
+  const { a, b, cofre } = await doisCelulares();
+  await nuvem.pedir('cd_sincronizar', { senha: cofre.senha, desde: 0, aparelho: 'novo', mudancas: [{ chave: 'compra:x', valor: await cofre.fechar('compra:x', { nome: 'Arroz' }), quando: Date.now() }] });
+  await acertarTudo(a, b);
+  concluir(a, 'Louça', ['p1']);
+  await acertarTudo(a, b);
+  const r = await nuvem.pedir('cd_sincronizar', { senha: cofre.senha, desde: 0, aparelho: 'x', mudancas: [] });
+  assert.ok(r.registros.find((x) => x.chave === 'compra:x').valor);
+  await nuvem.pedir('cd_sincronizar', { senha: cofre.senha, desde: 0, aparelho: 'novo', mudancas: [{ chave: 'formato', valor: await cofre.fechar('formato', 99), quando: Date.now() + 1000 }] });
+  await assert.rejects(a.sincronizar(), /app_antigo/);
+});
+teste('servidor: só as funções, só com a senha, nada legível no banco', async () => {
+  const { a, cofre } = await doisCelulares();
+  await assert.rejects(nuvem.db.query('select * from casa_privado.registros'), /permission denied/);
+  await assert.rejects(nuvem.db.query("select casa_privado.hash('x')"), /permission denied/);
+  await assert.rejects(nuvem.pedir('cd_sincronizar', { senha: 'f'.repeat(64), desde: 0, aparelho: 'x', mudancas: [] }), /casa_inexistente/);
+  await assert.rejects(nuvem.pedir('cd_apagar', { senha: 'f'.repeat(64) }), /casa_inexistente/);
+  await assert.rejects(nuvem.pedir('cd_criar', { senha: 'fraca' }), /senha_invalida/);
+  await assert.rejects(nuvem.pedir('cd_sincronizar', { senha: cofre.senha, desde: 0, aparelho: 'x', mudancas: Array(301).fill({}) }), /pedido_invalido/);
+  await nuvem.db.exec('reset role');
+  const { rows } = await nuvem.db.query('select r.valor, r.chave, c.hash from casa_privado.registros r join casa_privado.casas c on c.id = r.casa');
+  const { rows: rls } = await nuvem.db.query("select bool_and(relrowsecurity) ok, count(*)::int n from pg_class where relnamespace = 'casa_privado'::regnamespace and relkind = 'r'");
+  await nuvem.db.exec('set role anon');
+  assert.deepEqual(rls[0], { ok: true, n: 2 });
+  assert.doesNotMatch(JSON.stringify(rows), /Louça|Patrick|Lara/);
+  assert.ok(!JSON.stringify(rows).includes(cofre.senha) && !JSON.stringify(rows).includes(a.s.codigo));
+  const r = await nuvem.pedir('cd_sincronizar', { senha: cofre.senha, desde: 0, aparelho: 'x', mudancas: [{ chave: 'meta', valor: null, quando: Date.now() + 9e9 }] });
+  assert.ok(r.registros.find((x) => x.chave === 'meta').quando <= Date.now() + 61000, 'relógio adiantado não ganha para sempre');
+  const outro = await S.abrirCofre(S.novoCodigo());
+  await assert.rejects(outro.abrir('meta', await cofre.fechar('meta', 1)));
+  await assert.rejects(cofre.abrir('casa', await cofre.fechar('meta', 1)), undefined, 'valor trocado de lugar é recusado');
+});
+teste('apagar da nuvem: o quadro de cada um continua', async () => {
+  const { a, b, cofre } = await doisCelulares();
+  await nuvem.pedir('cd_apagar', { senha: cofre.senha });
+  await assert.rejects(b.sincronizar(), /casa_inexistente/);
+  assert.equal(b.estado.tarefas.length, 3);
+  assert.equal(a.estado.tarefas.length, 3);
+});

@@ -21,7 +21,7 @@
           ${escolha(`rotina-${p.id}`, 'Durante a semana', { home: 'Home office', fora: 'Trabalha fora', livre: 'Horário livre' }, r.tipo, 'larga')}
           <label class="campo linha-campo" data-chega${r.tipo === 'fora' ? '' : ' hidden'}>Costuma chegar às<input type="time" value="${r.chega}"></label></section>`; }).join('')}
         <p class="dica">Dá para detalhar dia a dia e incluir mais gente depois, em Configurações.</p>${rodape('Escolher as tarefas')}
-        <p class="bv-backup"><label class="b sutil"><input type="file" id="bv-restaurar" accept=".json,application/json" class="so-leitor"><span>Já tenho um backup</span></label></p></div>`;
+        <p class="bv-backup"><label class="b sutil"><input type="file" id="bv-restaurar" accept=".json,application/json" class="so-leitor"><span>Já tenho um backup</span></label>${CD.nuvem.disponivel ? botao('Tenho um convite', 'casa-entrar', {}, { classe: 'sutil' }) : ''}</p></div>`;
     }
     if (passo === 2) {
       const grupo = (manut) => `<ul class="modelos">${M.MODELO.map((t, k) => (t.manutencao === manut ? CD.telaTarefas.itemModelo(t, k, marcadas.includes(k)) : '')).join('')}</ul>`;

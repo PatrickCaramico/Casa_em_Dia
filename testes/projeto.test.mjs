@@ -55,10 +55,11 @@ test('nenhum pedido para fora: só links que a pessoa toca', () => {
   for (const f of readdirSync(new URL('../js/', import.meta.url))) {
     const js = ler(`js/${f}`);
     for (const [u] of js.matchAll(/https?:\/\/[^\s'"`)]+/g)) assert.match(u, permitidos, f);
-    if (f !== 'tela-versoes.js') assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(js), f);
+    if (!['tela-versoes.js', 'nuvem.js'].includes(f)) assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(js), f);
   }
   assert.ok(!/url\("?https?:|@import/.test(css));
-  assert.match(ler('index.html'), /connect-src 'self'/);
+  assert.match(ler('index.html'), /connect-src 'self' https:\/\/\*\.supabase\.co;/);
+  assert.doesNotMatch(ler('js/config.js').split('globalThis')[1], /sb_secret_|service_role/);
 });
 
 test('js/versoes.js vem do CHANGELOG (se falhar: npm run marca)', () => {

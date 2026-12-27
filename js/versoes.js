@@ -1,6 +1,36 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.2.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "O mesmo quadro nos dois celulares.",
+    "d": "Quem quiser cria uma casa em Configurações e convida com um link ou QR. É opcional e vem desligado."
+   },
+   {
+    "t": "Sem conta e sem senha.",
+    "d": "O código do convite é a chave da casa: guarde como uma senha."
+   },
+   {
+    "t": "Conteúdo cifrado no aparelho",
+    "d": "antes de ir para a nuvem. Só quem tem o código consegue ler."
+   },
+   {
+    "t": "Funciona sem internet.",
+    "d": "O que foi feito fora do ar entra numa fila e segue depois, e a mesma tarefa concluída nos dois aparelhos conta uma vez só."
+   },
+   {
+    "t": "Sair da casa ou apagar da nuvem",
+    "d": "quando quiser, sem mexer no quadro que está no aparelho."
+   },
+   {
+    "t": "Fotos dos projetos",
+    "d": "continuam só no aparelho em que foram tiradas."
+   }
+  ]
+ },
+ {
   "versao": "1.1.0",
   "data": "27/12/2026",
   "mudancas": [

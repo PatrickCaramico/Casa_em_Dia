@@ -116,5 +116,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  CD.ui = { esc, $, $$, ico, avatar, folhaDeFotos, visao, avatares, acao, botao, vazio, opcoes, escolha, marcar, avisar, comDesfazer, janela, fecharJanela, confirmar, baixar };
+  CD.ui = { esc, $, $$, ico, avatar, folhaDeFotos, visao, avatares, acao, botao, vazio, opcoes, escolha, marcar, avisar, fecharAviso, comDesfazer, janela, fecharJanela, confirmar, baixar };
 })();

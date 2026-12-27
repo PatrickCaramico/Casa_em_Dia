@@ -55,6 +55,7 @@
     $('#tema').setAttribute('aria-label', CD.tema.atual() === 'claro' ? 'Usar tema escuro' : 'Usar tema claro');
   }
   function navegar() {
+    if (location.hash.startsWith('#casa=')) return; // convite: quem cuida é a tela da casa
     const id = location.hash.slice(1);
     app.tela = app.telas[id] && id !== 'boasvindas' ? id : 'hoje';
     CD.ui.fecharJanela();
@@ -140,5 +141,6 @@
     app.tela = app.telas[location.hash.slice(1)] ? location.hash.slice(1) : 'hoje';
     if (!conferirDia()) desenhar();
     offline();
+    CD.telaCasa.iniciar();
   };
 })();
