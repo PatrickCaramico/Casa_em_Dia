@@ -1,8 +1,8 @@
 /* Casa em Dia: guarda o app no aparelho para abrir na hora e sem internet.
    MARCA muda quando qualquer arquivo muda (npm run marca; o teste confere). É ela que faz o navegador perceber a versão nova,
    que fica esperando até a pessoa tocar em "Atualizar" ou fechar o app. */
-const VERSAO = '1.3.0';
-const MARCA = '0f489948ad';
+const VERSAO = '1.3.1';
+const MARCA = 'cd8c61a644';
 const GUARDADO = `casa-em-dia-${VERSAO}-${MARCA}`;
 const ARQUIVO_MORTO = 'casa-em-dia:versoes'; // versões antigas que a pessoa já visitou
 const ARQUIVOS = [

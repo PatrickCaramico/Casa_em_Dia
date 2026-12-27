@@ -176,3 +176,24 @@ test('mutirão cabe no tempo de cada um e deixa de fora quem viajou', () => {
   e.excecoes.push(excecao('p2', 'viagem', SEGUNDA));
   assert.ok(CD.modos.montarMutirao(e, { p1: 60, p2: 30 }, op).itens.every((i) => i.por === 'p1'));
 });
+
+test('editar uma tarefa de uma vez só, já feita, não a traz de volta; data nova traz', () => {
+  const e = casa([tarefa('Montar a estante', { freq: { tipo: 'unica', data: SEGUNDA }, quem: 'p1' })]);
+  const [t] = e.tarefas;
+  const op = { hoje: SEGUNDA, agora: 0 };
+  CD.acoes.concluir(e, t.id, op);
+  assert.equal(t.proxima, null);
+  CD.acoes.salvar(e, { id: t.id, nome: 'Montar a estante da sala', minutos: 40 }, op);
+  assert.deepEqual([t.nome, t.minutos, t.proxima], ['Montar a estante da sala', 40, null]);
+  CD.acoes.salvar(e, { id: t.id, freq: { tipo: 'unica', data: CD.datas.somar(SEGUNDA, 3) } }, op);
+  assert.equal(t.proxima.vence, CD.datas.somar(SEGUNDA, 3));
+});
+test('mudar a frequência no dia em que foi feita não marca de novo para hoje', () => {
+  const e = casa([tarefa('Pia', { freq: { tipo: 'semanal', dia: 1 }, quem: 'p1' })]);
+  const [t] = e.tarefas;
+  const op = { hoje: SEGUNDA, agora: 0 };
+  assert.equal(t.proxima.data, SEGUNDA);
+  CD.acoes.concluir(e, t.id, op);
+  CD.acoes.salvar(e, { id: t.id, freq: { tipo: 'diaria' } }, op);
+  assert.equal(t.proxima.vence, CD.datas.somar(SEGUNDA, 1));
+});

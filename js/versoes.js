@@ -1,6 +1,24 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.3.1",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Tarefa concluída abre com um toque:",
+    "d": "em \"Feitas hoje\", na tela Hoje, toque no nome para editar. O que mudar vale da próxima vez em diante."
+   },
+   {
+    "t": "Corrigido:",
+    "d": "editar uma tarefa de uma vez só, já feita, não a traz mais de volta ao quadro."
+   },
+   {
+    "t": "Corrigido:",
+    "d": "mudar a frequência de uma tarefa feita hoje não a marca de novo para hoje."
+   }
+  ]
+ },
+ {
   "versao": "1.3.0",
   "data": "27/12/2026",
   "mudancas": [
