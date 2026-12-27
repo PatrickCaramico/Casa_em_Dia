@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- O próprio navegador garante a promessa: nada pode ser buscado ou enviado para fora deste endereço. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: blob: data:; style-src 'self' file: 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- O próprio navegador garante a promessa: só este endereço e a nuvem opcional da casa (Supabase, desligada por padrão) podem ser usados. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: blob: data:; style-src 'self' file: 'unsafe-inline'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Casa em Dia</title>
 <meta name="description" content="O quadro da casa que se organiza sozinho e divide as tarefas pela disponibilidade real de cada um.">
 <meta name="theme-color" content="#0a0b1a">
@@ -44,7 +44,11 @@
 <script src="js/modos.js"></script>
 <script src="js/resumos.js"></script>
 <script src="js/agenda.js"></script>
+<script src="js/sinc.js"></script>
+<script src="js/qr.js"></script>
 <script src="js/loja.js"></script>
+<script src="js/config.js"></script>
+<script src="js/nuvem.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/casa.js"></script>
@@ -52,6 +56,7 @@
 <script src="js/versoes.js"></script>
 <script src="js/tela-versoes.js"></script>
 <script src="js/tela-perfis.js"></script>
+<script src="js/tela-casa.js"></script>
 <script src="js/tela-modos.js"></script>
 <script src="js/tela-hoje.js"></script>
 <script src="js/tela-semana.js"></script>

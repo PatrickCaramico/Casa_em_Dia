@@ -20,6 +20,9 @@ async function guardar(page, nome, png) {
 }
 async function sessao(vp, tema, fotos) {
   const c = await nav.newContext({ viewport: vp, deviceScaleFactor: vp.width < 500 ? 2 : 1.5, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', reducedMotion: 'reduce' });
+  // Uma nuvem de faz de conta: liga a tela da casa sem conversar com ninguém.
+  await c.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "globalThis.CD_NUVEM = { url: 'https://exemplo.supabase.co', chave: 'sb_publishable_exemplo' };" }));
+  await c.route('https://exemplo.supabase.co/**', (r) => r.abort());
   const p = await c.newPage();
   await p.clock.setFixedTime(new Date(QUARTA));
   await p.goto('http://127.0.0.1:8080/');
@@ -39,12 +42,16 @@ async function sessao(vp, tema, fotos) {
   }
   await c.close();
 }
+const convite = (p) => p.evaluate(() => {
+  CD.nuvem.s = { ...CD.sinc.novo('CASAEMDXAEXEMPLQ2345'), em: new Date().toISOString() };
+  CD.app.acoes['casa-convidar']();
+});
 const cel = { width: 390, height: 844 };
 const pc = { width: 1280, height: 800 };
 await Promise.all([
   sessao(pc, 'escuro', [['hoje', 'hoje'], ['semana', 'semana'], ['historico', 'historico']]),
   sessao(pc, 'claro', [['hoje-claro', 'hoje']]),
-  sessao(cel, 'escuro', [['celular-perfis', 'hoje', (p) => p.locator('#perfil').click()], ['celular-minhas', 'hoje', (p) => p.getByRole('button', { name: 'Minhas' }).click()], ['celular-avatares', 'ajustes', (p) => p.locator('[data-acao="avatar"]').click()]]),
+  sessao(cel, 'escuro', [['celular-perfis', 'hoje', (p) => p.locator('#perfil').click()], ['celular-minhas', 'hoje', (p) => p.getByRole('button', { name: 'Minhas' }).click()], ['celular-avatares', 'ajustes', (p) => p.locator('[data-acao="avatar"]').click()], ['celular-convite', 'ajustes', convite]]),
   sessao(cel, 'escuro', [['celular-hoje', 'hoje'], ['celular-opcoes', 'hoje', (p) => p.locator('.pessoa .t-nome').first().click()], ['celular-mutirao', 'hoje', (p) => p.locator('[data-acao="mutirao"]').click()], ['celular-rotina', 'ajustes', (p) => p.locator('[data-acao="rotina"]').last().click()]]),
   sessao(cel, 'claro', [['celular-claro', 'hoje', (p) => p.locator('.pessoas').evaluate((x) => { document.documentElement.scrollTop = x.offsetTop - 80; })], ['celular-mes', 'historico', async (p) => { await p.locator('[data-acao="mes"][data-n="-1"]').click(); await p.locator('[data-acao="mes-imagem"]').click(); await p.waitForTimeout(500); await p.locator('.miolo').evaluate((x) => { x.scrollTop = 999; }); }]])
 ]);

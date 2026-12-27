@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.2.0 (27/12/2026)
+
+- **O mesmo quadro nos dois celulares.** Quem quiser cria uma casa em Configurações e convida com um link ou QR. É opcional e vem desligado.
+- **Sem conta e sem senha.** O código do convite é a chave da casa: guarde como uma senha.
+- **Conteúdo cifrado no aparelho** antes de ir para a nuvem. Só quem tem o código consegue ler.
+- **Funciona sem internet.** O que foi feito fora do ar entra numa fila e segue depois, e a mesma tarefa concluída nos dois aparelhos conta uma vez só.
+- **Sair da casa ou apagar da nuvem** quando quiser, sem mexer no quadro que está no aparelho.
+- **Fotos dos projetos** continuam só no aparelho em que foram tiradas.
+
 ## 1.1.0 (27/12/2026)
 
 - **Um perfil para cada pessoa.** "Quem está usando?" aparece uma vez em cada aparelho, que passa a abrir direto no seu quadro. Trocar leva um toque na foto do topo.

@@ -10,9 +10,18 @@
 
   const achar = (estado, id) => estado.tarefas.find((t) => t.id === id);
 
+  /**
+   * Nome da vez no histórico: sempre o mesmo para a mesma tarefa e o mesmo vencimento. Assim, se duas pessoas concluírem
+   * a mesma vez em aparelhos diferentes, é uma conclusão só. `vez` só existe quando o vencimento se repete.
+   */
+  const idDaVez = (t, o) => `f-${t.id}-${o.vence}${o.vez ? `-${o.vez}` : ''}`;
   function agendar(estado, t, vence, op) {
     t.proxima = null;
-    if (vence) t.proxima = ocorrencia(estado, t, vence, op);
+    if (!vence) return;
+    const o = ocorrencia(estado, t, vence, op);
+    const usados = new Set(estado.historico.filter((h) => h.tarefa === t.id && h.vence === vence).map((h) => h.id));
+    for (let n = 1; usados.has(idDaVez(t, o)); n++) o.vez = n;
+    t.proxima = o;
   }
   function anotar(estado, registro) {
     estado.historico.push({ id: CD.modelo.novoId(), ...registro });
@@ -56,7 +65,7 @@
     if (!por.length) return null;
     const p = pontos(t);
     anotar(estado, {
-      tipo: 'feito', tarefa: t.id, nome: t.nome, comodo: t.comodo, data: op.hoje, hora: op.agora ? D.hora(op.agora) : '', por, resp: [...o.resp],
+      id: idDaVez(t, o), tipo: 'feito', tarefa: t.id, nome: t.nome, comodo: t.comodo, data: op.hoje, hora: op.agora ? D.hora(op.agora) : '', por, resp: [...o.resp],
       pontos: p, minutos: t.minutos, janela: op.agora ? CD.disponibilidade.janelaAgora(op.agora) : o.janela,
       vence: o.vence, planejada: o.data, partilha: partilha(estado, op.hoje)
     });
@@ -84,7 +93,7 @@
     const o = t && t.proxima;
     if (!o) return null;
     anotar(estado, {
-      tipo: 'pulou', tarefa: t.id, nome: t.nome, comodo: t.comodo, data: op.hoje, hora: '', por: [], resp: [...o.resp],
+      id: idDaVez(t, o), tipo: 'pulou', tarefa: t.id, nome: t.nome, comodo: t.comodo, data: op.hoje, hora: '', por: [], resp: [...o.resp],
       pontos: 0, minutos: 0, janela: o.janela, vence: o.vence, planejada: o.data, partilha: {}
     });
     estado.creditos = estado.creditos.filter((c) => !(c.tarefa === t.id && c.vence === o.vence)); // a vez não existiu, o favor também não
@@ -211,7 +220,7 @@
   }
 
   CD.acoes = {
-    achar, agendar, concluir, registrarExtra, pular, alternativas, naoConsigo, adiar, trocar, atrasadas, empurrar, aliviar,
+    achar, agendar, idDaVez, concluir, registrarExtra, pular, alternativas, naoConsigo, adiar, trocar, atrasadas, empurrar, aliviar,
     salvar, pausar, excluir, ajustarUltima, creditar
   };
 })();

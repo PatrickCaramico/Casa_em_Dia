@@ -1,8 +1,8 @@
 /* Casa em Dia: guarda o app no aparelho para abrir na hora e sem internet.
    MARCA muda quando qualquer arquivo muda (npm run marca; o teste confere). É ela que faz o navegador perceber a versão nova,
    que fica esperando até a pessoa tocar em "Atualizar" ou fechar o app. */
-const VERSAO = '1.1.0';
-const MARCA = '5a224494e1';
+const VERSAO = '1.2.0';
+const MARCA = 'f683aedb68';
 const GUARDADO = `casa-em-dia-${VERSAO}-${MARCA}`;
 const ARQUIVO_MORTO = 'casa-em-dia:versoes'; // versões antigas que a pessoa já visitou
 const ARQUIVOS = [
@@ -22,7 +22,11 @@ const ARQUIVOS = [
   'js/modos.js',
   'js/resumos.js',
   'js/agenda.js',
+  'js/sinc.js',
+  'js/qr.js',
   'js/loja.js',
+  'js/config.js',
+  'js/nuvem.js',
   'js/fotos.js',
   'js/ui.js',
   'js/casa.js',
@@ -30,6 +34,7 @@ const ARQUIVOS = [
   'js/versoes.js',
   'js/tela-versoes.js',
   'js/tela-perfis.js',
+  'js/tela-casa.js',
   'js/tela-modos.js',
   'js/tela-hoje.js',
   'js/tela-semana.js',

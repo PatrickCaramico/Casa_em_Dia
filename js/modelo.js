@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.1.0';
+  const VERSAO_APP = '1.2.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -72,8 +72,8 @@
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
   const data = (v, padrao = '') => (D.valida(v) ? v : padrao);
   const hora = (v) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '');
-  const id = (v) => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : novoId());
-  const refId = (v) => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '');
+  const id = (v) => (typeof v === 'string' && /^[\w-]{1,80}$/.test(v) ? v : novoId());
+  const refId = (v) => (typeof v === 'string' && /^[\w-]{1,80}$/.test(v) ? v : '');
   const ids = (v) => (Array.isArray(v) ? [...new Set(v.map(refId).filter(Boolean))] : []);
   const objeto = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const janelas = (v) => { const l = Array.isArray(v) ? JANELAS.map((j) => j.id).filter((j) => v.includes(j)) : []; return l.length && l.length < 4 ? l : null; };
@@ -107,7 +107,7 @@
     if (!o || !data(o.data)) return null;
     return {
       vence: data(o.vence, o.data), fixo: o.fixo === true, data: o.data, janela: um(o.janela, JANELAS.map((j) => j.id), 'noite'),
-      resp: ids(o.resp).filter((x) => pessoas.some((p) => p.id === x)), motivo: limparMotivo(o.motivo), aviso: texto(o.aviso, 20)
+      resp: ids(o.resp).filter((x) => pessoas.some((p) => p.id === x)), ...(inteiro(o.vez, 0, 999, 0) ? { vez: inteiro(o.vez, 0, 999, 0) } : {}), motivo: limparMotivo(o.motivo), aviso: texto(o.aviso, 20)
     };
   }
   function limparTarefa(t, pessoas) {
