@@ -22,6 +22,18 @@ Cada tarefa do dia é uma janela da casa. Concluir acende a luz, na cor de quem 
 
 <img src="docs/celular-rotina.webp" alt="Rotina de uma pessoa, por dia e período" width="265"> <img src="docs/celular-mutirao.webp" alt="Mutirão antes da visita, dividido pelo tempo de cada um" width="265"> <img src="docs/celular-mes.webp" alt="Imagem com o resumo do mês" width="265">
 
+## Um perfil para cada pessoa
+
+Na primeira vez em cada aparelho, o app pergunta **quem está usando** e passa a abrir direto no quadro daquela pessoa. Trocar leva um toque na foto do topo.
+
+<img src="docs/celular-perfis.webp" alt="Quem está usando? Cartões com o avatar de cada pessoa e a opção Todos" width="265"> <img src="docs/celular-minhas.webp" alt="Tela Hoje na visão Minhas, só com as tarefas de uma pessoa" width="265"> <img src="docs/celular-avatares.webp" alt="Galeria de avatares ilustrados" width="265">
+
+- **Minhas ou Casa toda:** Hoje, Semana e Histórico mostram só o que é seu ou o quadro inteiro. Tarefa para fazer juntos aparece para os dois.
+- **Foto, avatar ou inicial:** a foto é recortada em círculo e reduzida no aparelho. Quem não quer foto escolhe entre 16 avatares.
+- **Tema, tamanho da letra, alto contraste e teto do dia** são de cada perfil. O tema pode ser escuro, claro, o do sistema ou por horário.
+- **PIN opcional,** pedido na troca de perfil. É uma trava contra toque errado, não segurança: não esconde os dados de quem tem o aparelho nas mãos.
+- **Todos:** para um tablet na sala, que mostra a casa toda.
+
 ## Começar em um minuto
 
 1. Diga quem divide a casa e como é a semana de cada um.
@@ -74,7 +86,11 @@ Um app da web sem servidor não consegue garantir notificação quando está fec
 - **Android (Chrome):** abra o endereço, toque no menu de três pontinhos e em *Instalar app*.
 - **iPhone (Safari):** toque em *Compartilhar* e em *Adicionar à Tela de Início*.
 
-Abra uma vez com internet. Depois, funciona sem conexão. Quando sair uma versão nova, aparece um aviso, e ela só entra quando você tocar em *Atualizar* ou fechar o app.
+Abra uma vez com internet. Depois, funciona sem conexão. Quando sair uma versão nova, aparece um aviso com o resumo do que mudou, e ela só entra quando você tocar em *Atualizar* ou fechar o app.
+
+## Versões
+
+O número no topo abre a lista de versões, com o que mudou em cada uma. Dá para visitar as antigas: elas abrem com uma cópia do quadro, avisam que é uma visita, e nada do que se faz lá é gravado.
 
 ## Seus dados
 
@@ -101,6 +117,7 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | Onde | O quê |
 |---|---|
 | `js/datas.js`, `js/recorrencia.js` | Calendário e quando cada tarefa volta |
+| `js/perfis.js`, `js/avatares.js` | O que é de cada perfil, o recorte Minhas e os avatares |
 | `js/disponibilidade.js` | Rotina, exceções e o que cabe em cada período |
 | `js/equilibrio.js`, `js/rodizio.js` | Pontos, divisão combinada, escolha do responsável e previsão da semana |
 | `js/acoes.js`, `js/modos.js` | Concluir, adiar, trocar, créditos, dez minutos e mutirão |
@@ -113,14 +130,15 @@ npm test              # lógica, contraste dos temas e arquivos do modo sem inte
 npm install           # uma vez, só para os testes no navegador
 npm run navegador     # fluxos reais, acessibilidade (axe), sem internet e atualização
 npm run servir        # http://localhost:8080
-npm run marca         # depois de mudar qualquer arquivo do app: atualiza o sw.js
+npm run marca         # depois de mudar qualquer arquivo do app ou o CHANGELOG: atualiza js/versoes.js e sw.js
+npm run arquivar      # recria versoes/ a partir das tags, para a visita às versões antigas
 ```
 
 Na primeira vez, `npx playwright install chromium` baixa o navegador dos testes. Para usar o Edge ou o Chrome já instalado, defina `NAVEGADOR=msedge` ou `NAVEGADOR=chrome`.
 
 Os testes simulam semanas inteiras: com um em home office e o outro chegando às 20h, o esforço de cada um fica a menos de 5 pontos percentuais do combinado, e ninguém passa do teto do dia.
 
-Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, escreva no `CHANGELOG.md` e rode `npm run marca`.
+Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, escreva no `CHANGELOG.md` e rode `npm run marca` e `npm run arquivar`. A anterior precisa ter a tag `vX.Y.Z`.
 
 ## Próximos passos
 

@@ -47,6 +47,7 @@
       const r = M.lerBackup(await arquivo.files[0].text(), CD.datas.hoje());
       if (r.erro) return avisar(r.erro);
       loja.trocar('Restaurar backup', { ...r.dados, boasVindas: false });
+      loja.pilha = [];
       CD.app.conferirDia();
       avisar('Backup restaurado. Bem-vindos de volta.');
     });
@@ -64,7 +65,7 @@
       passo = 1;
       CD.app.conferirDia();
       CD.app.desenhar({ focar: true });
-      avisar('Quadro pronto. Toque no nome de uma tarefa para ver as opções.');
+      avisar(loja.perfil() ? 'Quadro pronto. Toque no nome de uma tarefa para ver as opções.' : 'Quadro pronto. Só falta dizer de quem é este aparelho.');
     }
   });
 })();

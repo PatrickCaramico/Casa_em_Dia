@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 1.1.0 (27/12/2026)
+
+- **Um perfil para cada pessoa.** "Quem está usando?" aparece uma vez em cada aparelho, que passa a abrir direto no seu quadro. Trocar leva um toque na foto do topo.
+- **Minhas ou Casa toda.** Hoje, Semana e Histórico começam pelo que é seu, com os números só seus. O resto fica recolhido em "Da casa".
+- **Foto no perfil,** recortada em círculo e reduzida no próprio aparelho. Sem foto, continua a inicial na sua cor.
+- **16 avatares ilustrados** para quem prefere não pôr foto, com a cor de cada um no fundo.
+- **Cada um com o seu jeito.** Tema, tamanho da letra, alto contraste e teto do dia são de cada perfil.
+- **Tema por horário:** claro de dia e escuro à noite, nos horários que você escolher.
+- **PIN opcional** contra toque errado em aparelho compartilhado. É conveniência, não segurança.
+- **Versões no topo.** Veja o que mudou em cada uma e visite as antigas com uma cópia do quadro, sem risco para os seus dados.
+- **Aviso de versão nova com o resumo** do que muda, antes de atualizar.
+
 ## 1.0.0 (27/12/2026)
 
 Primeira versão.

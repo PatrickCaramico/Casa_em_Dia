@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.0.0';
+  const VERSAO_APP = '1.1.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -14,7 +14,8 @@
   const COMODOS = { cozinha: 'Cozinha', banheiro: 'Banheiro', sala: 'Sala', quarto: 'Quarto', lavanderia: 'Lavanderia', geral: 'Geral' };
   const ESFORCOS = { leve: 'Leve', medio: 'Médio', pesado: 'Pesado' };
   const CORES = { ciano: 'Ciano', roxo: 'Roxo', ambar: 'Âmbar', rosa: 'Rosa', verde: 'Verde', azul: 'Azul' };
-  const TEMAS = ['escuro', 'claro', 'auto'];
+  const TEMAS = ['escuro', 'claro', 'auto', 'hora'];
+  const MAX_FOTO = 60000; // letras do JPEG pequeno guardado junto da pessoa
   const STATUS = { ideia: 'Ideia', fazendo: 'Em andamento', feito: 'Pronto' };
   const SITUACOES = ['livre', 'home', 'fora'];
   const MAX_PESSOAS = 6;
@@ -44,7 +45,7 @@
 
   function criarPessoa(p, posicao = 0) {
     const cores = Object.keys(CORES);
-    return { id: novoId(), nome: 'Pessoa', inicial: '', cor: cores[posicao % cores.length], artigo: '', rotina: rotinaModelo('livre'), teto: { uteis: 8, fds: 14 }, ativa: true, ...p };
+    return { id: novoId(), nome: 'Pessoa', inicial: '', cor: cores[posicao % cores.length], artigo: '', rotina: rotinaModelo('livre'), teto: { uteis: 8, fds: 14 }, foto: '', avatar: '', pin: '', prefs: { ...CD.perfis.PREFS }, ativa: true, ...p };
   }
 
   function estadoInicial(hoje) {
@@ -122,6 +123,12 @@
       proxima: limparOcorrencia(t.proxima, pessoas)
     };
   }
+  const foto = (v) => (typeof v === 'string' && v.length <= MAX_FOTO && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v) ? v : '');
+  function limparPrefs(v) {
+    v = objeto(v);
+    const { PREFS, FONTES } = CD.perfis;
+    return { tema: um(v.tema, TEMAS, ''), fonte: um(v.fonte, FONTES, PREFS.fonte), contraste: v.contraste === true, claroDe: hora(v.claroDe) || PREFS.claroDe, claroAte: hora(v.claroAte) || PREFS.claroAte };
+  }
   function limparPessoa(p, k) {
     p = objeto(p);
     const nome = texto(p.nome, 24) || `Pessoa ${k + 1}`;
@@ -129,7 +136,8 @@
     return {
       id: id(p.id), nome, inicial: texto(p.inicial, 2), cor: um(p.cor, CORES, Object.keys(CORES)[k % 6]), artigo: um(p.artigo, ['a', 'o'], ''),
       rotina: rotina.map((r) => { r = objeto(r); return { ...Object.fromEntries(JANELAS.map((j) => [j.id, um(r[j.id], SITUACOES, 'livre')])), chega: hora(r.chega) }; }),
-      teto: { uteis: inteiro(objeto(p.teto).uteis, 1, 60, 8), fds: inteiro(objeto(p.teto).fds, 1, 60, 14) }, ativa: p.ativa !== false
+      teto: { uteis: inteiro(objeto(p.teto).uteis, 1, 60, 8), fds: inteiro(objeto(p.teto).fds, 1, 60, 14) },
+      foto: foto(p.foto), avatar: CD.avatares.existe(p.avatar) ? p.avatar : '', pin: /^[a-z0-9]{1,8}$/.test(p.pin) ? p.pin : '', prefs: limparPrefs(p.prefs), ativa: p.ativa !== false
     };
   }
   function limparMeta(meta, pessoas) {
@@ -235,7 +243,7 @@
   }
 
   CD.modelo = {
-    VERSAO_APP, VERSAO_DADOS, COMODOS, ESFORCOS, CORES, TEMAS, STATUS, MAX_PESSOAS, MODELO, novoId, criarPessoa, estadoInicial,
+    VERSAO_APP, VERSAO_DADOS, MAX_FOTO, COMODOS, ESFORCOS, CORES, TEMAS, STATUS, MAX_PESSOAS, MODELO, novoId, criarPessoa, estadoInicial,
     limparEstado, limparTarefa, limparFreq, limparPessoa, limparProjeto, limparMeta, migrar, criarBackup, lerBackup, juntar, lerLista, normal
   };
 })();

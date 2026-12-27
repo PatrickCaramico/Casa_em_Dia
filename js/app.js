@@ -20,11 +20,13 @@
     const ativo = document.activeElement;
     const guardar = ativo && $('#tela').contains(ativo) && (ativo.dataset.foco || ativo.id);
     const posicao = guardar ? $$('#tela [data-foco]').findIndex((x) => x === ativo) : -1;
-    document.body.classList.toggle('chegando', e.boasVindas);
-    CD.tema.aplicar(e.config.tema);
-    const tela = e.boasVindas ? app.telas.boasvindas : app.telas[app.tela];
+    const especial = e.boasVindas ? 'boasvindas' : loja.perfil() ? '' : 'quem'; // sem menu: uma coisa de cada vez
+    document.body.classList.toggle('chegando', !!especial);
+    CD.tema.aplicar(CD.perfis.prefsDe(e, loja.perfil()));
+    CD.ui.folhaDeFotos(e.pessoas);
+    const tela = app.telas[especial || app.tela];
     const el = $('#tela');
-    el.dataset.tela = e.boasVindas ? 'boasvindas' : app.tela;
+    el.dataset.tela = especial || app.tela;
     el.innerHTML = tela.desenhar(e, loja.op());
     if (tela.ligar) tela.ligar(el, e);
     document.title = `${tela.titulo} | Casa em Dia`;
@@ -42,9 +44,15 @@
     const noMais = extra.some((m) => m[0] === app.tela);
     $('#menu').innerHTML = MENU.map((m) => link(m).replace('<a ', `<a class="${m[3] ? '' : 'so-largo'}" `)).join('') +
       `<button type="button" class="so-estreito${noMais ? ' aqui' : ''}" data-acao="mais" data-foco="mais" aria-haspopup="dialog">${ico('menu')}<span>Mais</span></button>`;
+    botaoTema();
+    const eu = loja.eu();
+    $('#perfil').innerHTML = eu ? CD.ui.avatar(eu) : ico('visita');
+    $('#perfil').setAttribute('aria-label', eu ? `Perfil: ${eu.nome}. Trocar` : 'Perfil: todos da casa. Trocar');
+    $('#desfazer').hidden = !loja.pilha.length || document.body.classList.contains('chegando');
+  }
+  function botaoTema() {
     $('#tema').innerHTML = ico(CD.tema.atual() === 'claro' ? 'lua' : 'sol');
     $('#tema').setAttribute('aria-label', CD.tema.atual() === 'claro' ? 'Usar tema escuro' : 'Usar tema claro');
-    $('#desfazer').hidden = !loja.pilha.length || loja.estado.boasVindas;
   }
   function navegar() {
     const id = location.hash.slice(1);
@@ -53,12 +61,18 @@
     desenhar({ focar: true });
   }
   app.desenhar = desenhar;
+  app.mudarPrefs = (novas) => loja.ajustar((e) => {
+    const p = !e.boasVindas && loja.eu();
+    if (p) Object.assign(p.prefs, novas); else if ('tema' in novas) e.config.tema = novas.tema;
+  });
   app.desfazer = () => { const o = loja.desfazer(); avisar(o ? `Desfeito: ${o}.` : 'Nada para desfazer.'); };
 
   app.registrar('', null, {
     desfazer: app.desfazer,
     'ir-conteudo': (d, b, ev) => { ev.preventDefault(); $('#tela').focus(); },
-    tema: () => loja.ajustar((e) => { e.config.tema = CD.tema.atual() === 'claro' ? 'escuro' : 'claro'; }),
+    // Cada perfil tem o seu tema; sem perfil (boas-vindas ou aparelho da casa), muda o da casa.
+    tema: () => app.mudarPrefs({ tema: CD.tema.atual() === 'claro' ? 'escuro' : 'claro' }),
+    visao: (d) => loja.noAparelho({ visao: d.v }),
     mais: () => CD.ui.janela({
       titulo: 'Mais', classe: 'curta',
       corpo: `<nav class="mais-lista" aria-label="Outras telas">${MENU.filter((m) => !m[3]).map(([id, nome, icone]) => `<a href="#${id}">${ico(icone)}<span>${nome}</span></a>`).join('')}</nav>`,
@@ -100,11 +114,11 @@
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     try {
       const reg = await navigator.serviceWorker.register('sw.js');
-      const oferecer = (sw) => avisar('Tem uma versão nova do Casa em Dia. Seus dados continuam aqui.', [{ rotulo: 'Depois', fazer: () => {} }, { rotulo: 'Atualizar', fazer: () => {
+      const oferecer = (sw) => CD.telaVersoes.oferecer(() => {
         // A página só recarrega quando a pessoa pede, nunca no meio de uma tarefa.
         navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
         sw.postMessage('atualizar');
-      } }], 30000);
+      });
       if (reg.waiting && navigator.serviceWorker.controller) oferecer(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const sw = reg.installing;
@@ -117,6 +131,7 @@
   /* ---------- Início ---------- */
   app.iniciar = () => {
     loja.aoMudar = () => desenhar();
+    CD.tema.aoVirar = botaoTema;
     loja.aoFalhar = () => avisar('O navegador não deixou salvar: o espaço pode ter acabado. Baixe um backup em Configurações.', [], 15000);
     loja.carregar();
     addEventListener('hashchange', navegar);

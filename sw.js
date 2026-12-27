@@ -1,13 +1,15 @@
 /* Casa em Dia: guarda o app no aparelho para abrir na hora e sem internet.
    MARCA muda quando qualquer arquivo muda (npm run marca; o teste confere). É ela que faz o navegador perceber a versão nova,
    que fica esperando até a pessoa tocar em "Atualizar" ou fechar o app. */
-const VERSAO = '1.0.0';
-const MARCA = 'fb48b5bb12';
+const VERSAO = '1.1.0';
+const MARCA = '5a224494e1';
 const GUARDADO = `casa-em-dia-${VERSAO}-${MARCA}`;
+const ARQUIVO_MORTO = 'casa-em-dia:versoes'; // versões antigas que a pessoa já visitou
 const ARQUIVOS = [
   './',
   'manifest.json',
   'css/estilo.css',
+  'js/perfis.js',
   'js/tema.js',
   'js/datas.js',
   'js/recorrencia.js',
@@ -15,6 +17,7 @@ const ARQUIVOS = [
   'js/equilibrio.js',
   'js/rodizio.js',
   'js/acoes.js',
+  'js/avatares.js',
   'js/modelo.js',
   'js/modos.js',
   'js/resumos.js',
@@ -24,6 +27,9 @@ const ARQUIVOS = [
   'js/ui.js',
   'js/casa.js',
   'js/app.js',
+  'js/versoes.js',
+  'js/tela-versoes.js',
+  'js/tela-perfis.js',
   'js/tela-modos.js',
   'js/tela-hoje.js',
   'js/tela-semana.js',
@@ -49,8 +55,11 @@ self.addEventListener('install', (ev) => ev.waitUntil((async () => {
 })()));
 
 self.addEventListener('activate', (ev) => ev.waitUntil((async () => {
-  for (const n of await caches.keys()) if (n.startsWith('casa-em-dia-') && n !== GUARDADO) await caches.delete(n);
+  const antigos = (await caches.keys()).filter((n) => n.startsWith('casa-em-dia-') && n !== GUARDADO);
+  for (const n of antigos) await caches.delete(n);
   await self.clients.claim();
+  // Outra aba parada na versão anterior gravaria por cima sem conhecer os campos novos: todas mudam juntas.
+  if (antigos.length) for (const c of await self.clients.matchAll({ type: 'window' })) if (!c.url.includes('/versoes/')) c.navigate(c.url).catch(() => {});
 })()));
 
 self.addEventListener('message', (ev) => { if (ev.data === 'atualizar') self.skipWaiting(); });
@@ -58,6 +67,18 @@ self.addEventListener('message', (ev) => { if (ev.data === 'atualizar') self.ski
 self.addEventListener('fetch', (ev) => {
   const { request } = ev;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  // Versão antiga: a rede primeiro, e a cópia da última visita quando não há internet.
+  if (request.url.startsWith(`${self.registration.scope}versoes/`)) {
+    ev.respondWith((async () => {
+      const c = await caches.open(ARQUIVO_MORTO);
+      try {
+        const r = await fetch(request);
+        if (r.ok) await c.put(request, r.clone());
+        return r;
+      } catch (e) { const achado = await c.match(request, { ignoreSearch: true }); if (achado) return achado; throw e; }
+    })());
+    return;
+  }
   ev.respondWith((async () => {
     const c = await caches.open(GUARDADO);
     const achado = await c.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true });

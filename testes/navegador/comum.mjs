@@ -38,6 +38,7 @@ export function viverNaPagina(dias) {
   projeto({ nome: 'Pendurar os quadros', comodo: 'quarto', status: 'ideia', custo: 45, itens: [{ nome: 'Ganchos adesivos', ok: false }] });
   CD.loja.estado = e;
   CD.loja.ajustar(() => {});
+  CD.loja.noAparelho({ perfil: 'p1', visao: 'casa' });
 }
 export async function comHistoria(page, dias = 40) {
   await page.goto('./');

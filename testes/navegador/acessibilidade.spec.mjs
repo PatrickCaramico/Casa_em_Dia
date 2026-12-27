@@ -17,12 +17,20 @@ for (const tema of ['escuro', 'claro']) {
     await conferir(page, 'boas-vindas');
     await comHistoria(page);
     await page.evaluate((t) => CD.loja.ajustar((e) => { e.config.tema = t; }), tema);
+    await page.evaluate(() => CD.loja.noAparelho({ perfil: '' }));
+    await conferir(page, 'quem está usando');
+    await page.locator('.perfil').first().click();
+    await page.locator('.da-casa summary').click();
+    await conferir(page, 'hoje, visão pessoal');
+    await page.evaluate(() => { CD.app.mudarPrefs({ contraste: true, fonte: 'enorme' }); });
+    for (const t of ['hoje', 'ajustes']) { await ir(page, t); await conferir(page, `${t} em alto contraste e letra enorme`); }
+    await page.evaluate(() => { CD.app.mudarPrefs({ contraste: false, fonte: 'normal' }); CD.loja.noAparelho({ visao: 'casa' }); });
     for (const t of TELAS) { await ir(page, t); await conferir(page, t); }
   });
   test(`axe nas janelas, tema ${tema}`, async ({ page }) => {
     await comHistoria(page);
     await page.evaluate((t) => CD.loja.ajustar((e) => { e.config.tema = t; }), tema);
-    const janelas = [['opcoes', '.t-nome'], ['rapido', '[data-acao="rapido"]'], ['mutirao', '[data-acao="mutirao"]'], ['compartilhar', '[data-acao="compartilhar"]'], ['excecao', '.modo']];
+    const janelas = [['opcoes', '.t-nome'], ['rapido', '[data-acao="rapido"]'], ['mutirao', '[data-acao="mutirao"]'], ['compartilhar', '[data-acao="compartilhar"]'], ['excecao', '.modo'], ['perfis', '#perfil'], ['versoes', '#versao']];
     for (const [nome, alvo] of janelas) { await page.locator(alvo).first().click(); await conferir(page, nome); await page.keyboard.press('Escape'); }
     await ir(page, 'ajustes');
     for (const nome of ['rotina', 'pessoa', 'calendario']) { await page.locator(`[data-acao="${nome}"]`).first().click(); await conferir(page, nome); await page.keyboard.press('Escape'); }

@@ -25,17 +25,19 @@
     const previsao = CD.rodizio.projetar(e, 7, op);
     const frase = R.fraseEquilibrio(e, hoje, previsao);
     const favores = creditosAbertos(e, hoje);
+    const eu = CD.loja.foco();
     const dias = Array.from({ length: 7 }, (_, k) => {
       const data = D.somar(hoje, k);
-      const l = previsao.filter((x) => x.data === data);
-      const cargas = ativas(e).map((p) => ({ p, n: l.filter((x) => x.resp.includes(p.id)).reduce((s, x) => s + x.pontos, 0), t: teto(e, p, data) }));
+      const todas = previsao.filter((x) => x.data === data);
+      const l = todas.filter((x) => CD.perfis.minha(x.resp, eu));
+      const cargas = ativas(e).map((p) => ({ p, n: todas.filter((x) => x.resp.includes(p.id)).reduce((s, x) => s + x.pontos, 0), t: teto(e, p, data) }));
       const fora = ativas(e).filter((p) => CD.disponibilidade.bloqueado(e, p.id, data));
       return `<section class="dia${k === 0 ? ' hoje' : ''}" aria-labelledby="d-${data}"><header><h2 id="d-${data}">${k === 0 ? 'Hoje' : R.maiuscula(D.nomeDia(data))}</h2><time datetime="${data}">${D.partes(data)[2]}/${D.partes(data)[1]}</time></header>
         <div class="cargas">${cargas.map(({ p, n, t }) => `<div class="carga" data-cor="${p.cor}" title="${esc(p.nome)}: ${R.decimal(n)} de ${R.decimal(t)} pontos"><span class="so-leitor">${esc(p.nome)}: ${R.decimal(n)} de até ${R.decimal(t)} pontos</span><i style="width:${Math.min(100, (n / t) * 100)}%"></i></div>`).join('')}</div>
         ${fora.length ? `<p class="dica">${esc(R.juntar(fora.map((p) => p.nome)))} de folga do quadro</p>` : ''}
         ${l.length ? `<ul>${l.map((x) => `<li><button type="button" class="item-dia" ${acao(x.planejada === (CD.acoes.achar(e, x.tarefa).proxima || {}).data ? 'opcoes' : 'editar', { id: x.tarefa, dia: data })}><span class="quem">${avatares(x.resp)}</span><span><b>${esc(x.nome)}</b><small>${x.planejada < hoje ? 'de outro dia' : CD.disponibilidade.janela(x.janela).nome}, ${R.duracao(x.minutos)}</small></span></button></li>`).join('')}</ul>` : '<p class="folga">Livre</p>'}</section>`;
     }).join('');
-    return `<h1 tabindex="-1">Semana</h1>
+    return `<div class="titulo"><h1 tabindex="-1">Semana</h1>${CD.ui.visao()}</div>
       <section class="painel equilibrio" aria-labelledby="eq"><header><div><h2 id="eq">${esc(frase.texto)}</h2><p>Esforço das últimas 4 semanas. O risco marca o combinado.</p></div>${botao('Compartilhar', 'compartilhar', { tipo: 'semana' }, { icone: 'enviar', classe: 'sutil' })}</header>
         ${divisao(e, hoje)}
         ${favores.length ? `<div class="favores"><h3>Compensando</h3><ul>${favores.slice(-5).map((c) => `<li>${avatar(R.pessoa(e, c.para))}<span>${esc(R.maiuscula(R.nome(e, c.para)))} segurou ${esc(c.nome)} ${esc(R.nome(e, c.de, 'para'))}. As próximas voltam aos poucos.</span></li>`).join('')}</ul></div>` : ''}</section>

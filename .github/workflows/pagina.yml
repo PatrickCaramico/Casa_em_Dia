@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 24
       - run: npm test
-      - run: mkdir -p site && cp -r index.html sw.js manifest.json css js fontes icones site/
+      - run: mkdir -p site && cp -r index.html sw.js manifest.json css js fontes icones versoes site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

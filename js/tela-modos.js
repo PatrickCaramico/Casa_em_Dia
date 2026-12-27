@@ -12,7 +12,7 @@
   function rapido() {
     const e = loja.estado;
     const op = loja.op();
-    const [primeira] = ativas(e);
+    const primeira = loja.eu() || ativas(e)[0];
     janela({
       titulo: 'Quanto tempo você tem?', classe: 'gaveta', rotulo: 'Marcar feitas',
       corpo: `${escolha('min', 'Tempo', { 5: '5 min', 10: '10 min', 20: '20 min', 30: '30 min' }, 10, 'larga')}${escolha('pessoa', 'Quem', pessoas(e), primeira.id, 'larga')}<div id="rapido" aria-live="polite"></div>`,

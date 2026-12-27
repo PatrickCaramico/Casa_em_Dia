@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CD, LOGICA, ordemNaPagina } from './base.mjs';
-import { calcular } from '../ferramentas/marca.mjs';
+import { calcular, jsDasVersoes, versoes } from '../ferramentas/marca.mjs';
+import { arquivosDaTag } from '../ferramentas/arquivar.mjs';
+import { execFileSync } from 'node:child_process';
 const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 const css = ler('css/estilo.css');
@@ -16,7 +18,12 @@ const luz = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-for (const [nome, t] of [['escuro', escuro], ['claro', claro]]) {
+const alto = (base, seletor) => ({ ...base, ...variaveis(css.match(new RegExp(`\\n${seletor.replace(/[[\]]/g, '\\$&')} \\{(.*?)\\}`))[1]) });
+const ALTO = [['escuro', alto(escuro, '[data-contraste="alto"]')], ['claro', alto(claro, '[data-tema="claro"][data-contraste="alto"]')]];
+for (const [nome, t] of ALTO) test(`alto contraste ${nome}: textos 7`, () => {
+  for (const fundo of ['fundo', 'superficie', 'superficie-2']) for (const frente of ['texto', 'suave', 'elo', 'alerta', 'perigo']) assert.ok(contraste(t[frente], t[fundo]) >= 7, `${frente} sobre ${fundo}: ${contraste(t[frente], t[fundo]).toFixed(2)}`);
+});
+for (const [nome, t] of [['escuro', escuro], ['claro', claro], ...ALTO]) {
   test(`contraste do tema ${nome}: textos 4,5 e partes gráficas 3`, () => {
     const conferir = (frente, fundo, minimo) => { const c = contraste(t[frente], t[fundo]); assert.ok(c >= minimo, `${frente} sobre ${fundo}: ${c.toFixed(2)}`); };
     for (const fundo of ['fundo', 'superficie', 'superficie-2']) for (const frente of ['texto', 'suave', 'elo', 'alerta', 'perigo']) conferir(frente, fundo, 4.5);
@@ -48,8 +55,22 @@ test('nenhum pedido para fora: só links que a pessoa toca', () => {
   for (const f of readdirSync(new URL('../js/', import.meta.url))) {
     const js = ler(`js/${f}`);
     for (const [u] of js.matchAll(/https?:\/\/[^\s'"`)]+/g)) assert.match(u, permitidos, f);
-    assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(js), f);
+    if (f !== 'tela-versoes.js') assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(js), f);
   }
   assert.ok(!/url\("?https?:|@import/.test(css));
   assert.match(ler('index.html'), /connect-src 'self'/);
+});
+
+test('js/versoes.js vem do CHANGELOG (se falhar: npm run marca)', () => {
+  assert.equal(ler('js/versoes.js').replace(/\r\n/g, '\n'), jsDasVersoes());
+  for (const v of versoes()) { assert.ok(v.mudancas.length, v.versao); assert.ok(v.mudancas.every((m) => m.t || m.d)); }
+});
+test('toda versão anterior está arquivada e é igual à da tag (se falhar: npm run arquivar)', () => {
+  const tags = execFileSync('git', ['tag'], { cwd: new URL('../', import.meta.url) }).toString().split(/\s+/);
+  for (const { versao } of versoes().slice(1)) {
+    assert.match(ler(`versoes/${versao}/index.html`), new RegExp(`visita\\.js" data-versao="${versao.replace(/\./g, '\\.')}"`));
+    assert.match(ler(`versoes/${versao}/js/modelo.js`), new RegExp(`VERSAO_APP = '${versao.replace(/\./g, '\\.')}'`));
+    if (!tags.includes(`v${versao}`)) continue; // cópia do repositório sem as tags
+    for (const [caminho, conteudo] of arquivosDaTag(versao)) if (!/png|woff2/.test(caminho)) assert.equal(ler(`versoes/${versao}/${caminho}`).replace(/\r\n/g, '\n'), conteudo.toString().replace(/\r\n/g, '\n'), caminho);
+  }
 });

@@ -27,13 +27,26 @@
     predio: 'M6 20.5V4h12v16.5M3.5 20.5h17M9.5 8h1.5M13.5 8H15M9.5 12h1.5M13.5 12H15M10.5 20.5V16h3v4.5', mala: 'M4 8h16v11.5H4zM9 8V5h6v3M9 8v11.5M15 8v11.5',
     termometro: 'M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v7', bateria: 'M4 8h14v8H4zM20.5 11v2M6.5 10.5v3', baixar: 'M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14', abrir: 'M4 18.5v-13h6l2 2.5h8v10.5z',
     aviso: 'M12 4 3.5 19h17zM12 10v4M12 16.5h.01', foto: 'M4 7.5h4l1.5-2.5h5L16 7.5h4V19H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', cadeado: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', voltar: 'M9 7l-4.5 4.5L9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2',
-    menu: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', celular: 'M8 3.5h8v17H8zM11 17.5h2'
+    relogioVolta: 'M4.5 5v4.5H9M4.8 9.3A8 8 0 1 1 4 12.5M12 8v4.5l3 1.8', menu: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', celular: 'M8 3.5h8v17H8zM11 17.5h2'
   };
   const ico = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[n] || ''}"/></svg>`;
 
   /* ---------- Pedaços ---------- */
   const inicial = (p) => p.inicial || [...p.nome][0].toUpperCase();
-  const avatar = (p, extra = '') => `<span class="avatar ${extra}" data-cor="${p.cor}" aria-hidden="true">${esc(inicial(p))}</span>`;
+  const avatar = (p, extra = '') => `<span class="avatar ${extra}${p.foto ? ` com-foto f-${esc(p.id)}` : p.avatar ? ' ilustrado' : ''}" data-cor="${p.cor}" aria-hidden="true">${p.foto ? '' : p.avatar ? CD.avatares.desenhar(p.avatar) : esc(inicial(p))}</span>`;
+  /** As fotos ficam numa folha de estilo só: a mesma pessoa aparece dezenas de vezes na tela sem repetir a imagem. */
+  function folhaDeFotos(pessoas) {
+    const regras = pessoas.filter((p) => p.foto).map((p) => `.f-${CSS.escape(p.id)}{background-image:url("${p.foto}")}`).join('');
+    let el = $('#fotos-perfil');
+    if (!el) { el = Object.assign(document.createElement('style'), { id: 'fotos-perfil' }); document.head.append(el); }
+    if (el.textContent !== regras) el.textContent = regras;
+  }
+  /** Minhas ou Casa toda. Só aparece quando há de quem separar. */
+  const visao = () => {
+    const { loja } = CD;
+    if (!loja.eu() || loja.estado.pessoas.filter((p) => p.ativa).length < 2) return '';
+    return `<div class="visao" role="group" aria-label="O que mostrar">${[['minhas', 'Minhas'], ['casa', 'Casa toda']].map(([v, n]) => `<button type="button" ${acao('visao', { v })} aria-pressed="${loja.aparelho.visao === v}">${n}</button>`).join('')}</div>`;
+  };
   const avatares = (ids) => (ids.length ? ids.map((id) => avatar(R.pessoa(CD.loja.estado, id))).join('') : '<span class="avatar vago" aria-hidden="true">?</span>');
   /** Atributos de um botão que chama uma ação registrada em CD.app.acoes. */
   const acao = (nome, dados = {}) => `data-acao="${nome}" data-foco="${esc([nome, ...Object.values(dados)].join(':'))}"${Object.entries(dados).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}`;
@@ -47,9 +60,9 @@
 
   /* ---------- Avisos ---------- */
   let relogio = 0;
-  function avisar(texto, botoes = [], tempo = botoes.length ? 9000 : 5000) {
+  function avisar(texto, botoes = [], tempo = botoes.length ? 9000 : 5000, itens = []) {
     const el = $('#aviso');
-    el.innerHTML = `<p>${esc(texto)}</p>${botoes.length ? `<div>${botoes.map((b, k) => `<button type="button" class="b sutil" data-k="${k}">${esc(b.rotulo)}</button>`).join('')}</div>` : ''}<button type="button" class="b-i" data-fechar aria-label="Fechar aviso">${ico('fechar')}</button>`;
+    el.innerHTML = `<p>${esc(texto)}</p>${itens.length ? `<ul>${itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${botoes.length ? `<div>${botoes.map((b, k) => `<button type="button" class="b sutil" data-k="${k}">${esc(b.rotulo)}</button>`).join('')}</div>` : ''}<button type="button" class="b-i" data-fechar aria-label="Fechar aviso">${ico('fechar')}</button>`;
     el.classList.add('visivel');
     el.onclick = (ev) => {
       const b = ev.target.closest('button');
@@ -103,5 +116,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  CD.ui = { esc, $, $$, ico, avatar, avatares, acao, botao, vazio, opcoes, escolha, marcar, avisar, comDesfazer, janela, fecharJanela, confirmar, baixar };
+  CD.ui = { esc, $, $$, ico, avatar, folhaDeFotos, visao, avatares, acao, botao, vazio, opcoes, escolha, marcar, avisar, comDesfazer, janela, fecharJanela, confirmar, baixar };
 })();

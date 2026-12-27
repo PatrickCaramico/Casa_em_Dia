@@ -12,7 +12,9 @@ test('boas-vindas: três passos e o quadro está pronto', async ({ page }) => {
   await page.getByRole('button', { name: 'Combinar a divisão' }).click();
   await page.getByLabel('Dias úteis').fill('70');
   await page.getByRole('button', { name: 'Montar o quadro' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Hoje');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quem está usando?');
+  await page.locator('.perfil', { hasText: 'Bia' }).click();
+  await expect(page.locator('.heroi h1')).toContainText('ocê');
   const e = await estado(page);
   expect(e.pessoas[0].nome).toBe('Bia');
   expect(e.tarefas).toHaveLength(15);
@@ -125,6 +127,7 @@ test('backup: baixa, apaga tudo, restaura idêntico; o antigo avisa e só acresc
   await page.locator('dialog').getByRole('button', { name: 'Apagar tudo' }).click();
   await expect(page.getByRole('heading', { name: 'Quem divide a casa?' })).toBeVisible();
   await page.setInputFiles('#bv-restaurar', arquivo);
+  await page.locator('.perfil').first().click();
   await expect(page.locator('.heroi')).toBeVisible();
   const semHora = (e) => ({ ...e, alteradoEm: '' });
   expect(semHora(await estado(page))).toEqual(semHora(salvo));
@@ -187,6 +190,7 @@ test('abre também direto do arquivo, sem servidor', async ({ browser }) => {
   await page.getByRole('button', { name: 'Escolher as tarefas' }).click();
   await page.getByRole('button', { name: 'Combinar a divisão' }).click();
   await page.getByRole('button', { name: 'Montar o quadro' }).click();
+  await page.locator('.perfil').first().click();
   await page.reload();
   await expect(page.locator('.heroi')).toBeVisible();
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(10, 11, 26)');

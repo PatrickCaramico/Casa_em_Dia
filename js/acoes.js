@@ -148,11 +148,11 @@
   }
 
   /** A manutenção tem tela e aviso próprios, e não entra nas atrasadas do dia a dia. */
-  const atrasadas = (estado, hoje) => CD.equilibrio.abertas(estado).filter((t) => t.proxima.data < hoje && !t.manutencao);
+  const atrasadas = (estado, hoje, eu = '') => CD.equilibrio.abertas(estado).filter((t) => t.proxima.data < hoje && !t.manutencao && CD.perfis.minha(t.proxima.resp, eu));
 
-  /** Reagenda tudo que atrasou a partir de `data`. O que passaria do teto de alguém segue para os dias seguintes. */
+  /** Reagenda tudo que atrasou (com `op.eu`, só o que é da pessoa) a partir de `data`. O que passaria do teto de alguém segue para os dias seguintes. */
   function empurrar(estado, data, op) {
-    const lista = atrasadas(estado, op.hoje).sort((a, b) => pontos(b) - pontos(a));
+    const lista = atrasadas(estado, op.hoje, op.eu).sort((a, b) => pontos(b) - pontos(a));
     const destino = {};
     for (const t of lista) {
       const nova = distribuir(estado, t, data, { ...op, preferir: t.quem === 'qualquer' ? undefined : t.proxima.resp[0] });
@@ -165,8 +165,8 @@
   }
 
   /** Hora de aliviar? Só quando acumulou de verdade: 4 ou mais, ou mais de um dia inteiro de esforço. */
-  function aliviar(estado, hoje) {
-    const lista = atrasadas(estado, hoje);
+  function aliviar(estado, hoje, eu = '') {
+    const lista = atrasadas(estado, hoje, eu);
     const soma = lista.reduce((s, t) => s + pontos(t), 0);
     const dia = Math.max(1, ...ativas(estado).map((p) => p.teto.uteis));
     if (lista.length < 4 && soma <= dia) return null;
