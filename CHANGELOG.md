@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## 1.9.0 (27/12/2026)
+## 1.9.0 (28/12/2026)
 
 - **O app aprende o tempo real:** ao concluir, um toque opcional diz se foi mais rápido, como esperado ou se demorou mais. Ignorar não muda nada, e a pergunta não volta para a mesma conclusão.
 - **Estimado e na prática, lado a lado:** depois de três respostas, a tarefa mostra "estimado: 20 min" e "na prática: ~30 min". O ajuste é aos poucos, tem limite para os dois lados e pode ser zerado.

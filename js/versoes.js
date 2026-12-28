@@ -2,7 +2,7 @@
 globalThis.CD_VERSOES = [
  {
   "versao": "1.9.0",
-  "data": "27/12/2026",
+  "data": "28/12/2026",
   "mudancas": [
    {
     "t": "O app aprende o tempo real:",

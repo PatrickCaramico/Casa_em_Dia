@@ -24,7 +24,7 @@ export function tamanho() {
 }
 const mediana = (l) => l.sort((a, b) => a - b)[Math.floor(l.length / 2)];
 
-/** Em ms, até a tela Hoje aparecer pronta com 40 dias de história: celular quatro vezes mais lento que esta máquina, em 4G lento. */
+/** Em ms, até a tela Hoje aparecer pronta com 40 dias de história: celular quatro vezes mais lento que esta máquina, em 4G de uns 10 Mb/s. */
 async function abertura() {
   const servidor = spawn(process.execPath, [fileURLToPath(new URL('servir.mjs', import.meta.url)), String(PORTA)], { stdio: 'ignore' });
   const nav = await chromium.launch({ channel: process.env.NAVEGADOR || undefined });
@@ -61,7 +61,7 @@ async function abertura() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const m = { ...tamanho(), ...await abertura() };
-  const NOMES = { inteiro: ['Tamanho do app inteiro', 'KB'], pelaRede: ['Tamanho pela rede, comprimido', 'KB'], primeira: ['Abertura baixando tudo, 4G lento', 'ms'], seguinte: ['Abertura com o app já guardado', 'ms'] };
+  const NOMES = { inteiro: ['Tamanho do app inteiro', 'KB'], pelaRede: ['Tamanho pela rede, comprimido', 'KB'], primeira: ['Abertura baixando tudo, 4G', 'ms'], seguinte: ['Abertura com o app já guardado', 'ms'] };
   const linhas = Object.entries(NOMES).map(([k, [nome, u]]) => ({ k, nome, valor: `${m[k]} ${u}`, limite: `${LIMITES[k]} ${u}`, passou: m[k] > LIMITES[k] }));
   for (const l of linhas) {
     console.log(`${l.passou ? '!' : ' '} ${l.nome}: ${l.valor} (limite ${l.limite})`);

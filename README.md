@@ -1,5 +1,7 @@
 # Casa em Dia
 
+**Português** · [English](README.en.md)
+
 [![Testes](https://github.com/PatrickCaramico/Casa_em_Dia/actions/workflows/testes.yml/badge.svg)](https://github.com/PatrickCaramico/Casa_em_Dia/actions/workflows/testes.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-7B2FD6)](LICENSE)
 
@@ -10,7 +12,7 @@ Faz quem tem tempo e energia naquele momento, e o app compensa ao longo das sema
 
 HTML, CSS e JavaScript puro: sem instalação e sem login. Funciona sem internet, e nenhum dado sai do seu navegador, a menos que você ligue a sincronização da casa, que é opcional.
 
-**[Abrir o Casa em Dia](https://patrickcaramico.github.io/Casa_em_Dia/)** no celular ou no computador.
+**[Abrir o Casa em Dia](https://patrickcaramico.github.io/Casa_em_Dia/)** no celular ou no computador. Quer só espiar? Na primeira tela, toque em **Ver como funciona**.
 
 ![Tela Hoje: a casa com uma janela acesa para cada tarefa feita e as tarefas de cada pessoa](docs/hoje.webp)
 
@@ -21,6 +23,15 @@ Cada tarefa do dia é uma janela da casa. Concluir acende a luz, na cor de quem 
 ![Semana: a divisão medida contra o combinado e a previsão dos próximos sete dias](docs/semana.webp)
 
 <img src="docs/celular-rotina.webp" alt="Rotina de uma pessoa, por dia e período" width="265"> <img src="docs/celular-mutirao.webp" alt="Mutirão antes da visita, dividido pelo tempo de cada um" width="265"> <img src="docs/celular-mes.webp" alt="Imagem com o resumo do mês" width="265">
+
+## Ver como funciona, sem montar nada
+
+**Ver como funciona**, na primeira tela e em *Configurações → Mostrar para alguém*, abre a casa de um casal inventado: tarefas, semana montada, um dia com rotina diferente e o que a casa já ganhou. Dá para tocar em tudo.
+
+<img src="docs/celular-exemplo.webp" alt="Casa de exemplo, com o aviso fixo de que nada ali é salvo na casa de verdade" width="265">
+
+- **Não toca no quadro de vocês.** Ela vive só na memória da página: não sincroniza, não entra no backup e some ao sair, mesmo se o app for fechado no meio.
+- **Sair volta para onde você estava.** Numa casa nova, dá para começar com as tarefas do exemplo, sem histórico, ou do zero.
 
 ## Um perfil para cada pessoa
 
@@ -75,6 +86,17 @@ Toque no nome da tarefa para ver o resto: *Hoje não consigo*, *Adiar*, *Trocar*
 
 <img src="docs/celular-minha-rotina.webp" alt="Minha rotina: a semana de sempre e os atalhos para um dia diferente" width="265"> <img src="docs/celular-previa.webp" alt="Prévia de um dia fora: o que muda de pessoa, o que espera a chegada e o que fica para outro dia" width="265">
 
+## O tempo de verdade
+
+Os minutos de uma tarefa são um chute até alguém fazer. Ao concluir, o aviso pergunta como foi: *Foi mais rápido*, *Como esperado* ou *Demorou mais*. É um toque, e ignorar não muda nada. Tocar ou rolar fora recolhe a pergunta.
+
+<img src="docs/celular-tempo.webp" alt="Aviso de conclusão com a pergunta Como foi? e três respostas" width="265"> <img src="docs/celular-pratica.webp" alt="Edição da tarefa: duração estimada de 20 minutos e, na prática, cerca de 30" width="265">
+
+- **Aos poucos:** com três respostas a tarefa passa a mostrar "na prática: ~30 min" ao lado do estimado. Quanto mais respostas, mais estável. Nunca passa de 2,5 vezes o estimado, nem fica abaixo de 40% dele.
+- **Vale na divisão:** rodízio, noite de quem chega tarde, *Tenho 10 minutos* e o total do dia usam o tempo aprendido. Se isso mudou a escolha, o motivo diz.
+- **É da tarefa, não da pessoa.** Não há comparação entre vocês, e cada um pode desligar a pergunta no seu perfil.
+- **Você manda:** *Zerar* volta ao estimado, e mudar a duração à mão recomeça a conta.
+
 ## Como o rodízio decide
 
 Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da última vez". Por trás dela:
@@ -83,7 +105,7 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
    - *Home office* é horário protegido: só tarefas de até 15 minutos (dá para mudar), e no máximo um intervalo desses por período.
    - Quem chega às 19h ou depois tem até 45 minutos naquela noite, sem nada pesado, e começa meia hora depois de chegar.
    - Quem viaja ou está doente não recebe nada.
-2. **Quem está mais longe do combinado.** O esforço é medido em pontos: 1 ponto são 10 minutos de tarefa leve. Média pesa 1,5 e pesada pesa 2.
+2. **Quem está mais longe do combinado.** O esforço é medido em pontos: 1 ponto são 10 minutos de tarefa leve, pelo tempo aprendido quando há um. Média pesa 1,5 e pesada pesa 2.
    Contam as últimas quatro semanas, o que já está marcado e os favores em aberto.
 3. **Ajustes pequenos:** período preferido, quem fez por último e quanto cada um já tem no dia.
 4. **Teto do dia.** Se passaria do teto, a tarefa vai para outro dia, e a frase diz isso.
@@ -155,6 +177,13 @@ Um app da web sem servidor não consegue garantir notificação quando está fec
 - **Android (Chrome):** abra o endereço, toque no menu de três pontinhos e em *Instalar app*.
 - **iPhone (Safari):** toque em *Compartilhar* e em *Adicionar à Tela de Início*.
 
+### Atalhos no ícone
+
+<img src="docs/celular-atalhos.webp" alt="Configurações, Usar como aplicativo: como instalar e como usar os atalhos no Android" width="265">
+
+- **Android:** com o app instalado pelo Chrome, segure o ícone. Aparecem **Hoje**, **Tenho 10 minutos** e **Acabou** (põe um item no mercado). Para um deles virar ícone próprio, arraste-o para a tela inicial. Abrem no perfil do aparelho e funcionam sem internet. O jeito de arrastar muda um pouco conforme a marca, e se o app já estava instalado o Android pode levar alguns dias para mostrar os atalhos novos.
+- **iPhone:** apps da web não têm esses atalhos. As mesmas ações estão na tela Hoje e em *Mais → Mercado*.
+
 Abra uma vez com internet. Depois, funciona sem conexão. Quando sair uma versão nova, aparece um aviso com o resumo do que mudou, e ela só entra quando você tocar em *Atualizar* ou fechar o app.
 
 ## Versões
@@ -165,10 +194,14 @@ O número no topo abre a lista de versões, com o que mudou em cada uma. Dá par
 
 Ficam no navegador, neste endereço e neste aparelho, e também na nuvem da casa se você criar uma. Limpar os dados do navegador apaga tudo, então vale baixar um backup de vez em quando em *Configurações*.
 
+- **Cópia automática:** o app guarda uma por dia de uso, das últimas três, neste mesmo aparelho. Ela salva de um quadro danificado, não de um celular perdido: para isso, baixe o backup.
+- **Se o quadro não puder ser lido,** o app não abre em branco nem apaga nada. Ele mostra o que houve, oferece a cópia automática ou um backup e guarda o arquivo com defeito para diagnóstico.
 - **Restaurar** pergunta se você quer só acrescentar o que falta ou substituir tudo, e avisa quando o arquivo é mais antigo que o que está no aparelho.
 - As fotos dos projetos ficam só no aparelho e não entram no backup.
 
 Uma política de segurança na própria página só deixa o navegador falar com este endereço e com a nuvem opcional (`*.supabase.co`), que fica muda até alguém criar uma casa.
+
+<img src="docs/celular-recuperar.webp" alt="O quadro não abriu: restaurar a cópia de hoje, importar um backup ou começar do zero" width="265">
 
 ## O dia em JSON
 
@@ -204,12 +237,15 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 |---|---|
 | `js/datas.js`, `js/recorrencia.js` | Calendário e quando cada tarefa volta |
 | `js/perfis.js`, `js/avatares.js` | O que é de cada perfil, o recorte Minhas e os avatares |
+| `js/tempo.js` | O tempo aprendido: ajuste a cada resposta, limites e quando vale |
 | `js/disponibilidade.js` | Rotina, exceções e o que cabe em cada período |
 | `js/equilibrio.js`, `js/rodizio.js` | Pontos, divisão combinada, escolha do responsável e previsão da semana |
 | `js/rotina.js` | A rotina de um dia: quem fica com o quê, a prévia e a volta ao que era |
 | `js/dias.js`, `js/feriados.js` | Tudo o que há em um dia, o que cabe em cada data, a frase da semana e os feriados |
 | `js/acoes.js`, `js/modos.js` | Concluir, reabrir, corrigir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
+| `js/copias.js`, `js/tela-recuperar.js` | Cópia automática por dia e a volta de um quadro danificado |
+| `js/palco.js`, `js/exemplo.js`, `js/tela-exemplo.js` | Casa de exemplo: o armazenamento de memória, a história inventada, a entrada e a saída |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
 | `js/insights.js`, `js/enfeites.js`, `js/casas.js`, `js/busca.js` | Sugestões, conquistas, tipos de casa e a busca geral |
 | `js/sinc.js`, `js/nuvem.js`, `js/config.js`, `nuvem/supabase.sql` | Sincronização: a regra de juntar, a conexão, o endereço e o banco |
@@ -219,6 +255,8 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 npm install           # uma vez, só para os testes
 npm test              # lógica, sincronização em um Postgres local, contraste dos temas e modo sem internet
 npm run navegador     # fluxos reais, acessibilidade (axe), sem internet e atualização
+npm run orcamento     # tamanho do app e tempo de abertura, contra o limite
+npm run dourados      # backup de exemplo da versão nova, criado pelo código dela
 npm run servir        # http://localhost:8080
 npm run marca         # depois de mudar qualquer arquivo do app ou o CHANGELOG: atualiza js/versoes.js e sw.js
 npm run arquivar      # recria versoes/ a partir das tags, para a visita às versões antigas
@@ -228,12 +266,26 @@ Na primeira vez, `npx playwright install chromium` baixa o navegador dos testes.
 
 Os testes simulam semanas inteiras: com um em home office e o outro chegando às 20h, o esforço de cada um fica a menos de 5 pontos percentuais do combinado, e ninguém passa do teto do dia.
 
-Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, escreva no `CHANGELOG.md` e rode `npm run marca` e `npm run arquivar`. A anterior precisa ter a tag `vX.Y.Z`.
+Um backup de exemplo de cada versão, desde a 1.0.0, está em `testes/backups/`, e todos são restaurados a cada mudança, conferidos campo por campo. No navegador, dois celulares na mesma casa concluem, reabrem e movem tarefas, com um deles sem internet.
+
+### Orçamento de desempenho
+
+| O quê | Medido na 1.9.0 | Limite |
+|---|---|---|
+| App inteiro, guardado no aparelho | 594 KB | 700 KB |
+| O que passa pela rede, comprimido | 270 KB | 320 KB |
+| Abertura baixando tudo, em 4G | 1,4 s | 2,5 s |
+| Abertura com o app já guardado | 0,4 s | 1,2 s |
+
+Medidas na verificação do GitHub, com 40 dias de história, conexão de uns 10 Mb/s e o processador quatro vezes mais lento, para imitar um celular simples. Não é um celular de verdade. A verificação avisa quando um limite é passado, e o de tamanho também a faz falhar.
+
+Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, escreva no `CHANGELOG.md` e rode `npm run marca`, `npm run arquivar` e `npm run dourados`. A anterior precisa ter a tag `vX.Y.Z`.
 
 ## Próximos passos
 
 - **Agir em repetições previstas:** mover ou trocar a louça de quinta antes de a de hoje ser feita.
-- **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
+- **Tarefa por voz ou texto rápido:** "lavar o banheiro sábado, 40 minutos", agora que o tempo de verdade está rodando.
+- **Notificações de verdade** com o app fechado, com um servidor pequeno e opcional para quem quiser ligar.
 
 ## Licença
 
