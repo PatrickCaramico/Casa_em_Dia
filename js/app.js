@@ -20,7 +20,7 @@
     const ativo = document.activeElement;
     const guardar = ativo && $('#tela').contains(ativo) && (ativo.dataset.foco || ativo.id);
     const posicao = guardar ? $$('#tela [data-foco]').findIndex((x) => x === ativo) : -1;
-    const especial = e.boasVindas ? 'boasvindas' : loja.perfil() ? '' : 'quem'; // sem menu: uma coisa de cada vez
+    const especial = loja.quebrado || loja.sumiu ? 'recuperar' : e.boasVindas ? 'boasvindas' : loja.perfil() ? '' : 'quem'; // sem menu: uma coisa de cada vez
     document.body.classList.toggle('chegando', !!especial);
     document.body.classList.toggle('no-quadro', !especial && app.tela === 'quadro');
     CD.tema.aplicar(CD.perfis.prefsDe(e, loja.perfil()));
@@ -55,8 +55,22 @@
     $('#tema').innerHTML = ico(CD.tema.atual() === 'claro' ? 'lua' : 'sol');
     $('#tema').setAttribute('aria-label', CD.tema.atual() === 'claro' ? 'Usar tema escuro' : 'Usar tema claro');
   }
+  /** Atalhos do ícone do app (manifest.json): abrem uma tela já na ação. O endereço vira o da tela, para recarregar ou voltar não repetir. */
+  const ATALHOS = { rapido: ['hoje', () => app.acoes.rapido({})], acabou: ['mercado', () => { const c = $('#acabou-nome'); c.scrollIntoView({ block: 'center' }); c.focus(); }] };
+  let atalho = '';
   /** '#semana/2026-12-28' vira ['semana', '2026-12-28']. */
-  const endereco = () => { const [id, dia = ''] = location.hash.slice(1).split('/'); return [app.telas[id] && id !== 'boasvindas' ? id : 'hoje', dia]; };
+  const endereco = () => {
+    const [id, dia = ''] = location.hash.slice(1).split('/');
+    if (Object.hasOwn(ATALHOS, id)) { atalho = id; history.replaceState(null, '', `#${ATALHOS[id][0]}`); return [ATALHOS[id][0], '']; }
+    return [app.telas[id] && !['boasvindas', 'recuperar'].includes(id) ? id : 'hoje', dia];
+  };
+  /** Falta dizer de quem é o aparelho? O atalho espera, e segue depois da escolha. */
+  app.seguirAtalho = () => {
+    if (!atalho || document.body.classList.contains('chegando')) return;
+    const [tela, fazer] = ATALHOS[atalho];
+    atalho = '';
+    if (app.tela === tela) fazer();
+  };
   function navegar() {
     if (location.hash.startsWith('#casa=')) return; // convite: quem cuida é a tela da casa
     const [id, dia] = endereco();
@@ -68,6 +82,7 @@
     CD.telaDia.redesenhar();
     desenhar({ focar: true });
     if (id === 'semana' && dia) CD.telaDia.rota(dia);
+    app.seguirAtalho();
   }
   app.desenhar = desenhar;
   app.menu = () => MENU.map(([id, nome]) => [id, nome]);
@@ -130,7 +145,7 @@
   addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); app.instalar = ev; if (app.tela === 'ajustes') desenhar(); });
   addEventListener('appinstalled', () => { app.instalar = null; });
   async function offline() {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (CD.palco || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     try {
       const reg = await navigator.serviceWorker.register('sw.js');
       const oferecer = (sw) => CD.telaVersoes.oferecer(() => {
@@ -148,20 +163,38 @@
   }
 
   /* ---------- Início ---------- */
+  const RECADO = 'casa-em-dia:recado'; // uma frase para depois de recarregar
+  app.recomecar = (texto) => { try { if (texto) sessionStorage.setItem(RECADO, texto); } catch (_) { /* sem recado */ } location.hash = ''; location.reload(); };
+  function darRecado() { try { const t = sessionStorage.getItem(RECADO); sessionStorage.removeItem(RECADO); if (t) avisar(t, [], 9000); } catch (_) { /* sem sessão */ } }
+  const copiar = () => CD.copias.guardar(loja.estado, loja.op().hoje);
   app.iniciar = () => {
+    if (CD.palco) CD.telaExemplo.abrir();
     loja.aoMudar = () => { desenhar(); CD.telaDia.redesenhar(); };
     CD.tema.aoVirar = botaoTema;
     loja.aoFalhar = () => avisar('O navegador não deixou salvar: o espaço pode ter acabado. Baixe um backup em Configurações.', [], 15000);
     loja.carregar();
+    if (loja.quebrado) { // nada mais começa: nem conferir o dia, nem sincronizar
+      desenhar();
+      CD.copias.guardarDefeito(loja.quebrado);
+      CD.telaRecuperar.procurar();
+      offline();
+      return;
+    }
+    const volta = CD.telaExemplo.retomar();
+    copiar(); // antes de qualquer mudança desta abertura
     addEventListener('hashchange', navegar);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirDia(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) copiar(); else conferirDia(); });
     setInterval(() => { if (!document.hidden) conferirDia(); }, 60000);
     const [id, dia] = endereco();
     app.tela = id;
     if (!conferirDia()) desenhar();
+    if (volta) scrollTo(0, volta.y || 0);
     if (id === 'semana' && dia && !document.body.classList.contains('chegando')) CD.telaDia.rota(dia);
     offline();
     CD.provas.limpar();
     CD.telaCasa.iniciar();
+    app.seguirAtalho();
+    darRecado();
+    if (loja.vazia()) CD.telaRecuperar.procurar();
   };
 })();

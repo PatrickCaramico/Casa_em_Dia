@@ -127,3 +127,63 @@ test('entrar com um quadro já montado guarda a cópia; sair e apagar da nuvem n
   expect((await estado(c.p)).tarefas.length).toBe(tarefas);
   expect((await estado(a.p)).tarefas.length).toBe(tarefas);
 });
+
+test('concluir, reabrir e mover dos dois lados, com um sem internet: nada duplica nem ressuscita', async ({ celular }) => {
+  test.setTimeout(60000);
+  const a = await celular();
+  const link = await criarCasa(a);
+  await a.p.keyboard.press('Escape');
+  const b = await celular();
+  await b.p.goto(link);
+  await b.p.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await b.p.locator('.perfil', { hasText: 'Lara' }).click();
+  await b.p.getByRole('button', { name: 'Casa toda' }).click();
+  await ir(a.p, 'hoje');
+  await a.agora();
+  const quadro = async (x) => { const e = await estado(x.p); return { tarefas: e.tarefas.map((t) => [t.id, t.nome, t.proxima && [t.proxima.data, t.proxima.vence, t.proxima.resp]]).sort(), historico: e.historico.map((h) => [h.id, h.tipo, h.por, h.data]).sort() }; };
+  const acertar = async () => { for (const x of [a, b, a, b]) await x.agora(); expect(await quadro(b)).toEqual(await quadro(a)); const q = await quadro(a); expect(new Set(q.historico.map((h) => h[0])).size, 'registros sem repetição').toBe(q.historico.length); expect(new Set(q.tarefas.map((t) => t[1])).size, 'tarefas sem repetição').toBe(q.tarefas.length); return q; };
+  const inicio = await acertar();
+  const louca = (q) => q.historico.filter((h) => h[0].includes(inicio.tarefas.find((t) => t[1] === 'Lavar a louça')[0]) && h[3] === '2027-01-06');
+  const tarefa = (q, nome) => q.tarefas.find((t) => t[1] === nome);
+  const mover = (x, nome, data) => x.p.evaluate(([n, d]) => CD.loja.mudar('Mover', (e, op) => CD.acoes.adiar(e, e.tarefas.find((t) => t.nome === n).id, d, op)), [nome, data]);
+
+  // Os dois concluem a mesma vez, um deles sem internet, e respondem diferente sobre o tempo.
+  b.rede = false;
+  await feito(a, 'Lavar a louça').click();
+  await a.p.locator('#aviso').getByRole('button', { name: 'Demorou mais' }).click();
+  await feito(b, 'Lavar a louça').click();
+  await a.agora();
+  b.rede = true;
+  let q = await acertar();
+  expect(louca(q).map((h) => h[1]), 'uma conclusão só').toEqual(['feito']);
+  const resposta = async (x) => (await estado(x.p)).historico.find((h) => h.id === louca(q)[0][0]).tempo;
+  expect(await resposta(b)).toEqual(await resposta(a));
+
+  // Um reabre enquanto o outro, sem internet, mexe em outra tarefa: a conclusão desfeita não volta.
+  a.rede = false;
+  await mover(a, 'Cuidar das plantas', '2027-01-08');
+  await b.p.evaluate((id) => CD.loja.mudar('Reabrir', (e, op) => CD.acoes.reabrir(e, id, { ...op, eu: 'p2' })), louca(q)[0][0]);
+  await b.agora();
+  await a.p.reload();
+  a.rede = true;
+  q = await acertar();
+  expect(louca(q).map((h) => h[1])).toEqual(['reaberta']);
+  expect(tarefa(q, 'Lavar a louça')[2][0]).toBe('2027-01-06');
+  expect(tarefa(q, 'Cuidar das plantas')[2][0]).toBe('2027-01-08');
+  await expect(feito(a, 'Lavar a louça')).toHaveCount(1);
+  await expect(feito(b, 'Lavar a louça')).toHaveCount(1);
+
+  // Os dois movem a mesma tarefa para dias diferentes: fica um dia só, igual nos dois. E concluir de novo conta uma vez.
+  b.rede = false;
+  await mover(a, 'Cuidar das plantas', '2027-01-09');
+  await mover(b, 'Cuidar das plantas', '2027-01-07');
+  await b.p.evaluate(() => CD.ui.fecharAviso()); // no celular ele cobre a tarefa até a pessoa tocar fora
+  await feito(b, 'Lavar a louça').click();
+  await a.agora();
+  b.rede = true;
+  q = await acertar();
+  expect(['2027-01-09', '2027-01-07']).toContain(tarefa(q, 'Cuidar das plantas')[2][0]);
+  expect(louca(q).filter((h) => h[1] === 'feito')).toHaveLength(1);
+  for (const x of [a, b]) { await x.p.reload(); await expect(feito(x, 'Lavar a louça')).toHaveCount(0); }
+  await acertar();
+});

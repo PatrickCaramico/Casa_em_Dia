@@ -40,7 +40,7 @@
     const fim = D.somar(op.hoje, op.dias);
     // A manutenção costuma vencer bem depois do período exportado: a próxima vez de cada uma entra sempre.
     const longe = CD.equilibrio.abertas(estado).filter((t) => t.manutencao && t.proxima.data >= fim)
-      .map((t) => ({ tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: t.minutos, manutencao: true, data: t.proxima.data, resp: t.proxima.resp, janela: t.proxima.janela }));
+      .map((t) => ({ tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: CD.tempo.real(t), manutencao: true, data: t.proxima.data, resp: t.proxima.resp, janela: t.proxima.janela }));
     return [...previsao, ...longe]
       .filter((x) => (op.tipo === 'manutencao' ? x.manutencao : true) && (!op.pessoa || x.resp.includes(op.pessoa) || !x.resp.length))
       .map((x) => ({ ...x, inicio: horario(estado, x.resp, x.data, x.janela) }));

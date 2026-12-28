@@ -11,7 +11,9 @@
   /** Recarregou no meio: quem já está no quadro diz qual era o tipo. */
   const deQuem = (l) => (l.length === 1 ? 'sozinho' : l.length === 2 ? 'casal' : l.some((p) => p.crianca) ? 'familia' : 'republica');
   let tipo = 'casal';
-  let sugeridas = CD.casas.tarefas(tipo);
+  let doExemplo = false; // veio da casa de exemplo com "Começar com estas tarefas"
+  const listaDe = (x) => (doExemplo && x === 'casal' ? CD.exemplo.tarefas() : CD.casas.tarefas(x));
+  let sugeridas = listaDe(tipo);
   let marcadas = sugeridas.map((_, k) => k);
   /** Quem mora só não tem divisão para combinar. */
   const passos = () => (ativas(loja.estado).length < 2 ? 2 : 3);
@@ -22,7 +24,7 @@
 
   function desenhar(e) {
     const certo = deQuem(ativas(e));
-    if (tipo !== certo) { tipo = certo; sugeridas = CD.casas.tarefas(tipo); marcadas = sugeridas.map((_, k) => k); }
+    if (tipo !== certo) { tipo = certo; sugeridas = listaDe(tipo); marcadas = sugeridas.map((_, k) => k); }
     if (passo === 1) {
       return `<div class="bv">${cabeca(ativas(e).length < 2 ? 'Quem mora na casa?' : 'Quem divide a casa?', 'O app distribui as tarefas pela disponibilidade real de cada um. Estar em casa não é o mesmo que estar livre.')}
         ${escolha('casa', 'Como é a casa', tipos, tipo, 'larga')}
@@ -32,7 +34,7 @@
           <label class="campo linha-campo" data-chega${r.tipo === 'fora' ? '' : ' hidden'}>Costuma chegar às<input type="time" value="${r.chega}"></label></section>`; }).join('')}
         ${ativas(e).length > 2 && ativas(e).length < M.MAX_PESSOAS ? `<div class="linha">${botao(tipo === 'familia' ? 'Mais uma criança' : 'Mais uma pessoa', 'bv-mais', {}, { icone: 'mais' })}</div>` : ''}
         <p class="dica">Dá para detalhar dia a dia e incluir mais gente depois, em Configurações.</p>${rodape('Escolher as tarefas')}
-        <p class="bv-backup"><label class="b sutil"><input type="file" id="bv-restaurar" accept=".json,application/json" class="so-leitor"><span>Já tenho um backup</span></label>${CD.nuvem.disponivel ? botao('Tenho um convite', 'casa-entrar', {}, { classe: 'sutil' }) : ''}</p></div>`;
+        <p class="bv-backup">${CD.telaExemplo.botaoVer('sutil')}<label class="b sutil"><input type="file" id="bv-restaurar" accept=".json,application/json" class="so-leitor"><span>Já tenho um backup</span></label>${CD.nuvem.disponivel ? botao('Tenho um convite', 'casa-entrar', {}, { classe: 'sutil' }) : ''}</p></div>`;
     }
     if (passo === 2) {
       const grupo = (manut) => `<ul class="modelos">${sugeridas.map((t, k) => (t.manutencao === manut ? CD.telaTarefas.itemModelo(t, k, marcadas.includes(k)) : '')).join('')}</ul>`;
@@ -65,7 +67,7 @@
       guardarRascunho(el);
       tipo = r.value;
       loja.ajustar((e) => CD.casas.ajustarPessoas(e, tipo));
-      sugeridas = CD.casas.tarefas(tipo);
+      sugeridas = listaDe(tipo);
       marcadas = sugeridas.map((_, k) => k);
       $(`[name="casa"][value="${tipo}"]`).focus();
     });
@@ -80,6 +82,18 @@
       avisar('Backup restaurado. Bem-vindos de volta.');
     });
   }
+  CD.boasVindas = {
+    /** O que já foi preenchido, para a ida e volta da casa de exemplo. */
+    rascunho: () => { guardarRascunho($('#tela')); loja.ajustar(() => {}); return escolhas; },
+    retomar: (rascunho, comecar) => {
+      Object.assign(escolhas, rascunho);
+      if (comecar !== 'exemplo') return;
+      doExemplo = true;
+      sugeridas = listaDe(tipo);
+      marcadas = sugeridas.map((_, k) => k);
+      setTimeout(() => avisar('As tarefas do exemplo já vêm marcadas no próximo passo.'));
+    }
+  };
   CD.app.registrar('boasvindas', { titulo: 'Boas-vindas', desenhar, ligar }, {
     'bv-mais': () => {
       guardarRascunho($('#tela'));

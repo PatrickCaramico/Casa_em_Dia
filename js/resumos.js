@@ -4,6 +4,7 @@
   const CD = (globalThis.CD = globalThis.CD || {});
   const D = CD.datas;
   const { janela, JANELAS } = CD.disponibilidade;
+  const { real } = CD.tempo;
   const { ativas, abertas, medir, pontos, MEMORIA } = CD.equilibrio;
 
   /* ---------- Nomes ---------- */
@@ -23,6 +24,8 @@
     if (min < 60) return `${min} min`;
     return `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
   }
+  /** O tempo de uma tarefa como aparece nas listas: o til avisa que é o da prática, e não o estimado. */
+  const tempo = (t) => `${real(t) === t.minutos ? '' : '~'}${duracao(real(t))}`;
   const decimal = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 
   /* ---------- Por que esta pessoa ---------- */
@@ -30,7 +33,8 @@
     if (!o) return '';
     const quando = janela(o.janela).quando;
     const m = o.motivo;
-    if (m.cod === 'ninguem') return 'Ninguém tem espaço nos próximos dias. Escolha uma data ou ajuste a rotina.';
+    const pratica = m.real ? ` Na prática ela leva ~${duracao(m.real)}, e isso mudou a escolha.` : '';
+    if (m.cod === 'ninguem') return `Ninguém tem espaço nos próximos dias. Escolha uma data ou ajuste a rotina.${pratica}`;
     if (m.cod === 'longe' && !o.resp.length) return 'Ainda está longe: o app escolhe quem faz quando faltarem duas semanas.';
     if (!o.resp.length) return 'Ainda sem responsável.';
     const id = o.resp[0];
@@ -60,6 +64,7 @@
       const dia = D.relativa(m.saiuDe, hoje);
       t += ` Era ${/^\d/.test(dia) ? 'dia ' : ''}${dia}; ${{ teto: 'mudou para ninguém passar do teto', tempo: 'mudou porque não cabia no dia', equilibrio: 'mudou para dividir melhor', noite: 'mudou para não pesar a noite de quem chega', vazia: 'a casa estará vazia, e isto não conta como atraso', fora: 'mudou porque quem faz estará fora', escolha: 'vocês deixaram para outro dia', adiada: 'vocês adiaram' }[m.porque] || 'mudou de data'}.`;
     }
+    t += pratica;
     if (o.aviso === 'grande') t += ' Sozinha já passa do teto do dia: que tal dividir ou fazer juntos?';
     if (o.aviso === 'apertado') t += ' O dia ficou apertado.';
     return t;
@@ -96,7 +101,7 @@
     }
     const n = lista.length;
     const leves = lista.every((t) => t.esforco === 'leve');
-    let frase = n === 1 ? `Hoje é só uma tarefa${leves ? ' leve' : ''}` : `Hoje são ${n} tarefas${leves ? ' leves' : `, cerca de ${duracao(lista.reduce((s, t) => s + t.minutos, 0))}`}`;
+    let frase = n === 1 ? `Hoje é só uma tarefa${leves ? ' leve' : ''}` : `Hoje são ${n} tarefas${leves ? ' leves' : `, cerca de ${duracao(lista.reduce((s, t) => s + real(t), 0))}`}`;
     const por = ativas(estado).map((p) => ({ p, l: lista.filter((t) => t.proxima.resp.includes(p.id)) }));
     const menos = por.reduce((a, b) => (b.l.length < a.l.length ? b : a), por[0]);
     if (por.length > 1 && n > 1 && por.some((x) => x.l.length > menos.l.length)) {
@@ -118,7 +123,7 @@
       return estado.historico.some((h) => h.data === hoje && h.tipo === 'feito' && h.por.includes(eu)) ? 'Sua parte de hoje está feita!' : 'Você está livre hoje. Aproveite.';
     }
     if (lista.length === 1) return `Hoje você só tem uma: ${lista[0].nome}.`;
-    return `Hoje você tem ${lista.length} tarefas${lista.every((t) => t.esforco === 'leve') ? ' leves' : ''}, cerca de ${duracao(lista.reduce((s, t) => s + t.minutos, 0))}.`;
+    return `Hoje você tem ${lista.length} tarefas${lista.every((t) => t.esforco === 'leve') ? ' leves' : ''}, cerca de ${duracao(lista.reduce((s, t) => s + real(t), 0))}.`;
   }
 
   /** Ainda não há o que comparar: pouca coisa feita, ou só um lado registrou e não se passaram duas semanas completas. */
@@ -194,7 +199,7 @@
 
   /* ---------- Textos para o WhatsApp: só entra o que a pessoa marcou ---------- */
   const linha = (estado, x, op) => `• ${x.nome}${op.nomes && x.resp.length ? ` (${nomes(estado, x.resp)})` : ''}${op.tempo ? `, ${duracao(x.minutos)}` : ''}`;
-  const comoLinha = (t) => ({ nome: t.nome, resp: t.proxima.resp, minutos: t.minutos, janela: t.proxima.janela, data: t.proxima.data });
+  const comoLinha = (t) => ({ nome: t.nome, resp: t.proxima.resp, minutos: real(t), janela: t.proxima.janela, data: t.proxima.data });
 
   function textoDia(estado, hoje, op) {
     const l = deHoje(estado, hoje).map(comoLinha);
@@ -236,7 +241,7 @@
   /** O dia em dados simples, para outros programas lerem. O formato está no README; mudou, sobe `formato`. */
   function diaEmDados(estado, hoje) {
     const linhaDe = (t, situacao) => ({
-      nome: t.nome, comodo: CD.modelo.COMODOS[t.comodo], periodo: janela(t.proxima.janela).nome, minutos: t.minutos, responsaveis: t.proxima.resp.map((id) => pessoa(estado, id).nome),
+      nome: t.nome, comodo: CD.modelo.COMODOS[t.comodo], periodo: janela(t.proxima.janela).nome, minutos: real(t), responsaveis: t.proxima.resp.map((id) => pessoa(estado, id).nome),
       situacao, data: t.proxima.data, diasDeAtraso: Math.max(0, D.diferenca(t.proxima.data, hoje))
     });
     const feitas = estado.historico.filter((h) => h.data === hoje && h.tipo === 'feito');
@@ -253,7 +258,7 @@
   }
 
   CD.resumos = {
-    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, situacaoDoDia, fraseRotina, notas, deHoje, fraseDoDia, fraseMinha, comecando, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
+    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, tempo, decimal, textoMotivo, situacaoDoDia, fraseRotina, notas, deHoje, fraseDoDia, fraseMinha, comecando, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
     diaEmDados, textoDia, textoSemana, textoMes, pontos
   };
 })();

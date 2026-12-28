@@ -44,7 +44,9 @@
     const [para, n] = comum(l.map((h) => h.janela));
     return l.length >= 5 && para !== t.janela && n >= l.length * 0.75 ? { vezes: n, total: l.length, janela: para } : null;
   }
-  const TIPOS = { dia, espacar, periodo };
+  /** O tempo na prática ficou longe do estimado várias vezes seguidas. */
+  const tempo = (t, vezes) => CD.tempo.distante(t, vezes);
+  const TIPOS = { dia, espacar, periodo, tempo };
 
   /** A sugestão de hoje, ou null. `eu` limita ao que é da pessoa ou ainda de ninguém. */
   function deHoje(estado, hoje, eu = '') {
@@ -71,6 +73,7 @@
     const artigo = (n) => ([0, 6].includes(n) ? 'no' : 'na');
     if (d.tipo === 'dia') return { frase: `“${d.nome}” ficou para depois em ${d.vezes} das últimas ${d.total} vezes que caiu ${artigo(d.de)} ${nome(d.de)}, e costuma sair ${artigo(d.para)} ${nome(d.para)}. Quer mudar de vez?`, sim: `Mudar para ${nome(d.para)}` };
     if (d.tipo === 'espacar') return { frase: `“${d.nome}” foi pulada ${d.vezes} das últimas ${d.total} vezes. Talvez a casa não precise dela tão seguido.`, sim: `Passar para ${CD.recorrencia.descrever(d.freq).toLowerCase()}` };
+    if (d.tipo === 'tempo') return { frase: `“${d.nome}” está estimada em ${CD.resumos.duracao(d.de)}, mas na prática tem levado cerca de ${CD.resumos.duracao(d.minutos)}. Quer atualizar o estimado?`, sim: `Mudar para ${CD.resumos.duracao(d.minutos)}` };
     const quando = CD.disponibilidade.janela(d.janela).quando;
     return { frase: `“${d.nome}” quase sempre sai ${quando}. Quer deixar esse período como o preferido?`, sim: `Preferir ${quando}` };
   }
@@ -86,7 +89,7 @@
     const achado = t && TIPOS[tipo](t, estado.historico.filter((h) => h.tarefa === tarefa && h.tipo !== 'reaberta' && (!r || h.data > r.em)));
     if (!achado) return null;
     responder(estado, tarefa, tipo, op.hoje, false);
-    return CD.acoes.salvar(estado, { id: tarefa, ...(tipo === 'periodo' ? { janela: achado.janela } : { freq: achado.freq }) }, op);
+    return CD.acoes.salvar(estado, { id: tarefa, ...(tipo === 'periodo' ? { janela: achado.janela } : tipo === 'tempo' ? { minutos: achado.minutos } : { freq: achado.freq }) }, op);
   }
   const ignorar = (estado, tarefa, tipo, hoje) => { responder(estado, tarefa, tipo, hoje, true); return true; };
 

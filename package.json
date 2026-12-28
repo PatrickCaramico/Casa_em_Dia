@@ -1,6 +1,6 @@
 {
   "name": "casa-em-dia",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Casa em Dia: o quadro da casa que se organiza sozinho, em HTML, CSS e JavaScript puro",
   "private": true,
   "license": "MIT",
@@ -10,6 +10,8 @@
     "servir": "node ferramentas/servir.mjs",
     "marca": "node ferramentas/marca.mjs",
     "arquivar": "node ferramentas/arquivar.mjs",
+    "dourados": "node ferramentas/dourados.mjs",
+    "orcamento": "node ferramentas/orcamento.mjs",
     "navegador": "playwright test",
     "capturas": "node ferramentas/capturas.mjs"
   },

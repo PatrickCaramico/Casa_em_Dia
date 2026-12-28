@@ -17,7 +17,7 @@
   function linhaTarefa(e, t, op) {
     const o = t.proxima;
     const atraso = D.diferenca(o.data, op.hoje);
-    const info = [o.aviso === 'urgente' ? '<b class="atraso">Urgente</b>' : '', atraso > 0 ? `<b class="atraso">${R.plural(atraso, 'dia', 'dias')} de atraso</b>` : '', R.duracao(t.minutos), CD.modelo.COMODOS[t.comodo], t.esforco === 'leve' ? '' : `esforço ${CD.modelo.ESFORCOS[t.esforco].toLowerCase()}`].filter(Boolean);
+    const info = [o.aviso === 'urgente' ? '<b class="atraso">Urgente</b>' : '', atraso > 0 ? `<b class="atraso">${R.plural(atraso, 'dia', 'dias')} de atraso</b>` : '', R.tempo(t), CD.modelo.COMODOS[t.comodo], t.esforco === 'leve' ? '' : `esforço ${CD.modelo.ESFORCOS[t.esforco].toLowerCase()}`].filter(Boolean);
     return `<li class="tarefa" data-id="${t.id}">
       ${atraso > 0 || o.resp.length !== 1 ? `<span class="quem">${avatares(o.resp)}</span>` : ''}
       <div class="t-corpo"><button type="button" class="t-nome" ${acao('opcoes', { id: t.id })}>${esc(t.nome)}</button>
@@ -35,7 +35,7 @@
     const nivel = energiaDe(e, p.id, op.hoje);
     // Cada um diz a própria energia; no aparelho da casa, dá para dizer a de todos.
     const energia = loja.eu() && loja.eu().id !== p.id ? '' : `<div class="energia" role="group" aria-label="Energia ${esc(R.nome(e, p.id, 'de'))} hoje"><span>Energia hoje</span>${Object.entries(ENERGIA).map(([n, [rotulo, icone]]) => `<button type="button" ${acao('energia', { pessoa: p.id, n })} aria-pressed="${n === nivel}">${ico(icone)}${rotulo}</button>`).join('')}</div>`;
-    const min = minhas.reduce((s, t) => s + t.minutos, 0);
+    const min = minhas.reduce((s, t) => s + CD.tempo.real(t), 0);
     const blocos = JANELAS.map((j) => {
       const l = minhas.filter((t) => t.proxima.janela === j.id).sort((a, b) => (b.proxima.aviso === 'urgente') - (a.proxima.aviso === 'urgente'));
       return l.length ? `<h3 class="periodo">${j.nome}</h3><ul class="tarefas">${l.map((t) => linhaTarefa(e, t, op)).join('')}</ul>` : '';
@@ -120,17 +120,19 @@
   }
 
   /* ---------- Concluir ---------- */
-  function feito(id, por) {
+  /** `antes`: a mesma conclusão, com quem fez corrigido pelo aviso. Leva a resposta que já tinha e não pergunta de novo. */
+  function feito(id, por, antes) {
     const t = dela(id);
     if (!t || !t.proxima) return;
     const quem = por || t.proxima.resp;
     if (!quem.length) return opcoes(id);
-    loja.mudar(`${t.nome} feita`, (e, op) => CD.acoes.concluir(e, id, { ...op, por: quem }));
+    const registro = CD.acoes.idDaVez(t, t.proxima);
+    loja.mudar(`${t.nome} feita`, (e, op) => { const r = CD.acoes.concluir(e, id, { ...op, por: quem }); if (antes && antes.tempo) CD.acoes.responderTempo(e, registro, antes.tempo, op); return r; });
     const e = loja.estado;
     const outros = quem.length === 1 ? ativas(e).filter((p) => p.id !== quem[0]).slice(0, 2) : [];
     // O caso comum em um toque; se foi a outra pessoa, mais um toque corrige.
     const vez = t.pedeFoto && e.historico.filter((h) => h.tarefa === id && h.data === D.hoje()).at(-1);
-    comDesfazer(`${t.nome}: feito por ${R.nomes(e, quem)}.`, [...(vez ? [{ rotulo: 'Juntar foto', fazer: () => CD.provas.juntar(vez.id) }] : []), ...outros.map((p) => ({ rotulo: `Foi ${R.nome(e, p.id)}`, fazer: () => { loja.desfazer(); feito(id, [p.id]); } }))]);
+    comDesfazer(`${t.nome}: feito por ${R.nomes(e, quem)}.`, [...(vez ? [{ rotulo: 'Juntar foto', fazer: () => CD.provas.juntar(vez.id) }] : []), ...outros.map((p) => ({ rotulo: `Foi ${R.nome(e, p.id)}`, fazer: () => { const { tempo = '' } = e.historico.find((h) => h.id === registro) || {}; loja.desfazer(); feito(id, [p.id], { tempo }); } }))], antes ? null : CD.telaTempo.pergunta(registro));
     const agora = $('.casa.pronta');
     if (agora) agora.classList.add('festa');
   }
@@ -149,7 +151,7 @@
     const outra = atual && ativas(e).find((p) => p.id !== atual);
     janela({
       titulo: t.nome, classe: 'gaveta',
-      corpo: `<p class="t-info">${[D.relativa(o.data, op.hoje), CD.disponibilidade.janela(o.janela).quando, R.duracao(t.minutos), CD.recorrencia.descrever(t.freq)].join(' · ')}</p>
+      corpo: `<p class="t-info">${[D.relativa(o.data, op.hoje), CD.disponibilidade.janela(o.janela).quando, CD.telaTempo.resumo(t), CD.recorrencia.descrever(t.freq)].join(' · ')}</p>
         <p class="t-motivo">${esc(R.textoMotivo(e, o, op.hoje))}</p>${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}
         ${o.data <= op.hoje || t.manutencao ? `<h3>Feito por</h3><div class="linha quem-fez">${ativas(e).map((p) => `<button type="button" class="b${o.resp.includes(p.id) ? ' forte' : ''}" ${acao('feito-por', { id, por: p.id })}>${avatar(p)}<span>${esc(p.nome)}</span></button>`).join('')}
         ${ativas(e).length > 1 ? `<button type="button" class="b" ${acao('feito-por', { id, por: ativas(e).map((p) => p.id).join(',') })}><span>${ativas(e).length === 2 ? 'Os dois' : 'Todo mundo'}</span></button>` : ''}</div>` : ''}
@@ -261,7 +263,7 @@
     'enfeite-visto': (d) => loja.noAparelho({ enfeites: Number(d.n) }),
     'dica-sim': (d) => {
       const t = loja.mudar('Aceitar a sugestão', (e, op) => CD.insights.aceitar(e, d.id, d.tipo, op));
-      if (t) comDesfazer(`Combinado. ${t.nome}: ${CD.recorrencia.descrever(t.freq).toLowerCase()}${d.tipo === 'periodo' ? `, de preferência ${CD.disponibilidade.janela(t.janela).quando}` : ''}. Próxima ${D.no(t.proxima.data, D.hoje())}.`);
+      if (t) comDesfazer(`Combinado. ${t.nome}: ${d.tipo === 'tempo' ? `estimada em ${R.duracao(t.minutos)}` : CD.recorrencia.descrever(t.freq).toLowerCase()}${d.tipo === 'periodo' ? `, de preferência ${CD.disponibilidade.janela(t.janela).quando}` : ''}. Próxima ${D.no(t.proxima.data, D.hoje())}.`);
     },
     'dica-nao': (d) => { loja.mudar('Ignorar a sugestão', (e, op) => CD.insights.ignorar(e, d.id, d.tipo, op.hoje)); comDesfazer('Tudo bem, essa não aparece mais.'); },
     'resumo-visto': () => loja.ajustar((e, op) => { e.config.resumoVisto = op.hoje; })

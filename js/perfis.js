@@ -4,7 +4,7 @@
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
   /** Tema vazio: vale o tema da casa, até a pessoa escolher o dela. */
-  const PREFS = { tema: '', fonte: 'normal', contraste: false, claroDe: '07:00', claroAte: '18:00' };
+  const PREFS = { tema: '', fonte: 'normal', contraste: false, claroDe: '07:00', claroAte: '18:00', perguntarTempo: true };
   const FONTES = { normal: 'Normal', grande: 'Grande', enorme: 'Muito grande' };
   const TODOS = 'casa'; // o aparelho é da casa (um tablet na sala), e não de uma pessoa
 

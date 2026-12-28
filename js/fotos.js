@@ -5,6 +5,9 @@
   const BANCO = 'casa-em-dia-fotos';
   const LADO = 1280;
   let aberto = null;
+  /** Na casa de exemplo as fotos vivem na memória: nem aparecem as de verdade, nem ficam as de lá. */
+  const memoria = CD.palco && new Map();
+  const deMentira = memoria && { put: (v, k) => { memoria.set(k, v); return {}; }, get: (k) => ({ result: memoria.get(k) }), delete: (k) => { memoria.delete(k); return {}; }, clear: () => { memoria.clear(); return {}; }, getAllKeys: () => ({ result: [...memoria.keys()] }) };
 
   const abrir = () => (aberto = aberto || new Promise((ok, falha) => {
     const p = indexedDB.open(BANCO, 1);
@@ -13,6 +16,7 @@
     p.onerror = () => { aberto = null; falha(p.error); };
   }));
   async function pedir(modo, fazer) {
+    if (memoria) return fazer(deMentira).result;
     const banco = await abrir();
     return new Promise((ok, falha) => {
       const t = banco.transaction('fotos', modo);
