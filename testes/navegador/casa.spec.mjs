@@ -177,6 +177,7 @@ test('concluir, reabrir e mover dos dois lados, com um sem internet: nada duplic
   b.rede = false;
   await mover(a, 'Cuidar das plantas', '2027-01-09');
   await mover(b, 'Cuidar das plantas', '2027-01-07');
+  await b.p.evaluate(() => CD.ui.fecharAviso()); // no celular ele cobre a tarefa até a pessoa tocar fora
   await feito(b, 'Lavar a louça').click();
   await a.agora();
   b.rede = true;

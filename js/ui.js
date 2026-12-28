@@ -77,6 +77,7 @@
         const p = $('.pergunta', el);
         p.innerHTML = `<span tabindex="-1">${esc(pergunta.respostas[b.dataset.r].fazer())}</span>`;
         p.firstChild.focus({ preventScroll: true });
+        contar(); // respondida, o aviso já pode ir embora
         return;
       }
       fecharAviso();
@@ -84,10 +85,19 @@
       else ($('dialog[open]:last-of-type h2') || $('#tela')).focus({ preventScroll: true });
     };
     const contar = () => { clearTimeout(relogio); relogio = setTimeout(fecharAviso, tempo); };
-    el.onmouseenter = el.onfocusin = () => clearTimeout(relogio); // quem está lendo não é interrompido
-    el.onmouseleave = el.onfocusout = contar;
+    // Quem está lendo não é interrompido. Só com mouse: no toque, o navegador simula um cursor que nunca sai de cima.
+    el.onpointerenter = (ev) => { if (ev.pointerType === 'mouse') clearTimeout(relogio); };
+    el.onfocusin = () => clearTimeout(relogio);
+    el.onpointerleave = el.onfocusout = contar;
     contar();
   }
+  /** No celular, a pergunta cobre a tarefa seguinte. Tocar ou rolar fora dela é ignorar: ela se recolhe, e o Desfazer fica. */
+  function recolher(ev) {
+    const p = $('#aviso .pergunta');
+    if (!p || $('#aviso').contains(ev.target)) return;
+    p.remove();
+  }
+  for (const quando of ['pointerdown', 'touchmove', 'wheel']) document.addEventListener(quando, recolher, { passive: true, capture: true });
   function fecharAviso() { clearTimeout(relogio); $('#aviso').classList.remove('visivel'); $('#aviso').innerHTML = ''; }
   /** A janela vai embora, o aviso fica. */
   function soltarAviso(el) { const a = $('#aviso'); if (el.contains(a)) ($$('dialog[open]').filter((x) => x !== el).at(-1) || document.body).append(a); }

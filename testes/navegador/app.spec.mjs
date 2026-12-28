@@ -27,7 +27,7 @@ test('concluir, corrigir quem fez, desfazer e recarregar', async ({ page }) => {
   await page.getByRole('button', { name: 'Feito: Lavar a louça' }).click();
   await expect(aviso(page)).toContainText('Lavar a louça: feito por');
   const [quem] = (await estado(page)).historico.at(-1).por;
-  await aviso(page).getByRole('button', { name: /^Foi/ }).click();
+  await aviso(page).getByRole('button', { name: /^Foi [ao] / }).click();
   let e = await estado(page);
   expect(e.historico).toHaveLength(antes + 1);
   expect(e.historico.at(-1).por).not.toEqual([quem]);

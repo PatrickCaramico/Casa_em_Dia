@@ -89,3 +89,17 @@ test('corrigir a conclusão também aceita a resposta; a sugestão atualiza o es
   await expect(aviso(page)).toContainText(/Combinado. Lavar a louça: estimada em \d+ min/);
   await expect(page.locator('.dica-dia')).toHaveCount(0);
 });
+test('tocar ou rolar fora recolhe a pergunta, sem fechar o Desfazer nem responder', async ({ page }) => {
+  await comHistoria(page);
+  const pergunta = aviso(page).locator('.pergunta');
+  for (const fora of [() => page.locator('.heroi h1').click(), () => page.mouse.wheel(0, 200)]) {
+    await louca(page).click();
+    await expect(pergunta).toBeVisible();
+    await page.mouse.move(5, 5);
+    await fora();
+    await expect(pergunta).toHaveCount(0);
+    expect((await ultima(page)).tempo).toBeUndefined();
+    await aviso(page).getByRole('button', { name: 'Desfazer' }).click();
+    await expect(louca(page)).toBeVisible();
+  }
+});
