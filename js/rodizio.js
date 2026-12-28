@@ -12,11 +12,12 @@
   /** O que cada pessoa já tem em cada dia: pontos e minutos por período. Atrasadas não entram: elas têm um aviso próprio. */
   function cargas(estado, hoje, menos) {
     const mapa = {};
-    const de = (id, data) => (mapa[id + data] = mapa[id + data] || { pontos: 0, minutos: {} });
+    const de = (id, data) => (mapa[id + data] = mapa[id + data] || { pontos: 0, minutos: {}, vezes: {} });
     const somar = (ids, data, p, janela, min) => ids.forEach((id) => {
       const c = de(id, data);
       c.pontos += p;
       c.minutos[janela] = (c.minutos[janela] || 0) + min;
+      c.vezes[janela] = (c.vezes[janela] || 0) + 1;
     });
     for (const t of abertas(estado)) if (t.id !== menos && t.proxima.data >= hoje) somar(t.proxima.resp, t.proxima.data, pontos(t), t.proxima.janela, t.minutos);
     for (let i = estado.historico.length - 1; i >= 0 && estado.historico[i].data >= hoje; i--) {
@@ -40,7 +41,7 @@
       const c = carga(id, data);
       // Criança só entra sozinha no que é leve e rápido, a não ser que a tarefa seja dela.
       if (pessoa.crianca && equipe.length === 1 && t.quem !== id && (t.manutencao || t.esforco !== 'leve' || t.minutos > 15)) return 'crianca';
-      const motivo = impede(doDia(estado, pessoa, data).janelas[janela], t, c.minutos[janela]);
+      const motivo = impede(doDia(estado, pessoa, data).janelas[janela], t, c.minutos[janela], c.vezes[janela]);
       if (motivo) return motivo;
       // Uma tarefa que sozinha passa do teto só entra em dia vazio.
       if (c.pontos + pontos(t) > teto(estado, pessoa, data) && c.pontos > 0) return 'teto';
@@ -126,7 +127,9 @@
   }
 
   /** Cria a próxima ocorrência de uma tarefa, que vence em `vence`. */
-  const ocorrencia = (estado, t, vence, op) => ({ vence, fixo: false, ...distribuir(estado, t, vence, op) });
+  const ocorrencia = (estado, t, vence, op) => CD.rotina.nascer(estado, t, vence, op) || { vence, fixo: false, ...distribuir(estado, t, vence, op) };
+  /** Muda o lugar de uma vez aberta. Se era efeito da rotina de um dia, deixa de ser: esta mudança vale mais. */
+  function por(o, novo) { delete o.rotina; delete o.antes; return Object.assign(o, novo); }
 
   /**
    * Confere o que já está marcado e troca só o que deixou de caber: alguém viajou, a rotina mudou, o dia passou do teto.
@@ -134,6 +137,10 @@
    */
   function revisar(estado, op) {
     const mudou = [];
+    const lugares = () => new Map(abertas(estado).map((t) => [t.id, t.proxima.data + t.proxima.resp]));
+    const inicio = lugares();
+    CD.rotina.conferir(estado, op);
+    for (const [id, l] of lugares()) if (inicio.get(id) !== l) mudou.push(id);
     const lista = abertas(estado).sort((a, b) => (a.proxima.fixo ? 0 : 1) - (b.proxima.fixo ? 0 : 1) || (a.proxima.data < b.proxima.data ? -1 : a.proxima.data > b.proxima.data ? 1 : pontos(b) - pontos(a)));
     const aceitas = new Set();
     for (const t of lista) {
@@ -143,7 +150,7 @@
       if (!sumiu && o.data < op.hoje) { // atrasada: a data fica à mostra, só muda de mãos se a pessoa não pode mesmo
         if (o.resp.length && !o.resp.some((id) => bloqueado(estado, id, op.hoje))) continue;
         const nova = distribuir(estado, t, op.hoje, { ...op, fixarData: true });
-        if (nova.resp.length && String(nova.resp) !== String(o.resp)) { Object.assign(o, { resp: nova.resp, janela: nova.janela, motivo: nova.motivo }); mudou.push(t.id); }
+        if (nova.resp.length && String(nova.resp) !== String(o.resp)) { por(o, { resp: nova.resp, janela: nova.janela, motivo: nova.motivo }); mudou.push(t.id); }
         continue;
       }
       if (!sumiu && D.diferenca(op.hoje, o.data) > HORIZONTE) continue;
@@ -156,11 +163,11 @@
       }
       const antes = o.data + o.resp;
       const tinha = o.resp.length > 0;
-      Object.assign(o, { fixo: false, ...distribuir(estado, t, o.fixo ? o.data : D.maior(o.vence, op.hoje), op) });
+      por(o, { fixo: false, ...distribuir(estado, t, o.fixo ? o.data : D.maior(o.vence, op.hoje), op) });
       aceitas.add(t.id);
       if (tinha && antes !== o.data + o.resp) mudou.push(t.id);
     }
-    return mudou;
+    return [...new Set(mudou)];
   }
 
   /**
@@ -190,5 +197,5 @@
     return saida;
   }
 
-  CD.rodizio = { distribuir, ocorrencia, revisar, projetar, cargas, barra };
+  CD.rodizio = { distribuir, ocorrencia, por, revisar, projetar, cargas, barra };
 })();

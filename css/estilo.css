@@ -349,6 +349,10 @@ input[type="range"] { width: 100%; min-width: 0; height: 40px; margin: 0; accent
 .opcao { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 54px; padding: 9px 13px; border: 0; border-radius: 14px; background: var(--superficie-2); text-align: left; line-height: 1.3; }
 .opcao:hover { box-shadow: inset 0 0 0 1px var(--linha-forte); } .opcao b { display: block; font-weight: 600; } .opcao > .i { color: var(--elo); }
 .quem-fez .b { flex: 1; }
+[hidden].horarios { display: none; } .campo-dia { max-width: 240px; } .semana-padrao { display: grid; gap: 4px; } .semana-padrao b { display: inline-block; min-width: 6.4em; }
+#previa { display: grid; gap: 8px; } #previa summary small { margin-left: 6px; } #previa h4 { margin: 6px 0 0; font-size: 1rem; } .previa { display: grid; } .previa li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linha); } .previa li > span { flex: 1; min-width: 0; } .previa b { font-weight: 600; } .previa small { display: block; }
+.previa select { flex: 0 0 auto; max-width: 42%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--linha-forte); border-radius: 11px; background: var(--fundo); }
+.rotina-do-dia ul { display: grid; gap: 4px; flex: 1; } .rotina-do-dia li { display: flex; align-items: center; gap: 10px; } .rotina-do-dia li > span { flex: 1; }
 .excecoes { display: grid; gap: 6px; } .excecoes li { display: flex; align-items: center; gap: 10px; } .excecoes li > span { flex: 1; }
 .periodo-det[open] { display: grid; gap: 12px; }
 .mais-lista { display: grid; gap: 6px; } .mais-lista a { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 14px; border-radius: 14px; background: var(--superficie-2); color: var(--texto); text-decoration: none; font-weight: 600; }

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const LOGICA = ['perfis', 'datas', 'recorrencia', 'disponibilidade', 'equilibrio', 'rodizio', 'acoes', 'avatares', 'compras', 'modelo', 'casas', 'modos', 'resumos', 'insights', 'enfeites', 'busca', 'agenda', 'sinc', 'qr'];
+const LOGICA = ['perfis', 'datas', 'recorrencia', 'disponibilidade', 'equilibrio', 'rodizio', 'rotina', 'acoes', 'avatares', 'compras', 'modelo', 'casas', 'modos', 'resumos', 'insights', 'enfeites', 'busca', 'agenda', 'sinc', 'qr'];
 export const ordemNaPagina = [...readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/src="js\/([\w-]+)\.js"/g)].map((m) => m[1]);
 for (const f of LOGICA) require(`../js/${f}.js`);
 

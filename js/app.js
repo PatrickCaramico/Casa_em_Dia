@@ -105,7 +105,16 @@
   /** Depois de mudar rotina, meta ou exceção: refaz só o que deixou de caber e conta quantas mudaram. */
   app.revisarCom = (rotulo, fazer) => {
     let mudou = [];
-    const r = loja.mudar(rotulo, (e, op) => { const x = fazer(e, op); if (x !== false) mudou = CD.rodizio.revisar(e, op); return x === undefined ? true : x; });
+    const lugares = (e) => new Map(CD.equilibrio.abertas(e).filter((t) => t.proxima.resp.length).map((t) => [t.id, t.proxima.data + t.proxima.resp]));
+    const r = loja.mudar(rotulo, (e, op) => {
+      const antes = lugares(e);
+      const x = fazer(e, op);
+      if (x === false) return false;
+      CD.rodizio.revisar(e, op);
+      const depois = lugares(e);
+      mudou = [...antes.keys()].filter((id) => depois.has(id) && depois.get(id) !== antes.get(id)); // conta também o que `fazer` já mudou
+      return x === undefined ? true : x;
+    });
     return { ok: r !== false && r !== null, mudou };
   };
 

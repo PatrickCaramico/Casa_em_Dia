@@ -4,7 +4,7 @@
   const CD = (globalThis.CD = globalThis.CD || {});
   const D = CD.datas;
   const { pontos, partilha, ativas, creditosAbertos } = CD.equilibrio;
-  const { distribuir, ocorrencia } = CD.rodizio;
+  const { distribuir, ocorrencia, por: porNoLugar } = CD.rodizio;
   const LIMITE_HISTORICO = 6000;
   const LIMITE_CREDITOS = 200;
 
@@ -251,7 +251,7 @@
   function mover(estado, t, nova, op, extra = {}) {
     const o = t.proxima;
     const antes = o.resp.length === 1 ? o.resp[0] : null;
-    Object.assign(o, nova, { fixo: true }, extra);
+    porNoLugar(o, { ...nova, fixo: true, ...extra });
     if (antes && o.resp.length === 1) creditar(estado, t, antes, o.resp[0], op.hoje);
     return t;
   }
@@ -312,7 +312,7 @@
     for (const t of lista) {
       const nova = distribuir(estado, t, data, { ...op, preferir: t.quem === 'qualquer' ? undefined : t.proxima.resp[0] });
       const [antes, depois] = [t.proxima.resp, nova.resp];
-      Object.assign(t.proxima, nova, { fixo: true, motivo: { ...nova.motivo, saiuDe: nova.data !== data ? data : undefined } });
+      porNoLugar(t.proxima, { ...nova, fixo: true, motivo: { ...nova.motivo, saiuDe: nova.data !== data ? data : undefined } });
       if (antes.length === 1 && depois.length === 1) creditar(estado, t, antes[0], depois[0], op.hoje);
       destino[nova.data] = (destino[nova.data] || 0) + 1;
     }

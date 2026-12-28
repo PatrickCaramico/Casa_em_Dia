@@ -317,3 +317,37 @@ teste('apagar da nuvem: o quadro de cada um continua', async () => {
   assert.equal(b.estado.tarefas.length, 3);
   assert.equal(a.estado.tarefas.length, 3);
 });
+
+/* ---------- Rotina de um dia ---------- */
+const TERCA = CD.datas.somar(SEGUNDA, 1);
+const empresa = (x, chega) => x.mudar((e) => CD.rotina.definir(e, { pessoa: 'p1', data: TERCA, tipo: 'presencial', sai: '08:00', chega }, op()));
+
+teste('rotina do dia: chega ao outro aparelho, e os dois marcando o mesmo dia sem internet dá uma só', async () => {
+  const { a, b } = await doisCelulares();
+  empresa(a, '18:00');
+  await acertarTudo(a, b);
+  assert.equal(b.estado.excecoes[0].chega, '18:00');
+  iguais(a, b);
+  a.rede = b.rede = 'sem';
+  empresa(a, '19:00');
+  await new Promise((r) => setTimeout(r, 5));
+  empresa(b, '20:00');
+  a.rede = b.rede = 'ok';
+  await acertarTudo(a, b);
+  assert.deepEqual(a.estado.excecoes.map((x) => x.chega), ['20:00']);
+  iguais(a, b);
+});
+
+teste('rotina cancelada em um aparelho: o que nasceu por causa dela no outro volta ao lugar', async () => {
+  const { a, b } = await doisCelulares([tarefa('Louça', { janela: 'tarde', quem: 'p1', minutos: 10 })]);
+  empresa(a, '20:00');
+  await acertarTudo(a, b);
+  a.rede = b.rede = 'sem';
+  a.mudar((e) => CD.rotina.cancelar(e, e.excecoes[0].id, op()));
+  concluir(b, 'Louça', ['p1']);
+  assert.equal(nome(b, 'Louça').proxima.rotina, TERCA);
+  a.rede = b.rede = 'ok';
+  await acertarTudo(a, b);
+  for (const x of [a, b]) { assert.equal(x.estado.excecoes.length, 0); assert.equal(nome(x, 'Louça').proxima.rotina, undefined); }
+  iguais(a, b);
+});

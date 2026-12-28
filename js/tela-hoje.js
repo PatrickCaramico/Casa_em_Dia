@@ -6,7 +6,7 @@
   const R = CD.resumos;
   const { esc, ico, avatar, avatares, acao, botao, vazio, janela, avisar, comDesfazer, $ } = CD.ui;
   const { JANELAS, EXCECOES, excecoesDe, energiaDe } = CD.disponibilidade;
-  const MOTIVOS = Object.entries(EXCECOES).filter(([, x]) => !x.energia);
+  const MOTIVOS = Object.entries(EXCECOES).filter(([, x]) => !x.energia && !x.soRotina);
   const ENERGIA = { cansado: ['Cansado', 'bateria'], normal: ['Normal', 'relogio'], disposto: ['Disposto', 'sol'] };
   const { ativas, abertas, pontos, teto } = CD.equilibrio;
   const loja = CD.loja;
@@ -17,7 +17,7 @@
   function linhaTarefa(e, t, op) {
     const o = t.proxima;
     const atraso = D.diferenca(o.data, op.hoje);
-    const info = [atraso > 0 ? `<b class="atraso">${R.plural(atraso, 'dia', 'dias')} de atraso</b>` : '', R.duracao(t.minutos), CD.modelo.COMODOS[t.comodo], t.esforco === 'leve' ? '' : `esforço ${CD.modelo.ESFORCOS[t.esforco].toLowerCase()}`].filter(Boolean);
+    const info = [o.aviso === 'urgente' ? '<b class="atraso">Urgente</b>' : '', atraso > 0 ? `<b class="atraso">${R.plural(atraso, 'dia', 'dias')} de atraso</b>` : '', R.duracao(t.minutos), CD.modelo.COMODOS[t.comodo], t.esforco === 'leve' ? '' : `esforço ${CD.modelo.ESFORCOS[t.esforco].toLowerCase()}`].filter(Boolean);
     return `<li class="tarefa" data-id="${t.id}">
       ${atraso > 0 || o.resp.length !== 1 ? `<span class="quem">${avatares(o.resp)}</span>` : ''}
       <div class="t-corpo"><button type="button" class="t-nome" ${acao('opcoes', { id: t.id })}>${esc(t.nome)}</button>
@@ -28,7 +28,7 @@
 
   const linhaFeita = (h) => CD.telaConclusao.linha(h, (h.tarefa && dela(h.tarefa) || h).nome);
 
-  const textoExcecao = (x, hoje) => `${EXCECOES[x.tipo].nome}${x.ate > hoje ? ` até ${D.relativa(x.ate, hoje)}` : ' hoje'}`;
+  const textoExcecao = (x, hoje) => x.rotina && x.tipo === 'presencial' ? `Fora até ${x.chega}` : `${EXCECOES[x.tipo].nome}${x.ate > hoje ? ` até ${D.relativa(x.ate, hoje)}` : ' hoje'}`;
   function painelPessoa(e, p, lista, op) {
     const minhas = lista.filter((t) => t.proxima.resp.length === 1 && t.proxima.resp[0] === p.id);
     const ex = excecoesDe(e, p.id, op.hoje).filter((x) => !EXCECOES[x.tipo].energia);
@@ -37,7 +37,7 @@
     const energia = loja.eu() && loja.eu().id !== p.id ? '' : `<div class="energia" role="group" aria-label="Energia ${esc(R.nome(e, p.id, 'de'))} hoje"><span>Energia hoje</span>${Object.entries(ENERGIA).map(([n, [rotulo, icone]]) => `<button type="button" ${acao('energia', { pessoa: p.id, n })} aria-pressed="${n === nivel}">${ico(icone)}${rotulo}</button>`).join('')}</div>`;
     const min = minhas.reduce((s, t) => s + t.minutos, 0);
     const blocos = JANELAS.map((j) => {
-      const l = minhas.filter((t) => t.proxima.janela === j.id);
+      const l = minhas.filter((t) => t.proxima.janela === j.id).sort((a, b) => (b.proxima.aviso === 'urgente') - (a.proxima.aviso === 'urgente'));
       return l.length ? `<h3 class="periodo">${j.nome}</h3><ul class="tarefas">${l.map((t) => linhaTarefa(e, t, op)).join('')}</ul>` : '';
     }).join('');
     return `<section class="painel pessoa" data-cor="${p.cor}" aria-labelledby="p-${p.id}">
@@ -108,7 +108,7 @@
       ${total ? `<div class="progresso"><div class="trilho" role="progressbar" aria-label="${eu ? 'Seu progresso no dia' : 'Progresso do dia'}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas.length}" aria-valuetext="${feitas.length} de ${total} feitas"><i style="width:${(feitas.length / total) * 100}%"></i></div><span>${feitas.length} de ${total}</span></div>` : ''}
       <p class="saldo ${saldo.tom}">${esc(saldo.texto)}</p>
       <div class="atalhos">${botao('Tenho 10 minutos', 'rapido', {}, { icone: 'relogio' })}${botao('Vem visita', 'mutirao', {}, { icone: 'visita' })}${botao('Vou sair', 'saida', {}, { icone: 'porta' })}${botao('Compartilhar', 'compartilhar', { tipo: 'dia' }, { icone: 'enviar' })}</div></div></section>
-      ${resumoDoDia(e, op)}${cartaoDica(e, op, eu) || cartaoEnfeite(enfeites)}${CD.telaModos.cartao(e)}
+      ${CD.telaRotina.cartao(e, hoje)}${resumoDoDia(e, op)}${cartaoDica(e, op, eu) || cartaoEnfeite(enfeites)}${CD.telaModos.cartao(e)}
       ${passouTeto.length ? `<aside class="resumo atencao"><div><p>${esc(R.juntar(passouTeto.map((p) => R.maiuscula(R.nome(e, p.id)))))} ${passouTeto.length === 1 ? 'está' : 'estão'} acima do teto de hoje.</p></div>${botao('Aliviar o dia', 'aliviar-dia', {}, { classe: 'sutil' })}</aside>` : ''}
       ${atrasadas.length ? `<section class="painel atrasadas" aria-labelledby="atrasadas"><header><div><h2 id="atrasadas">De outros dias</h2><p>${alivio ? `Acumulou um pouco: ${R.duracao(alivio.minutos)} ao todo. Que tal aliviar a semana?` : 'Quando der. Nada aqui se multiplica.'}</p></div></header>
         <ul class="tarefas">${atrasadas.map((t) => linhaTarefa(e, t, op)).join('')}</ul>
@@ -172,7 +172,7 @@
     const futuras = e.excecoes.filter((x) => x.pessoa === pessoa && x.ate >= hoje && !EXCECOES[x.tipo].energia);
     janela({
       titulo: `Como está o dia ${R.nome(e, pessoa, 'de')}?`, classe: 'gaveta', rotulo: 'Aplicar no período',
-      corpo: `${futuras.length ? `<ul class="excecoes">${futuras.map((x) => `<li>${ico(EXCECOES[x.tipo].icone)}<span><b>${EXCECOES[x.tipo].nome}</b> ${x.de === x.ate ? D.relativa(x.de, hoje) : `de ${D.curta(x.de)} a ${D.curta(x.ate)}`}${x.janelas ? ` (${R.juntar(x.janelas.map((j) => CD.disponibilidade.janela(j).nome.toLowerCase()))})` : ''}</span>${botao('Encerrar', 'excecao-fim', { id: x.id }, { classe: 'sutil' })}</li>`).join('')}</ul>` : ''}
+      corpo: `<div class="linha">${botao('Marcar um dia, com horários', 'rotina-dia', { pessoa }, { icone: 'semana' })}</div>${futuras.length ? `<ul class="excecoes">${futuras.map((x) => `<li>${ico(EXCECOES[x.tipo].icone)}<span><b>${EXCECOES[x.tipo].nome}</b> ${x.rotina && x.sai ? `das ${x.sai} às ${x.chega}, ` : ''}${x.de === x.ate ? D.relativa(x.de, hoje) : `de ${D.curta(x.de)} a ${D.curta(x.ate)}`}${x.janelas ? ` (${R.juntar(x.janelas.map((j) => CD.disponibilidade.janela(j).nome.toLowerCase()))})` : ''}</span>${x.rotina ? botao('Editar', 'rotina-dia', { pessoa, data: x.de }, { classe: 'sutil' }) : ''}${botao('Encerrar', x.rotina ? 'rotina-fim' : 'excecao-fim', { id: x.id }, { classe: 'sutil' })}</li>`).join('')}</ul>` : ''}
         <h3>Hoje, em um toque</h3><div class="modos">${MOTIVOS.map(([tipo, x]) => `<button type="button" class="opcao" ${acao('excecao-hoje', { pessoa, tipo })}>${ico(x.icone)}<span><b>${x.nome}</b><small>${x.dica}</small></span></button>`).join('')}</div>
         <details class="periodo-det"><summary>Escolher datas ou períodos do dia</summary><div class="grade">
           <label class="campo">O que muda<select name="tipo">${CD.ui.opcoes(Object.fromEntries(MOTIVOS.map(([k, x]) => [k, x.nome])), 'viagem')}</select></label>
@@ -192,7 +192,8 @@
   }
   function aplicarExcecao(x) {
     const nome = EXCECOES[x.tipo].nome;
-    const { mudou } = app.revisarCom(`${nome} (${R.pessoa(loja.estado, x.pessoa).nome})`, (e) => {
+    const { mudou } = app.revisarCom(`${nome} (${R.pessoa(loja.estado, x.pessoa).nome})`, (e, op) => {
+      CD.rotina.substituir(e, x, op);
       // No mesmo período, a nova substitui a anterior em vez de acumular.
       e.excecoes = e.excecoes.filter((y) => !(y.pessoa === x.pessoa && y.de === x.de && y.ate === x.ate && String(y.janelas) === String(x.janelas)));
       e.excecoes.push({ id: CD.modelo.novoId(), janelas: null, chega: '', ...x });

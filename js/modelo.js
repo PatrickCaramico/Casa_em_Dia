@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.6.0';
+  const VERSAO_APP = '1.7.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -100,14 +100,18 @@
     const r = { cod: texto(v.cod, 20) || 'livre' };
     if (refId(v.outro)) r.outro = v.outro;
     if (texto(v.por, 20)) r.por = texto(v.por, 20);
+    if (hora(v.hora)) r.hora = v.hora;
     if (data(v.saiuDe)) { r.saiuDe = v.saiuDe; r.porque = texto(v.porque, 20); }
     return r;
   }
   function limparOcorrencia(o, pessoas) {
     if (!o || !data(o.data)) return null;
+    const antes = limparOcorrencia(o.antes && { ...o.antes, antes: null }, pessoas);
     return {
       vence: data(o.vence, o.data), fixo: o.fixo === true, data: o.data, janela: um(o.janela, JANELAS.map((j) => j.id), 'noite'),
-      resp: ids(o.resp).filter((x) => pessoas.some((p) => p.id === x)), ...(inteiro(o.vez, 0, 999, 0) ? { vez: inteiro(o.vez, 0, 999, 0) } : {}), motivo: limparMotivo(o.motivo), aviso: texto(o.aviso, 20)
+      resp: ids(o.resp).filter((x) => pessoas.some((p) => p.id === x)), ...(inteiro(o.vez, 0, 999, 0) ? { vez: inteiro(o.vez, 0, 999, 0) } : {}), motivo: limparMotivo(o.motivo), aviso: texto(o.aviso, 20),
+      // Mudou por causa da rotina de um dia: qual, e o lugar que tinha.
+      ...(data(o.rotina) && antes ? { rotina: o.rotina, antes: { data: antes.data, janela: antes.janela, resp: antes.resp, motivo: antes.motivo, aviso: antes.aviso, fixo: antes.fixo } } : {})
     };
   }
   function limparTarefa(t, pessoas) {
@@ -173,6 +177,19 @@
     return r;
   }
 
+  /** Exceção comum ou rotina de um dia. A do dia é uma por pessoa e data: o nome vem delas, e a repetida some em limparEstado. */
+  function limparExcecao(x) {
+    const r = { id: id(x.id), pessoa: x.pessoa, tipo: x.tipo, de: x.de, ate: x.ate, janelas: janelas(x.janelas), chega: hora(x.chega) };
+    if (x.rotina !== true || x.de !== x.ate || !(x.tipo in CD.rotina.SITUACOES)) return r;
+    const sai = hora(x.sai);
+    const fora = x.tipo === 'presencial';
+    if (fora && !(sai && r.chega > sai)) return r;
+    return {
+      ...r, id: CD.rotina.idDoDia(x.pessoa, x.de), janelas: null, sai: fora ? sai : '', chega: fora ? r.chega : '', rotina: true, arrumada: x.arrumada === true,
+      escolhas: lista(x.escolhas).filter((y) => refId(y.tarefa) && refId(y.quem)).slice(0, 100).map((y) => ({ tarefa: y.tarefa, quem: y.quem }))
+    };
+  }
+
   function limparEstado(bruto, hoje) {
     const e = objeto(bruto);
     const base = estadoInicial(hoje);
@@ -186,7 +203,7 @@
       versao: VERSAO_DADOS, criadoEm: data(e.criadoEm, hoje), alteradoEm: texto(e.alteradoEm, 30), boasVindas: e.boasVindas === true,
       pessoas, meta: limparMeta(e.meta || base.meta, pessoas),
       excecoes: lista(e.excecoes).filter((x) => existe(x.pessoa) && x.tipo in EXCECOES && data(x.de) && data(x.ate) && x.de <= x.ate)
-        .map((x) => ({ id: id(x.id), pessoa: x.pessoa, tipo: x.tipo, de: x.de, ate: x.ate, janelas: janelas(x.janelas), chega: hora(x.chega) })),
+        .map(limparExcecao).filter((x, k, l) => !x.rotina || l.findIndex((y) => y.id === x.id) === k),
       tarefas: lista(e.tarefas).map((t) => limparTarefa(t, pessoas)).filter(Boolean),
       historico: lista(e.historico).filter((h) => data(h.data)).map((h) => ({
         id: id(h.id), tipo: um(h.tipo, ['feito', 'pulou', 'reaberta'], 'feito'), tarefa: refId(h.tarefa), nome: texto(h.nome, 80), comodo: um(h.comodo, COMODOS, 'geral'),

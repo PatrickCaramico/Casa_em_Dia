@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 1.7.0 (27/12/2026)
+
+- **Minha rotina:** no seu perfil, em Configurações, a semana de sempre e os dias que fogem dela. "Amanhã na empresa" e "Amanhã em casa" já vêm com os horários que você costuma usar.
+- **Rotina de um dia:** em casa, home office, na empresa ou fora (com saída e chegada), folga ou viagem. Vale só naquela data, dá para editar, cancelar e desfazer.
+- **O dia se redistribui:** o que tem hora marcada fica com quem está em casa, e o que pode esperar fica para depois da chegada, com 30 minutos de respiro. O esforço a mais de quem ficou volta equilibrado nos dias seguintes.
+- **Noite leve para quem chega tarde:** chegando às 19h ou depois, no máximo duas tarefas, 45 minutos ao todo e nada pesado. O resto segue para outro dia, sem contar atraso.
+- **Os dois fora:** a tarefa com hora marcada aparece como urgente para quem chega primeiro, e a que pode esperar é adiada.
+- **Prévia antes de salvar:** o que muda de pessoa, o que espera a chegada e o que vai para outro dia. Você ajusta qualquer uma, e a sua escolha vale mais que a do app.
+- **Lembrete na hora certa:** no calendário, a tarefa de quem chega à tarde também espera a chegada.
+- **Nos dois perfis:** a rotina diferente aparece em Hoje, na Semana e no Quadro da cozinha. Vai no backup e, com a sincronização ligada, para o outro aparelho, que também precisa estar na 1.7.0.
+
 ## 1.6.0 (27/12/2026)
 
 - **Reabrir uma tarefa feita:** em "Feitas hoje" e no Histórico, toque em **Reabrir** e ela volta para o quadro hoje, com o motivo de quem ficou com ela. Mais um toque deixa na data em que estava marcada. Vale para tarefa que se repete, de uma vez só, manutenção e vez pulada.
