@@ -257,7 +257,8 @@
 
   CD.telaDia = { rota, redesenhar };
   app.registrar('', null, {
-    'abrir-dia': (d) => { porToque = true; location.hash = `semana/${d.data}`; },
+    // Abre já, sem esperar o navegador avisar que o endereço mudou.
+    'abrir-dia': (d) => { location.hash = `semana/${d.data}`; rota(d.data); porToque = true; },
     'dia-visao': (d) => { so = d.v === 'minhas' && loja.eu() ? loja.eu().id : ''; redesenhar(); },
     'dia-compartilhar': compartilhar,
     mover: (d) => mover(d.id),

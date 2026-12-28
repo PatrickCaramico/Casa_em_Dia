@@ -155,6 +155,21 @@ test('teclado: setas entre os dias, Enter e Espaço abrem, Esc fecha e o foco vo
   await expect(page).toHaveURL(/#semana$/);
 });
 
+test('o painel abre no próprio toque: um Esc logo em seguida fecha, e ele não reaparece', async ({ page }) => {
+  await comTarefas(page, [{ nome: 'Pano', data: SEXTA }]);
+  const abertos = await page.evaluate((d) => {
+    document.querySelector(`.dia[data-dia="${d}"] .abrir-dia`).click();
+    const n = document.querySelectorAll('.painel-dia[open]').length;
+    if (n) document.querySelector('.painel-dia [data-sair]').click();
+    return n;
+  }, SEXTA);
+  expect(abertos).toBe(1);
+  await expect(page).toHaveURL(/#semana$/);
+  await expect(painel(page)).toHaveCount(0);
+  await abrir(page, SEXTA);
+  await expect(painel(page)).toBeVisible();
+});
+
 test('arrastar entre dias, no computador, com desfazer', async ({ page, isMobile }) => {
   test.skip(isMobile, 'no celular é "Mover para outro dia"');
   await comTarefas(page, [{ nome: 'Pano', data: SEXTA }]);
@@ -222,6 +237,7 @@ test('sugestão da semana em um toque, semana que vem, e nada corta em 320 px', 
   const cabe = () => page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.painel-dia .miolo')].every((x) => x.scrollWidth <= x.clientWidth));
   expect(await cabe()).toBe(true);
   await abrir(page, SEXTA);
+  await expect(painel(page)).toBeVisible();
   expect(await cabe()).toBe(true);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Próxima semana' }).click();
