@@ -8,7 +8,7 @@ import { chromium } from '@playwright/test';
 import { calcular } from './marca.mjs';
 import { QUARTA, viverNaPagina } from '../testes/navegador/comum.mjs';
 
-export const LIMITES = { inteiro: 1000, pelaRede: 460, primeira: 2500, seguinte: 1200 };
+export const LIMITES = { inteiro: 700, pelaRede: 320, primeira: 2500, seguinte: 1200 };
 const PORTA = 4190;
 const raiz = new URL('../', import.meta.url);
 
