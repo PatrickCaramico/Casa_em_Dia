@@ -104,8 +104,9 @@
     if (x.situacao === 'fora') return 'fora';
     if (x.soLeve && tarefa.esforco !== 'leve') return 'puxado';
     if (!x.pesado && tarefa.esforco === 'pesado') return x.situacao === 'home' ? 'home' : x.cansado ? 'cansado' : 'cansaco';
-    if (tarefa.minutos > x.maximo) return x.situacao === 'home' ? 'home' : 'tempo';
-    if (ocupado + tarefa.minutos > x.tempo || vezes >= (x.vezes || Infinity)) return 'cheio';
+    const minutos = CD.tempo.real(tarefa);
+    if (minutos > x.maximo) return x.situacao === 'home' ? 'home' : 'tempo';
+    if (ocupado + minutos > x.tempo || vezes >= (x.vezes || Infinity)) return 'cheio';
     return '';
   }
 

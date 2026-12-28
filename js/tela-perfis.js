@@ -140,13 +140,13 @@
       ${tema}${prefs.tema === 'hora' ? `<div class="grade"><label class="campo">Claro a partir das<input type="time" data-pref="claroDe" id="pref-claroDe" value="${prefs.claroDe}"></label><label class="campo">Escuro a partir das<input type="time" data-pref="claroAte" id="pref-claroAte" value="${prefs.claroAte}"></label></div>` : ''}
       ${escolha('fonte', 'Tamanho da letra', P.FONTES, prefs.fonte, 'larga')}
       <label class="marca"><input type="checkbox" id="pref-contraste"${prefs.contraste ? ' checked' : ''}><span>Alto contraste</span></label>
+      <label class="marca"><input type="checkbox" id="pref-perguntarTempo"${prefs.perguntarTempo ? ' checked' : ''}><span>Depois de concluir, perguntar se demorou mais ou menos que o esperado</span></label>
       <div class="linha">${botao('Nome, cor e teto do dia', 'pessoa', { id: p.id }, { icone: 'editar' })}${botao(p.pin ? 'Mudar PIN' : 'Criar PIN', 'pin', {}, { icone: 'cadeado' })}${botao('Trocar perfil', 'perfis', {}, { icone: 'visita' })}</div>`);
   }
   function ligar(el) {
     for (const nome of ['tema', 'fonte']) for (const r of $$(`[name="${nome}"]`, el)) { r.id = `${nome}-${r.value}`; r.addEventListener('change', () => app.mudarPrefs({ [nome]: r.value })); }
     for (const c of $$('[data-pref]', el)) c.addEventListener('change', () => { if (c.value) app.mudarPrefs({ [c.dataset.pref]: c.value }); });
-    const contraste = $('#pref-contraste', el);
-    if (contraste) contraste.addEventListener('change', () => app.mudarPrefs({ contraste: contraste.checked }));
+    for (const nome of ['contraste', 'perguntarTempo']) { const c = $(`#pref-${nome}`, el); if (c) c.addEventListener('change', () => app.mudarPrefs({ [nome]: c.checked })); }
     const arquivo = $('#foto-perfil', el);
     if (arquivo) arquivo.addEventListener('change', () => { const [f] = arquivo.files; arquivo.value = ''; if (f) foto(f); });
   }

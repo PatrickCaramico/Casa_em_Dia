@@ -27,7 +27,7 @@
       const o = t.proxima;
       const quando = t.pausada ? 'Pausada' : !o ? 'Concluída' : o.data < hoje ? `<b class="atraso">Atrasada ${R.plural(D.diferenca(o.data, hoje), 'dia', 'dias')}</b>` : R.maiuscula(D.relativa(o.data, hoje));
       return `<li class="${t.pausada || !o ? 'apagada' : ''}"><span class="quem">${o && !t.pausada ? avatares(o.resp) : `<span class="avatar vago">${ico(o ? 'pausar' : 'ok')}</span>`}</span>
-        <button type="button" class="t-corpo" ${acao('editar', { id: t.id })}><b>${esc(t.nome)}</b><small>${quando} · ${esc(CD.recorrencia.descrever(t.freq))} · ${M.COMODOS[t.comodo]}, ${R.duracao(t.minutos)}</small></button>
+        <button type="button" class="t-corpo" ${acao('editar', { id: t.id })}><b>${esc(t.nome)}</b><small>${quando} · ${esc(CD.recorrencia.descrever(t.freq))} · ${M.COMODOS[t.comodo]}, ${R.tempo(t)}</small></button>
         ${o ? `<button type="button" class="b-i" ${acao('pausar', { id: t.id })} aria-label="${t.pausada ? 'Retomar' : 'Pausar'} ${esc(t.nome)}">${ico(t.pausada ? 'tocar' : 'pausar')}</button>` : ''}
         <button type="button" class="b-i" ${acao('excluir', { id: t.id })} aria-label="Excluir ${esc(t.nome)}">${ico('lixo')}</button></li>`;
     }).join('')}</ul>`;
@@ -69,7 +69,7 @@
       titulo: nova ? 'Nova tarefa' : 'Editar tarefa', classe: 'gaveta larga',
       corpo: `<label class="campo">Nome<input name="nome" required maxlength="80" value="${esc(x.nome)}" autocomplete="off" placeholder="Ex.: Limpar o fogão"></label>
         <div class="grade"><label class="campo">Cômodo<select name="comodo">${opcoes(M.COMODOS, x.comodo)}</select></label>
-        <label class="campo">Duração em minutos<input type="number" name="minutos" min="1" max="480" inputmode="numeric" value="${x.minutos}"></label></div>
+        <label class="campo">Duração em minutos<input type="number" name="minutos" min="1" max="480" inputmode="numeric" value="${x.minutos}"></label></div>${nova ? '' : CD.telaTempo.noFormulario(x)}
         ${escolha('esforco', 'Esforço', { leve: 'Leve, peso 1', medio: 'Médio, 1,5', pesado: 'Pesado, 2' }, x.esforco, 'larga')}
         <div class="grade"><label class="campo">Frequência<select name="tipo">${opcoes(FREQS, f.tipo)}</select></label>
           <label class="campo" data-para="semanal quinzenal">Dia<select name="dia">${opcoes(semana, f.tipo === 'mensal' ? 6 : f.dia ?? (padrao.em ? D.diaSemana(padrao.em) : 6))}</select></label>

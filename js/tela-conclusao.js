@@ -4,7 +4,7 @@
   const CD = globalThis.CD;
   const D = CD.datas;
   const R = CD.resumos;
-  const { esc, ico, avatares, acao, botao, marcar, janela, avisar, comDesfazer, $ } = CD.ui;
+  const { esc, ico, avatares, acao, botao, escolha, marcar, janela, avisar, comDesfazer, $ } = CD.ui;
   const { loja, app } = CD;
   const registro = (id) => loja.estado.historico.find((h) => h.id === id);
   const tarefaDe = (h) => h.tarefa && CD.acoes.achar(loja.estado, h.tarefa);
@@ -69,6 +69,7 @@
       titulo: h.nome, classe: 'gaveta', rotulo: 'Salvar',
       corpo: `<fieldset class="marcas"><legend>Quem fez</legend>${pessoas.map((p) => marcar('por', p.nome, h.por.includes(p.id), p.id)).join('')}</fieldset>
         <div class="grade"><label class="campo">Dia<input type="date" name="data" max="${hoje}" value="${h.data}" required></label><label class="campo">Hora<input type="time" name="hora" value="${h.hora}"></label></div>
+        ${t ? escolha('tempo', `Tempo, com ${R.duracao(h.minutos)} esperados`, { ...CD.tempo.RESPOSTAS, '': 'Sem resposta' }, h.tempo || '', 'larga') : ''}
         <fieldset class="c-foto"><legend>Foto</legend><div id="c-foto"><span id="c-ver"></span><label class="b"><input type="file" accept="image/*" class="so-leitor" id="c-arquivo">${ico('foto')}<span id="c-rotulo">Juntar foto</span></label><button type="button" class="b sutil" data-tirar hidden>Remover</button></div></fieldset>
         <p class="dica">Salvar refaz os pontos, os favores e a data da próxima vez. A mudança fica anotada no Histórico.</p>
         <h3>Não foi feita de verdade?</h3><div class="linha">${botao(t && t.manutencao ? 'Reabrir para hoje' : 'Voltar para hoje', 'reabrir', { id, para: 'hoje' }, { icone: 'voltar' })}${t && h.planejada !== hoje ? botao(`Voltar para ${/^\d/.test(D.relativa(h.planejada, hoje)) ? 'o dia ' : ''}${D.relativa(h.planejada, hoje)}`, 'reabrir', { id, para: 'original' }) : ''}</div>
@@ -107,7 +108,7 @@
         if (!D.valida(data) || data > hoje || (data === hoje && hora && D.minutos(hora) > agora)) { avisar('Escolha um dia e uma hora que já passaram.'); form.elements[data === hoje ? 'hora' : 'data'].focus(); return false; }
         const repor = (foto) => CD.fotos.repor(chave.id, chave.lado, foto).then(() => app.desenhar()).catch(() => avisar('Não consegui guardar a foto neste aparelho.'));
         const mexeu = nova !== undefined;
-        const r = loja.mudar(`Corrigir ${h.nome}`, (s, op) => CD.acoes.corrigir(s, id, { por, data, hora }, { ...op, eu: eu() }) || (mexeu ? true : null), mexeu ? () => repor(guardada) : undefined);
+        const r = loja.mudar(`Corrigir ${h.nome}`, (s, op) => CD.acoes.corrigir(s, id, { por, data, hora, ...(t ? { tempo: f.get('tempo') } : {}) }, { ...op, eu: eu() }) || (mexeu ? true : null), mexeu ? () => repor(guardada) : undefined);
         if (!r) { avisar('Nada mudou.'); return undefined; }
         if (mexeu) repor(nova);
         const depois = registro(id);

@@ -115,7 +115,7 @@
     if (!por.length) return null;
     const h = anotar(estado, {
       id: idDaVez(t, o), tipo: 'feito', tarefa: t.id, nome: t.nome, comodo: t.comodo, data: op.hoje, hora: op.agora ? D.hora(op.agora) : '', por, resp: [...o.resp],
-      pontos: pontos(t), minutos: t.minutos, janela: op.agora ? CD.disponibilidade.janelaAgora(op.agora) : o.janela,
+      pontos: pontos(t), minutos: CD.tempo.real(t), janela: op.agora ? CD.disponibilidade.janelaAgora(op.agora) : o.janela,
       vence: o.vence, planejada: o.data, partilha: partilha(estado, op.hoje)
     });
     compensar(estado, h, op.hoje);
@@ -188,7 +188,9 @@
     estado.creditos = estado.creditos.filter((c) => !(h.tarefa && c.tarefa === h.tarefa && c.vence === h.vence));
     passo(h, { o: 'reaberta', por: op.eu || '', em: op.hoje, antes: retrato(h), ...(h.tipo === 'pulou' ? { pulou: true } : {}) });
     Object.assign(h, { tipo: 'reaberta', quando: Date.now() });
+    delete h.tempo; // não foi feita: a resposta sobre o tempo também não vale
     let t = h.tarefa && achar(estado, h.tarefa);
+    if (t) CD.tempo.medir(estado, t);
     if (!t) {
       // Extra do mutirão ou tarefa já excluída: volta como tarefa de uma vez só. O nome fixo evita duas, uma de cada aparelho.
       const peso = h.minutos ? (h.pontos * 10) / h.minutos : 1;
@@ -205,14 +207,39 @@
     return t;
   }
 
-  /** Corrige quem fez e quando, sem reabrir: { por, data, hora }. Pontos, favores e a próxima vez acompanham. */
+  /* ---------- Tempo na prática ---------- */
+  /** Refaz o tempo aprendido. Se ele mudou, a próxima vez é redistribuída, a não ser que alguém já tenha escolhido o lugar dela. */
+  function remedir(estado, t, op) {
+    const antes = CD.tempo.real(t);
+    CD.tempo.medir(estado, t);
+    const o = t.proxima;
+    if (CD.tempo.real(t) !== antes && o && !o.fixo && !t.pausada && o.data >= op.hoje) agendar(estado, t, o.vence, { hoje: op.hoje, agora: op.agora });
+    return t;
+  }
+  /** Quanto levou esta conclusão, perto do esperado: 'menos', 'igual', 'mais', ou '' para tirar a resposta. */
+  function responderTempo(estado, id, resposta, op) {
+    const h = estado.historico.find((x) => x.id === id);
+    const t = h && h.tipo === 'feito' && h.tarefa && achar(estado, h.tarefa);
+    if (!t || (h.tempo || '') === resposta) return null;
+    if (resposta) h.tempo = resposta; else delete h.tempo;
+    return remedir(estado, t, op);
+  }
+  /** Volta ao tempo estimado e recomeça a aprender. */
+  function zerarTempo(estado, id, op) {
+    const t = achar(estado, id);
+    for (const h of CD.tempo.respostasDe(estado, id)) delete h.tempo;
+    return remedir(estado, t, op);
+  }
+
+  /** Corrige quem fez, quando e quanto demorou, sem reabrir: { por, data, hora, tempo }. Pontos, favores e a próxima vez acompanham. */
   function corrigir(estado, id, novo, op) {
     const h = estado.historico.find((x) => x.id === id);
     const por = novo.por.filter((x) => estado.pessoas.some((p) => p.id === x));
     if (!h || h.tipo !== 'feito' || !por.length || !D.valida(novo.data) || novo.data > op.hoje) return null;
     const mudouQuem = String([...por].sort()) !== String([...h.por].sort());
     const mudouData = novo.data !== h.data;
-    if (!mudouQuem && !mudouData && novo.hora === h.hora) return null;
+    const respondeu = novo.tempo !== undefined && !!responderTempo(estado, id, novo.tempo, op);
+    if (!mudouQuem && !mudouData && novo.hora === h.hora) return respondeu ? h : null;
     guardarConquista(estado, op.hoje);
     const t = h.tarefa && achar(estado, h.tarefa);
     const batia = t && t.ultima && t.ultima.data === h.data;
@@ -224,6 +251,7 @@
     if (mudouData) { h.partilha = partilha(estado, h.data); estado.historico.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)); }
     if (mudouQuem) compensar(estado, h, op.hoje);
     if (!t) return h;
+    CD.tempo.medir(estado, t);
     if (batia || !t.ultima || h.data > t.ultima.data) refazerUltima(estado, t);
     // A próxima só é refeita se saiu desta conclusão, e nunca no lugar de uma vez reaberta.
     const agora = ultimo(estado, t);
@@ -342,7 +370,7 @@
     const dia = Math.max(1, ...ativas(estado).map((p) => p.teto.uteis));
     if (lista.length < 4 && soma <= dia) return null;
     const frequentes = lista.filter((t) => CD.recorrencia.ciclo(t.freq) < 7);
-    return { total: lista.length, minutos: lista.reduce((s, t) => s + t.minutos, 0), frequentes: frequentes.map((t) => t.id) };
+    return { total: lista.length, minutos: lista.reduce((s, t) => s + CD.tempo.real(t), 0), frequentes: frequentes.map((t) => t.id) };
   }
 
   /* ---------- Cadastro ---------- */
@@ -355,6 +383,7 @@
     // Tarefa de uma vez só, já feita: corrigir o nome não a traz de volta. Só uma data nova traz.
     const novaData = !antiga || (!antiga.proxima && t.freq.tipo !== 'unica') || JSON.stringify(antiga.freq) !== JSON.stringify(t.freq);
     const novasRegras = antiga && regras(antiga) !== regras(t);
+    if (antiga && antiga.minutos !== t.minutos) CD.tempo.esquecer(estado, antiga); // a duração foi dita de novo: vale ela
     const alvo = antiga ? Object.assign(antiga, t) : t;
     if (!antiga) estado.tarefas.push(t);
     if (op.vence) agendar(estado, alvo, op.vence, op);
@@ -389,7 +418,7 @@
   }
 
   CD.acoes = {
-    achar, agendar, idDaVez, seguinte, reabrir, corrigir, retomarReaberta, concluir, registrarExtra, pular, alternativas, naoConsigo, adiar, levar, passarPara, trocar, atrasadas, empurrar, aliviar,
+    achar, agendar, idDaVez, seguinte, reabrir, corrigir, retomarReaberta, responderTempo, zerarTempo, concluir, registrarExtra, pular, alternativas, naoConsigo, adiar, levar, passarPara, trocar, atrasadas, empurrar, aliviar,
     salvar, pausar, excluir, ajustarUltima, creditar
   };
 })();

@@ -8,7 +8,7 @@
   const MEMORIA = 28; // dias que contam para o equilíbrio: o que passou disso fica no histórico, sem cobrança
   const HORIZONTE = 14; // até aqui a próxima vez já ganha responsável; mais longe, ele é escolhido perto da data
 
-  const pontos = (t) => Math.max(0.5, Math.round((t.minutos / 10) * PESOS[t.esforco] * 2) / 2);
+  const pontos = (t) => Math.max(0.5, Math.round((CD.tempo.real(t) / 10) * PESOS[t.esforco] * 2) / 2);
   const ativas = (estado) => estado.pessoas.filter((p) => p.ativa);
   const abertas = (estado) => estado.tarefas.filter((t) => !t.pausada && t.proxima);
 

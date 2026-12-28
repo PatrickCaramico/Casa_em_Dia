@@ -377,3 +377,32 @@ teste('um moveu e o outro concluiu, sem internet: conta uma vez, e a próxima é
   assert.equal(contam(a, 'Pano').length, 1);
   assert.ok(nome(a, 'Pano').proxima.vence > SEGUNDA);
 });
+
+teste('tempo real: a mesma vez concluída nos dois sem internet conta uma resposta só, a da conclusão que ficou', async () => {
+  const { a, b } = await doisCelulares([tarefa('Louça')]);
+  const responder = (x, r) => x.mudar((e) => CD.acoes.responderTempo(e, e.historico.at(-1).id, r, op(x.hoje)));
+  for (const r of ['mais', 'mais']) { concluir(a, 'Louça', ['p1']); responder(a, r); a.hoje = b.hoje = CD.datas.somar(a.hoje, 1); }
+  await acertarTudo(a, b);
+  a.rede = b.rede = 'sem';
+  concluir(a, 'Louça', ['p1']); responder(a, 'menos');
+  await espera();
+  concluir(b, 'Louça', ['p2']); responder(b, 'mais');
+  a.rede = b.rede = 'ok';
+  await acertarTudo(a, b);
+  iguais(a, b);
+  for (const x of [a, b]) {
+    assert.deepEqual(x.estado.historico.map((h) => h.tempo), ['mais', 'mais', 'mais']);
+    assert.deepEqual(x.estado.historico.at(-1).por, ['p2']);
+    assert.equal(nome(x, 'Louça').real, 25, 'os dois aprenderam o mesmo');
+  }
+  // Enquanto um edita a tarefa, a resposta do outro não apaga a edição.
+  a.mudar((e) => { nome(a, 'Louça').obs = 'com esponja nova'; return e; });
+  concluir(b, 'Louça', ['p2']); responder(b, 'mais');
+  await acertarTudo(a, b);
+  assert.equal(nome(b, 'Louça').real, nome(a, 'Louça').real);
+  // Zerar em um zera nos dois.
+  a.mudar((e) => CD.acoes.zerarTempo(e, nome(a, 'Louça').id, op(a.hoje)));
+  await acertarTudo(a, b);
+  assert.equal(nome(b, 'Louça').real, undefined);
+  iguais(a, b);
+});

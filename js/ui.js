@@ -61,17 +61,24 @@
 
   /* ---------- Avisos ---------- */
   let relogio = 0;
-  function avisar(texto, botoes = [], tempo = botoes.length ? 9000 : 5000, itens = []) {
+  /** `pergunta`: { texto, respostas: [{ rotulo, fazer }] }. É opcional: some com o aviso, e responder não fecha o resto. `fazer` devolve o que dizer depois. */
+  function avisar(texto, botoes = [], tempo = botoes.length ? 9000 : 5000, itens = [], pergunta = null) {
     const el = $('#aviso');
     // Com uma janela aberta, o aviso vai para dentro dela: fora, ficaria escuro e sem toque.
     const casa = $$('dialog[open]').at(-1) || document.body;
     if (el.parentNode !== casa) casa.append(el);
-    el.innerHTML = `<p>${esc(texto)}</p>${itens.length ? `<ul>${itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${botoes.length ? `<div>${botoes.map((b, k) => `<button type="button" class="b sutil" data-k="${k}">${esc(b.rotulo)}</button>`).join('')}</div>` : ''}<button type="button" class="b-i" data-fechar aria-label="Fechar aviso">${ico('fechar')}</button>`;
+    el.innerHTML = `<p>${esc(texto)}</p>${itens.length ? `<ul>${itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${pergunta ? `<div class="pergunta" role="group" aria-label="${esc(pergunta.texto)}"><span>${esc(pergunta.texto)}</span>${pergunta.respostas.map((r, k) => `<button type="button" class="b" data-r="${k}">${esc(r.rotulo)}</button>`).join('')}</div>` : ''}${botoes.length ? `<div class="a-botoes">${botoes.map((b, k) => `<button type="button" class="b sutil" data-k="${k}">${esc(b.rotulo)}</button>`).join('')}</div>` : ''}<button type="button" class="b-i" data-fechar aria-label="Fechar aviso">${ico('fechar')}</button>`;
     el.classList.add('visivel');
     el.onclick = (ev) => {
       ev.stopPropagation(); // dentro de uma janela, fechar o aviso não fecha a janela
       const b = ev.target.closest('button');
       if (!b) return;
+      if (b.dataset.r) {
+        const p = $('.pergunta', el);
+        p.innerHTML = `<span tabindex="-1">${esc(pergunta.respostas[b.dataset.r].fazer())}</span>`;
+        p.firstChild.focus({ preventScroll: true });
+        return;
+      }
       fecharAviso();
       if (b.dataset.k) botoes[b.dataset.k].fazer();
       else ($('dialog[open]:last-of-type h2') || $('#tela')).focus({ preventScroll: true });
@@ -84,7 +91,7 @@
   function fecharAviso() { clearTimeout(relogio); $('#aviso').classList.remove('visivel'); $('#aviso').innerHTML = ''; }
   /** A janela vai embora, o aviso fica. */
   function soltarAviso(el) { const a = $('#aviso'); if (el.contains(a)) ($$('dialog[open]').filter((x) => x !== el).at(-1) || document.body).append(a); }
-  const comDesfazer = (texto, outros = []) => avisar(texto, [...outros, { rotulo: 'Desfazer', fazer: CD.app.desfazer }]);
+  const comDesfazer = (texto, outros = [], pergunta = null) => avisar(texto, [...outros, { rotulo: 'Desfazer', fazer: CD.app.desfazer }], pergunta ? 14000 : undefined, [], pergunta);
 
   /* ---------- Janelas: <dialog> nativo, que já prende o foco e fecha com Esc ---------- */
   let origem = null;

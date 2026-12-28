@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
-  const FORMATO = 6; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
+  const FORMATO = 7; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
   const LOTE = 200;
   const LISTAS = { tarefa: 'tarefas', hist: 'historico', excecao: 'excecoes', credito: 'creditos', projeto: 'projetos', compra: 'compras', dica: 'dicas' };
   const CONJUNTOS = { mutirao: 'mutitem', saida: 'saidaitem' }; // uma lista do momento: a capa e os itens, cada um no seu registro
@@ -36,6 +36,8 @@
     if (estado.conquistas) m.set('conquistas', estado.conquistas);
     estado.pessoas.forEach((p, k) => m.set(`pessoa:${p.id}`, { ...p, posicao: k }));
     for (const [tipo, lista] of Object.entries(LISTAS)) for (const x of estado[lista]) m.set(`${tipo}:${x.id}`, x);
+    // O tempo aprendido sai do histórico: cada aparelho faz a mesma conta, e uma resposta não disputa com quem editou a tarefa.
+    for (const { real, ...t } of estado.tarefas) if (real) m.set(`tarefa:${t.id}`, t);
     for (const [nome, tipo] of Object.entries(CONJUNTOS)) {
       if (!estado[nome]) continue;
       const { itens, ...capa } = estado[nome];

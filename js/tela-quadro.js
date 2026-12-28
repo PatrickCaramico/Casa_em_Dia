@@ -16,7 +16,7 @@
     const tarde = CD.acoes.atrasadas(e, hoje);
     const feitas = e.historico.filter((h) => h.data === hoje && h.tipo === 'feito');
     const luzes = [...feitas.map((h) => R.pessoa(e, h.por[0]).cor), ...Array(lista.length + tarde.length).fill('')];
-    const linha = (t) => `<li><button type="button" class="q-tarefa" ${acao('feito', { id: t.id })}><i>${ico('ok')}</i><span><span class="so-leitor">Feito: </span><b>${esc(t.nome)}</b><small>${t.proxima.data < hoje ? 'de outro dia' : CD.disponibilidade.janela(t.proxima.janela).nome}, ${R.duracao(t.minutos)}</small></span></button></li>`;
+    const linha = (t) => `<li><button type="button" class="q-tarefa" ${acao('feito', { id: t.id })}><i>${ico('ok')}</i><span><span class="so-leitor">Feito: </span><b>${esc(t.nome)}</b><small>${t.proxima.data < hoje ? 'de outro dia' : CD.disponibilidade.janela(t.proxima.janela).nome}, ${R.tempo(t)}</small></span></button></li>`;
     const tudo = [...tarde, ...lista];
     const grupos = ativas(e).map((p) => ({ cor: p.cor, topo: `${avatar(p, 'grande')}<h2>${esc(p.nome)}</h2>`, l: tudo.filter((t) => String(t.proxima.resp) === p.id) }));
     const juntos = tudo.filter((t) => t.proxima.resp.length !== 1);

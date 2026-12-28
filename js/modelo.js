@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.8.0';
+  const VERSAO_APP = '1.9.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -101,6 +101,7 @@
     if (refId(v.outro)) r.outro = v.outro;
     if (texto(v.por, 20)) r.por = texto(v.por, 20);
     if (hora(v.hora)) r.hora = v.hora;
+    if (inteiro(v.real, 1, 480, 0)) r.real = inteiro(v.real, 1, 480, 0);
     if (data(v.saiuDe)) { r.saiuDe = v.saiuDe; r.porque = texto(v.porque, 20); }
     return r;
   }
@@ -131,7 +132,7 @@
   function limparPrefs(v) {
     v = objeto(v);
     const { PREFS, FONTES } = CD.perfis;
-    return { tema: um(v.tema, TEMAS, ''), fonte: um(v.fonte, FONTES, PREFS.fonte), contraste: v.contraste === true, claroDe: hora(v.claroDe) || PREFS.claroDe, claroAte: hora(v.claroAte) || PREFS.claroAte };
+    return { tema: um(v.tema, TEMAS, ''), fonte: um(v.fonte, FONTES, PREFS.fonte), contraste: v.contraste === true, claroDe: hora(v.claroDe) || PREFS.claroDe, claroAte: hora(v.claroAte) || PREFS.claroAte, perguntarTempo: v.perguntarTempo !== false };
   }
   function limparPessoa(p, k) {
     p = objeto(p);
@@ -165,6 +166,7 @@
     const r = {};
     if (numero(h.quando)) r.quando = h.quando;
     if (h.tipo === 'reaberta' && ['hoje', 'original'].includes(h.pendente)) r.pendente = h.pendente;
+    if (h.tipo === 'feito' && h.tempo in CD.tempo.RESPOSTAS) r.tempo = h.tempo;
     const passos = lista(h.passos).filter((p) => ['reaberta', 'corrigida'].includes(p.o) && data(p.em)).slice(-10).map((p) => {
       const a = objeto(p.antes);
       return { o: p.o, por: refId(p.por), em: p.em, antes: { por: ids(a.por), data: data(a.data, p.em), hora: hora(a.hora) }, ...(p.pulou === true ? { pulou: true } : {}) };
@@ -199,7 +201,7 @@
     const existe = (x) => pessoas.some((p) => p.id === x);
     const c = objeto(e.config);
     const creditoVale = (x) => existe(x.de) && existe(x.para) && !!data(x.data);
-    return {
+    return CD.tempo.medirTudo({
       versao: VERSAO_DADOS, criadoEm: data(e.criadoEm, hoje), alteradoEm: texto(e.alteradoEm, 30), boasVindas: e.boasVindas === true,
       pessoas, meta: limparMeta(e.meta || base.meta, pessoas),
       excecoes: lista(e.excecoes).filter((x) => existe(x.pessoa) && x.tipo in EXCECOES && data(x.de) && data(x.ate) && x.de <= x.ate)
@@ -225,7 +227,7 @@
         itens: lista(e.saida.itens).slice(0, 60).map((i) => ({ id: id(i.id), nome: texto(i.nome, 80), por: existe(i.por) ? i.por : '', feito: i.feito === true })).filter((i) => i.nome)
       } : null,
       config: { tema: um(c.tema, TEMAS, 'escuro'), minutosHome: inteiro(c.minutosHome, 5, 60, 15), resumoVisto: data(c.resumoVisto), backupEm: data(c.backupEm) }
-    };
+    });
   }
 
   /* ---------- Backup ---------- */

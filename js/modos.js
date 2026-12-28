@@ -5,6 +5,7 @@
   const D = CD.datas;
   const { abertas, ativas, partilha } = CD.equilibrio;
   const { janelaAgora, bloqueado } = CD.disponibilidade;
+  const { real } = CD.tempo;
 
   /**
    * O que dá para adiantar em `minutos`, sem começar nada que não caiba.
@@ -16,25 +17,25 @@
     for (const t of abertas(estado)) {
       const o = t.proxima;
       const dias = D.diferenca(hoje, o.data);
-      if (t.minutos > minutos || t.quem === 'juntos' || (t.quem !== 'qualquer' && t.quem !== pessoa)) continue;
+      if (real(t) > minutos || t.quem === 'juntos' || (t.quem !== 'qualquer' && t.quem !== pessoa)) continue;
       if (dias > Math.min(7, CD.recorrencia.ciclo(t.freq) / 2)) continue; // cedo demais: ia vencer de novo logo
       const naHora = t.janela === 'qualquer' || t.janela === periodo || dias < 0;
       if (!naHora && dias > 0) continue;
-      const valor = (dias < 0 ? 60 : dias === 0 ? 40 : 12) + (naHora ? 10 : 0) + (o.resp.includes(pessoa) ? 15 : 0) + t.minutos;
-      candidatas.push({ t, valor, porque: dias < 0 ? 'atrasada' : dias === 0 ? 'hoje' : 'adianta' });
+      const valor = (dias < 0 ? 60 : dias === 0 ? 40 : 12) + (naHora ? 10 : 0) + (o.resp.includes(pessoa) ? 15 : 0) + real(t);
+      candidatas.push({ t, minutos: real(t), valor, porque: dias < 0 ? 'atrasada' : dias === 0 ? 'hoje' : 'adianta' });
     }
     // Mochila: melhor[c] é a melhor escolha usando até c minutos.
     const melhor = Array.from({ length: minutos + 1 }, () => ({ valor: 0, itens: [] }));
     for (const c of candidatas) {
-      for (let m = minutos; m >= c.t.minutos; m--) {
-        const antes = melhor[m - c.t.minutos];
+      for (let m = minutos; m >= c.minutos; m--) {
+        const antes = melhor[m - c.minutos];
         if (antes.valor + c.valor > melhor[m].valor) melhor[m] = { valor: antes.valor + c.valor, itens: [...antes.itens, c] };
       }
     }
     const itens = melhor[minutos].itens.sort((a, b) => b.valor - a.valor);
     return {
-      itens: itens.map((c) => ({ tarefa: c.t.id, nome: c.t.nome, minutos: c.t.minutos, porque: c.porque, resp: c.t.proxima.resp })),
-      total: itens.reduce((s, c) => s + c.t.minutos, 0)
+      itens: itens.map((c) => ({ tarefa: c.t.id, nome: c.t.nome, minutos: c.minutos, porque: c.porque, resp: c.t.proxima.resp })),
+      total: itens.reduce((s, c) => s + c.minutos, 0)
     };
   }
 
@@ -56,7 +57,7 @@
     const pessoas = ativas(estado).filter((p) => tempos[p.id] > 0 && !bloqueado(estado, p.id, hoje));
     const doQuadro = abertas(estado).filter((t) => !t.manutencao && t.comodo !== 'lavanderia' && t.quem !== 'juntos')
       .filter((t) => !t.ultima || D.diferenca(t.ultima.data, hoje) >= Math.min(2, CD.recorrencia.ciclo(t.freq)))
-      .map((t) => ({ tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: t.minutos, fixa: t.quem !== 'qualquer' ? t.quem : '', ordem: ORDEM[t.comodo] + (t.proxima.data <= hoje ? -0.5 : 0) + (CD.recorrencia.ciclo(t.freq) > 20 ? 4 : 0) }));
+      .map((t) => ({ tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: real(t), fixa: t.quem !== 'qualquer' ? t.quem : '', ordem: ORDEM[t.comodo] + (t.proxima.data <= hoje ? -0.5 : 0) + (CD.recorrencia.ciclo(t.freq) > 20 ? 4 : 0) }));
     const temLouca = doQuadro.some((t) => /louça/i.test(t.nome));
     const extras = EXTRAS.filter((e) => !(temLouca && /pia/.test(e.nome))).map((e, k) => ({ tarefa: '', fixa: '', ordem: k === 0 ? -1 : ORDEM[e.comodo] + 0.4, ...e }));
     const sobra = Object.fromEntries(pessoas.map((p) => [p.id, tempos[p.id]]));

@@ -27,7 +27,7 @@
         l.push({ ...x, tipo: x.planejada < hoje ? 'atrasada' : 'pendente', aberta: primeira && !!proxima && proxima.vence === x.vence });
       }
     } else {
-      for (const t of abertas(estado)) if (t.proxima.data === data) l.push({ ...t.proxima, tipo: 'atrasada', aberta: true, tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: t.minutos, esforco: t.esforco, pontos: pontos(t), planejada: data });
+      for (const t of abertas(estado)) if (t.proxima.data === data) l.push({ ...t.proxima, tipo: 'atrasada', aberta: true, tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: CD.tempo.real(t), esforco: t.esforco, pontos: pontos(t), planejada: data });
     }
     for (const h of estado.historico) {
       const deste = h.tipo === 'feito' ? h.data === data : h.tipo === 'pulou' && D.maior(h.planejada, h.data) === data;
@@ -35,7 +35,7 @@
     }
     for (const t of abertas(estado)) {
       const o = t.proxima;
-      if (o.motivo.saiuDe === data && o.data > data) l.push({ tipo: 'adiada', aberta: true, tarefa: t.id, nome: t.nome, janela: o.janela, resp: o.resp, minutos: t.minutos, pontos: 0, para: o.data });
+      if (o.motivo.saiuDe === data && o.data > data) l.push({ tipo: 'adiada', aberta: true, tarefa: t.id, nome: t.nome, janela: o.janela, resp: o.resp, minutos: CD.tempo.real(t), pontos: 0, para: o.data });
     }
     return l.sort((a, b) => (b.tipo === 'atrasada') - (a.tipo === 'atrasada') || ordem(a.janela) - ordem(b.janela));
   }

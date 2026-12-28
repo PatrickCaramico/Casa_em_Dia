@@ -7,6 +7,7 @@
   const D = CD.datas;
   const { JANELAS, doDia, impede, bloqueado } = CD.disponibilidade;
   const { HORIZONTE, pontos, ativas, abertas, partilha, teto, espaco, creditosAbertos } = CD.equilibrio;
+  const { real } = CD.tempo;
   const BUSCA = 21; // até quantos dias à frente procurar quando ninguém pode na data
 
   /** O que cada pessoa já tem em cada dia: pontos e minutos por período. Atrasadas não entram: elas têm um aviso próprio. */
@@ -19,7 +20,7 @@
       c.minutos[janela] = (c.minutos[janela] || 0) + min;
       c.vezes[janela] = (c.vezes[janela] || 0) + 1;
     });
-    for (const t of abertas(estado)) if (t.id !== menos && t.proxima.data >= hoje) somar(t.proxima.resp, t.proxima.data, pontos(t), t.proxima.janela, t.minutos);
+    for (const t of abertas(estado)) if (t.id !== menos && t.proxima.data >= hoje) somar(t.proxima.resp, t.proxima.data, pontos(t), t.proxima.janela, real(t));
     for (let i = estado.historico.length - 1; i >= 0 && estado.historico[i].data >= hoje; i--) {
       const h = estado.historico[i];
       if (h.tipo === 'feito') somar(h.por, h.data, h.pontos, h.janela, h.minutos);
@@ -40,7 +41,7 @@
       const pessoa = estado.pessoas.find((p) => p.id === id);
       const c = carga(id, data);
       // Criança só entra sozinha no que é leve e rápido, a não ser que a tarefa seja dela.
-      if (pessoa.crianca && equipe.length === 1 && t.quem !== id && (t.manutencao || t.esforco !== 'leve' || t.minutos > 15)) return 'crianca';
+      if (pessoa.crianca && equipe.length === 1 && t.quem !== id && (t.manutencao || t.esforco !== 'leve' || real(t) > 15)) return 'crianca';
       const motivo = impede(doDia(estado, pessoa, data).janelas[janela], t, c.minutos[janela], c.vezes[janela]);
       if (motivo) return motivo;
       // Uma tarefa que sozinha passa do teto só entra em dia vazio.
@@ -54,6 +55,14 @@
    * op: hoje; agora (minutos do dia, para não marcar em período que já passou); fixarData; evitar e preferir (pessoas).
    */
   function distribuir(estado, t, base, op) {
+    const r = escolher(estado, t, base, op);
+    if (real(t) === t.minutos) return r;
+    // Se com o tempo estimado a escolha seria outra, o motivo conta que foi o tempo na prática.
+    const s = escolher(estado, { ...t, real: 0 }, base, op);
+    if (s.data !== r.data || String(s.resp) !== String(r.resp)) r.motivo.real = real(t);
+    return r;
+  }
+  function escolher(estado, t, base, op) {
     const { hoje } = op;
     const inicio = D.maior(base, hoje);
     const grupos = equipes(estado, t).filter((g) => !(op.evitar && g.length === 1 && g[0] === op.evitar));
@@ -187,7 +196,7 @@
       for (const t of doDia) {
         const o = t.proxima;
         saida.push({
-          data, tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: t.minutos, pontos: pontos(t), esforco: t.esforco, manutencao: t.manutencao,
+          data, tarefa: t.id, nome: t.nome, comodo: t.comodo, minutos: real(t), pontos: pontos(t), esforco: t.esforco, manutencao: t.manutencao,
           resp: [...o.resp], janela: o.janela, motivo: o.motivo, aviso: o.aviso, vence: o.vence, planejada: o.data
         });
         if (o.resp.length) CD.acoes.concluir(copia, t.id, { ...op2, por: o.resp });
