@@ -28,7 +28,7 @@
     termometro: 'M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v7', bateria: 'M4 8h14v8H4zM20.5 11v2M6.5 10.5v3', baixar: 'M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14', abrir: 'M4 18.5v-13h6l2 2.5h8v10.5z',
     aviso: 'M12 4 3.5 19h17zM12 10v4M12 16.5h.01', foto: 'M4 7.5h4l1.5-2.5h5L16 7.5h4V19H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', cadeado: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', voltar: 'M9 7l-4.5 4.5L9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2',
     relogioVolta: 'M4.5 5v4.5H9M4.8 9.3A8 8 0 1 1 4 12.5M12 8v4.5l3 1.8', menu: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', celular: 'M8 3.5h8v17H8zM11 17.5h2',
-    carrinho: 'M3.5 5H6l2.2 10h9.3L20 8H7M9.5 19h.01M16.5 19h.01', tela: 'M4 5h16v11H4zM9 20h6M12 16v4', porta: 'M6 20.5V4h9v16.5M3.5 20.5h17M12 12h.01M15 7h3v13.5'
+    carrinho: 'M3.5 5H6l2.2 10h9.3L20 8H7M9.5 19h.01M16.5 19h.01', seta: 'm9 5 7 7-7 7', tela: 'M4 5h16v11H4zM9 20h6M12 16v4', porta: 'M6 20.5V4h9v16.5M3.5 20.5h17M12 12h.01M15 7h3v13.5'
   };
   const ico = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[n] || ''}"/></svg>`;
 
@@ -63,14 +63,18 @@
   let relogio = 0;
   function avisar(texto, botoes = [], tempo = botoes.length ? 9000 : 5000, itens = []) {
     const el = $('#aviso');
+    // Com uma janela aberta, o aviso vai para dentro dela: fora, ficaria escuro e sem toque.
+    const casa = $$('dialog[open]').at(-1) || document.body;
+    if (el.parentNode !== casa) casa.append(el);
     el.innerHTML = `<p>${esc(texto)}</p>${itens.length ? `<ul>${itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${botoes.length ? `<div>${botoes.map((b, k) => `<button type="button" class="b sutil" data-k="${k}">${esc(b.rotulo)}</button>`).join('')}</div>` : ''}<button type="button" class="b-i" data-fechar aria-label="Fechar aviso">${ico('fechar')}</button>`;
     el.classList.add('visivel');
     el.onclick = (ev) => {
+      ev.stopPropagation(); // dentro de uma janela, fechar o aviso não fecha a janela
       const b = ev.target.closest('button');
       if (!b) return;
       fecharAviso();
       if (b.dataset.k) botoes[b.dataset.k].fazer();
-      else $('#tela').focus({ preventScroll: true });
+      else ($('dialog[open]:last-of-type h2') || $('#tela')).focus({ preventScroll: true });
     };
     const contar = () => { clearTimeout(relogio); relogio = setTimeout(fecharAviso, tempo); };
     el.onmouseenter = el.onfocusin = () => clearTimeout(relogio); // quem está lendo não é interrompido
@@ -78,6 +82,8 @@
     contar();
   }
   function fecharAviso() { clearTimeout(relogio); $('#aviso').classList.remove('visivel'); $('#aviso').innerHTML = ''; }
+  /** A janela vai embora, o aviso fica. */
+  function soltarAviso(el) { const a = $('#aviso'); if (el.contains(a)) ($$('dialog[open]').filter((x) => x !== el).at(-1) || document.body).append(a); }
   const comDesfazer = (texto, outros = []) => avisar(texto, [...outros, { rotulo: 'Desfazer', fazer: CD.app.desfazer }]);
 
   /* ---------- Janelas: <dialog> nativo, que já prende o foco e fecha com Esc ---------- */
@@ -98,13 +104,19 @@
       if (enviar && enviar(new FormData(form), form) !== false) fecharJanela();
     });
     el.addEventListener('click', (ev) => { if (ev.target === el || ev.target.closest('[data-fechar]')) fecharJanela(); });
-    el.addEventListener('close', () => { el.remove(); if (origem) { const x = $(`[data-foco="${CSS.escape(origem)}"]`); if (x) x.focus(); } });
+    el.addEventListener('close', () => {
+      soltarAviso(el);
+      el.remove();
+      const outra = $$('dialog[open]').at(-1);
+      const x = origem && $(`[data-foco="${CSS.escape(origem)}"]`, outra || document);
+      if (x) x.focus(); else if (outra && !outra.contains(document.activeElement)) $('h2', outra).focus();
+    });
     el.showModal();
     $('#janela-t', el).focus();
     if (ligar) ligar(el);
     return el;
   }
-  function fecharJanela() { const el = $('dialog.janela'); if (el) { el.close(); el.remove(); } }
+  function fecharJanela() { const el = $('dialog.janela'); if (el) { soltarAviso(el); el.close(); el.remove(); } }
   /** Só para o que não tem volta ou apaga de verdade. */
   const confirmar = (titulo, texto, rotulo, fazer) => janela({ titulo, corpo: `<p>${esc(texto)}</p>`, enviar: () => { fazer(); }, rotulo, perigo: true, classe: 'curta', rodape: '<button type="button" class="b sutil" data-fechar>Cancelar</button>' });
 
@@ -117,5 +129,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  CD.ui = { esc, $, $$, ico, avatar, folhaDeFotos, visao, avatares, acao, botao, vazio, opcoes, escolha, marcar, avisar, fecharAviso, comDesfazer, janela, fecharJanela, confirmar, baixar };
+  CD.ui = { esc, $, $$, ico, avatar, folhaDeFotos, visao, avatares, acao, botao, vazio, opcoes, escolha, marcar, avisar, fecharAviso, soltarAviso, comDesfazer, janela, fecharJanela, confirmar, baixar };
 })();

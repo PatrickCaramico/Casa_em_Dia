@@ -151,14 +151,14 @@
       titulo: t.nome, classe: 'gaveta',
       corpo: `<p class="t-info">${[D.relativa(o.data, op.hoje), CD.disponibilidade.janela(o.janela).quando, R.duracao(t.minutos), CD.recorrencia.descrever(t.freq)].join(' · ')}</p>
         <p class="t-motivo">${esc(R.textoMotivo(e, o, op.hoje))}</p>${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}
-        <h3>Feito por</h3><div class="linha quem-fez">${ativas(e).map((p) => `<button type="button" class="b${o.resp.includes(p.id) ? ' forte' : ''}" ${acao('feito-por', { id, por: p.id })}>${avatar(p)}<span>${esc(p.nome)}</span></button>`).join('')}
-        ${ativas(e).length > 1 ? `<button type="button" class="b" ${acao('feito-por', { id, por: ativas(e).map((p) => p.id).join(',') })}><span>${ativas(e).length === 2 ? 'Os dois' : 'Todo mundo'}</span></button>` : ''}</div>
+        ${o.data <= op.hoje || t.manutencao ? `<h3>Feito por</h3><div class="linha quem-fez">${ativas(e).map((p) => `<button type="button" class="b${o.resp.includes(p.id) ? ' forte' : ''}" ${acao('feito-por', { id, por: p.id })}>${avatar(p)}<span>${esc(p.nome)}</span></button>`).join('')}
+        ${ativas(e).length > 1 ? `<button type="button" class="b" ${acao('feito-por', { id, por: ativas(e).map((p) => p.id).join(',') })}><span>${ativas(e).length === 2 ? 'Os dois' : 'Todo mundo'}</span></button>` : ''}</div>` : ''}
         ${o.data <= op.hoje ? `<h3>Hoje não consigo</h3><div class="opcoes">
           ${alt.passar ? grande('mao', `Passar ${R.nome(e, alt.passar.resp[0], 'para')}`, `Cabe hoje, ${CD.disponibilidade.janela(alt.passar.janela).quando}. Fica anotado para compensar depois.`, 'nao-consigo', { modo: 'passar' }) : outra && t.quem === 'qualquer' ? `<p class="dica">${esc(R.maiuscula(R.nome(e, outra.id)))} não tem espaço hoje, então o melhor é reagendar.</p>` : ''}
           ${alt.reagendar ? grande('semana', `Reagendar ${D.para(alt.reagendar.data, op.hoje)}`, `Com ${R.nomes(e, alt.reagendar.resp)}, ${CD.disponibilidade.janela(alt.reagendar.janela).quando}`, 'nao-consigo', { modo: 'reagendar' }) : ''}</div>` : ''}
         <h3>Adiar</h3><div class="linha">${botao('Amanhã', 'adiar', { id, data: D.somar(op.hoje, 1) })}${D.somar(op.hoje, 1) === sabado ? '' : botao('Fim de semana', 'adiar', { id, data: sabado })}
           <label class="campo-data"><span>Outra data</span><input type="date" min="${op.hoje}" data-adiar="${id}"></label></div>
-        <div class="opcoes finais">${outra ? grande('trocar', 'Trocar', `Passa esta vez ${R.nome(e, outra.id, 'para')}`, 'trocar', {}) : ''}
+        <div class="opcoes finais">${o.data > op.hoje ? grande('sol', 'Adiantar para hoje', 'Para quem quer fazer antes', 'mover-para', { data: op.hoje }) : ''}${grande('semana', 'Mover para outro dia', 'Mostra em quais dias cabe', 'mover', {})}${outra ? grande('trocar', 'Trocar', `Passa esta vez ${R.nome(e, outra.id, 'para')}`, 'trocar', {}) : ''}
           ${t.freq.tipo !== 'unica' ? grande('pular', 'Pular esta vez', `Próxima ${D.no(CD.recorrencia.proxima(t.freq, { vence: o.vence, feito: op.hoje, pulou: true }), op.hoje)}`, 'pular', {}) : ''}${grande('editar', 'Editar tarefa', 'Nome, frequência, duração e quem faz', 'editar', {})}</div>`,
       ligar: (el) => $('[data-adiar]', el).addEventListener('change', (ev) => { if (D.valida(ev.target.value) && ev.target.value >= op.hoje) app.acoes.adiar({ id, data: ev.target.value }); })
     });

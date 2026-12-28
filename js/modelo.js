@@ -6,7 +6,7 @@
   const D = CD.datas;
   const { JANELAS, EXCECOES, rotinaModelo } = CD.disponibilidade;
 
-  const VERSAO_APP = '1.7.1';
+  const VERSAO_APP = '1.8.0';
   const VERSAO_DADOS = 1; // ao mudar o formato, suba e acrescente a conversão em MIGRACOES
   const MIGRACOES = {};
   const MARCA = 'casa-em-dia';
@@ -45,7 +45,7 @@
 
   function criarPessoa(p, posicao = 0) {
     const cores = Object.keys(CORES);
-    return { id: novoId(), nome: 'Pessoa', inicial: '', cor: cores[posicao % cores.length], artigo: '', rotina: rotinaModelo('livre'), teto: { uteis: 8, fds: 14 }, foto: '', avatar: '', pin: '', prefs: { ...CD.perfis.PREFS }, crianca: false, ativa: true, ...p };
+    return { id: novoId(), nome: 'Pessoa', inicial: '', cor: cores[posicao % cores.length], artigo: '', rotina: rotinaModelo('livre'), teto: { uteis: 8, fds: 14 }, foto: '', avatar: '', pin: '', prefs: { ...CD.perfis.PREFS }, aniversario: '', crianca: false, ativa: true, ...p };
   }
 
   function estadoInicial(hoje) {
@@ -141,7 +141,7 @@
       id: id(p.id), nome, inicial: texto(p.inicial, 2), cor: um(p.cor, CORES, Object.keys(CORES)[k % 6]), artigo: um(p.artigo, ['a', 'o'], ''),
       rotina: rotina.map((r) => { r = objeto(r); return { ...Object.fromEntries(JANELAS.map((j) => [j.id, um(r[j.id], SITUACOES, 'livre')])), chega: hora(r.chega) }; }),
       teto: { uteis: inteiro(objeto(p.teto).uteis, 1, 60, 8), fds: inteiro(objeto(p.teto).fds, 1, 60, 14) },
-      foto: foto(p.foto), avatar: CD.avatares.existe(p.avatar) ? p.avatar : '', pin: /^[a-z0-9]{1,8}$/.test(p.pin) ? p.pin : '', prefs: limparPrefs(p.prefs), crianca: p.crianca === true, ativa: p.ativa !== false
+      foto: foto(p.foto), avatar: CD.avatares.existe(p.avatar) ? p.avatar : '', pin: /^[a-z0-9]{1,8}$/.test(p.pin) ? p.pin : '', prefs: limparPrefs(p.prefs), aniversario: D.valida(`2000-${p.aniversario}`) ? p.aniversario : '', crianca: p.crianca === true, ativa: p.ativa !== false
     };
   }
   function limparMeta(meta, pessoas) {

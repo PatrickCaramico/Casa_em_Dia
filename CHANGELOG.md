@@ -1,5 +1,22 @@
 # Histórico de versões
 
+## 1.8.0 (27/12/2026)
+
+- **Tocar no dia abre o dia inteiro:** na Semana, cada cartão abre um painel com tudo daquele dia (pendente, feito, pulado e adiado), por pessoa e por período, sem corte. Dá para agir dali mesmo, e o cartão acompanha na hora.
+- **Minhas ou Casa toda** também dentro do painel, sem mudar o filtro da Semana.
+- **Sem concluir por engano:** em um dia que ainda vem, as opções são mover, adiar, trocar, pular, editar e "Adiantar para hoje".
+- **O endereço guarda o dia:** o voltar do navegador fecha o painel, e as setas do teclado andam entre os dias.
+- **Cartão mais honesto:** total de tarefas e de tempo, "+3 tarefas" quando não cabe tudo, e um sinal para atraso, rotina diferente e dia livre.
+- **Começo sem conta pronta:** a barra de esforço só fala em equilíbrio quando os dois lados têm tarefas feitas, ou depois de duas semanas completas.
+- **Mover entre dias:** arraste no computador, ou use "Mover para outro dia". Se a pessoa está fora ou no teto, o app diz por quê e sugere quem pode ou o próximo dia que cabe.
+- **Outras semanas:** setas para até três semanas à frente e para as que passaram, que são só para ver.
+- **A semana em uma frase,** com um botão para passar uma tarefa quando o dia de alguém pesa.
+- **Nova tarefa direto no dia,** de uma vez só ou repetida a partir dele.
+- **Feriados nacionais e aniversários** no cartão, só como lembrete. O aniversário se cadastra em Configurações, nos dados da pessoa.
+- **Mandar o dia** por texto ou imagem para quem não está com o app aberto.
+- **Avisos dentro das janelas:** apareciam atrás delas, sem dar para tocar.
+- Com a sincronização ligada, os dois aparelhos precisam estar na 1.8.0.
+
 ## 1.7.1 (27/12/2026)
 
 - **Foto que podia se perder:** ao corrigir uma conclusão, tocar em Salvar logo depois de escolher a foto agora espera ela ficar pronta, e a foto escolhida enquanto a antiga ainda carregava não some mais. Desfazer traz a foto anterior nos dois casos.

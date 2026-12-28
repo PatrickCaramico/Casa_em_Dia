@@ -101,13 +101,28 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
 
 **Atraso não se multiplica.** Cada tarefa tem uma única ocorrência aberta. Dez dias sem varrer continuam sendo uma varrida.
 
+## Um dia por inteiro
+
+Na Semana, toque em um dia. Abre um painel com tudo daquele dia, por pessoa e por período: o que falta, o que foi feito, o que foi pulado e o que foi para outra data. Dá para concluir, adiar, trocar, reabrir e corrigir dali mesmo.
+
+<img src="docs/celular-dia.webp" alt="Detalhe de um dia no celular, com as tarefas de cada pessoa por período" width="265"> <img src="docs/celular-mover.webp" alt="Mover uma tarefa: em quais dias cabe e por que não cabe nos outros" width="265">
+
+![Detalhe de um dia no computador, ao lado da Semana](docs/dia.webp)
+
+- **Mover entre dias:** arraste no computador, ou use *Mover para outro dia*. Se a pessoa está fora ou no teto, o app diz por quê e sugere quem pode ou o próximo dia que cabe. A escolha de vocês vale mais que a dele.
+- **Um dia que ainda vem não se conclui por engano:** ali a opção é *Adiantar para hoje*.
+- **Repetições previstas** (a louça de quinta, enquanto a de hoje não foi feita) aparecem como previsão e só se editam. As outras ações chegam quando a vez anterior for feita.
+- **Outras semanas:** as setas mostram até três à frente. As que passaram são só para ver; correções ficam no Histórico.
+- **Feriados nacionais e aniversários** aparecem no cartão e não mudam a divisão.
+- **Mandar o dia** por texto ou imagem, para quem não está com o app aberto.
+
 ## O que mais ele faz
 
 - **Tenho 10 minutos:** diga o tempo e receba uma lista que cabe nele, começando pelo que atrasou.
 - **Sugestões gentis:** "ficou para depois em 4 das últimas 6 segundas, quer mudar para terça?". Um toque aceita, outro dispensa para sempre, e nunca há mais de uma por dia.
 - **Tipo de casa:** casal, quem mora só, república ou família, com pessoas, divisão e tarefas de partida. Criança recebe só tarefas leves de até 15 minutos.
 - **Busca geral:** na lupa ou com Ctrl+K, acha tarefas, projetos, mercado, telas e atalhos.
-- **Gestos e teclado:** no celular, arraste a tarefa para a direita para concluir ou para a esquerda para adiar. No computador, com o foco em uma tarefa de Hoje, setas andam, Enter abre, C conclui e A adia.
+- **Gestos e teclado:** no celular, arraste a tarefa para a direita para concluir ou para a esquerda para adiar. No computador, com o foco em uma tarefa, setas andam, Enter abre, C conclui e A adia.
 - **Conquistas leves:** cada semana que termina sem nada para trás traz um detalhe para a casa: flores, um gato, uma árvore, luzes de Natal em dezembro. O que foi ganho não se perde, e não há placar entre vocês.
 - **Foto da tarefa feita,** opcional por tarefa. Fica só no aparelho, some depois de 90 dias e dá para compartilhar.
 - **Energia do dia:** cansado, normal ou disposto. O teto de hoje muda, e o app redistribui ou adianta o que cabe.
@@ -192,6 +207,7 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | `js/disponibilidade.js` | Rotina, exceções e o que cabe em cada período |
 | `js/equilibrio.js`, `js/rodizio.js` | Pontos, divisão combinada, escolha do responsável e previsão da semana |
 | `js/rotina.js` | A rotina de um dia: quem fica com o quê, a prévia e a volta ao que era |
+| `js/dias.js`, `js/feriados.js` | Tudo o que há em um dia, o que cabe em cada data, a frase da semana e os feriados |
 | `js/acoes.js`, `js/modos.js` | Concluir, reabrir, corrigir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |
@@ -216,6 +232,7 @@ Para lançar uma versão, suba o número em `package.json` e `js/modelo.js`, esc
 
 ## Próximos passos
 
+- **Agir em repetições previstas:** mover ou trocar a louça de quinta antes de a de hoje ser feita.
 - **Notificações de verdade**, com um servidor pequeno e opcional para quem quiser ligar.
 
 ## Licença

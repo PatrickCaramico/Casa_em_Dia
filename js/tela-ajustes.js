@@ -87,6 +87,7 @@
         <fieldset class="escolha cores"><legend>Cor</legend><div>${Object.entries(M.CORES).map(([c, n]) => `<label data-cor="${c}"><input type="radio" name="cor" value="${c}"${c === p.cor ? ' checked' : ''}><span><i class="ponto"></i>${n}</span></label>`).join('')}</div></fieldset>
         ${escolha('artigo', 'Como o app fala', { a: 'a, da', o: 'o, do', '': 'só o nome' }, p.artigo, 'larga')}
         <fieldset class="marcas"><legend>Teto de esforço por dia, em pontos</legend><div class="grade"><label class="campo">Dias úteis<input type="number" name="uteis" min="1" max="60" inputmode="numeric" value="${p.teto.uteis}"></label><label class="campo">Fim de semana<input type="number" name="fds" min="1" max="60" inputmode="numeric" value="${p.teto.fds}"></label></div></fieldset>
+        <label class="campo campo-dia">Aniversário, dia e mês (opcional)<input name="aniversario" inputmode="numeric" maxlength="5" placeholder="25/03" value="${p.aniversario ? p.aniversario.split('-').reverse().join('/') : ''}" autocomplete="off"></label>
         ${CD.ui.marcar('crianca', 'É criança: recebe só tarefas leves de até 15 minutos', p.crianca)}
         <p class="dica">1 ponto é igual a 10 minutos de tarefa leve. Média pesa 1,5 e pesada pesa 2.</p>`,
       rodape: id && ativas(e).length > 1 ? `<button type="button" class="b sutil perigo-t" ${acao('pessoa-tirar', { id })}>${ico('lixo')}<span>Tirar do quadro</span></button>` : '',
@@ -94,7 +95,11 @@
       enviar: (f, form) => {
         const nome = f.get('nome').trim();
         if (!nome) { avisar('Dê um nome para a pessoa.'); form.elements.nome.focus(); return false; }
-        const dados = { nome, inicial: f.get('inicial').trim(), cor: f.get('cor'), artigo: f.get('artigo'), crianca: f.has('crianca'), teto: { uteis: f.get('uteis'), fds: f.get('fds') } };
+        const niver = f.get('aniversario').trim();
+        const [, dd, mm] = niver.match(/^(\d{1,2})\/(\d{1,2})$/) || [];
+        const aniversario = dd ? `${mm.padStart(2, '0')}-${dd.padStart(2, '0')}` : '';
+        if (niver && !CD.datas.valida(`2000-${aniversario}`)) { avisar('Escreva o aniversário como dia/mês, por exemplo 25/03.'); form.elements.aniversario.focus(); return false; }
+        const dados = { nome, aniversario, inicial: f.get('inicial').trim(), cor: f.get('cor'), artigo: f.get('artigo'), crianca: f.has('crianca'), teto: { uteis: f.get('uteis'), fds: f.get('fds') } };
         app.revisarCom(`${id ? 'Editar' : 'Adicionar'} ${nome}`, (x) => {
           const atual = id ? x.pessoas.find((y) => y.id === id) : M.criarPessoa({}, x.pessoas.length);
           const nova = M.limparPessoa({ ...atual, ...dados }, 0);

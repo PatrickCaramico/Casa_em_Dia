@@ -1,6 +1,68 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.8.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Tocar no dia abre o dia inteiro:",
+    "d": "na Semana, cada cartão abre um painel com tudo daquele dia (pendente, feito, pulado e adiado), por pessoa e por período, sem corte. Dá para agir dali mesmo, e o cartão acompanha na hora."
+   },
+   {
+    "t": "Minhas ou Casa toda",
+    "d": "também dentro do painel, sem mudar o filtro da Semana."
+   },
+   {
+    "t": "Sem concluir por engano:",
+    "d": "em um dia que ainda vem, as opções são mover, adiar, trocar, pular, editar e \"Adiantar para hoje\"."
+   },
+   {
+    "t": "O endereço guarda o dia:",
+    "d": "o voltar do navegador fecha o painel, e as setas do teclado andam entre os dias."
+   },
+   {
+    "t": "Cartão mais honesto:",
+    "d": "total de tarefas e de tempo, \"+3 tarefas\" quando não cabe tudo, e um sinal para atraso, rotina diferente e dia livre."
+   },
+   {
+    "t": "Começo sem conta pronta:",
+    "d": "a barra de esforço só fala em equilíbrio quando os dois lados têm tarefas feitas, ou depois de duas semanas completas."
+   },
+   {
+    "t": "Mover entre dias:",
+    "d": "arraste no computador, ou use \"Mover para outro dia\". Se a pessoa está fora ou no teto, o app diz por quê e sugere quem pode ou o próximo dia que cabe."
+   },
+   {
+    "t": "Outras semanas:",
+    "d": "setas para até três semanas à frente e para as que passaram, que são só para ver."
+   },
+   {
+    "t": "A semana em uma frase,",
+    "d": "com um botão para passar uma tarefa quando o dia de alguém pesa."
+   },
+   {
+    "t": "Nova tarefa direto no dia,",
+    "d": "de uma vez só ou repetida a partir dele."
+   },
+   {
+    "t": "Feriados nacionais e aniversários",
+    "d": "no cartão, só como lembrete. O aniversário se cadastra em Configurações, nos dados da pessoa."
+   },
+   {
+    "t": "Mandar o dia",
+    "d": "por texto ou imagem para quem não está com o app aberto."
+   },
+   {
+    "t": "Avisos dentro das janelas:",
+    "d": "apareciam atrás delas, sem dar para tocar."
+   },
+   {
+    "t": "",
+    "d": "Com a sincronização ligada, os dois aparelhos precisam estar na 1.8.0."
+   }
+  ]
+ },
+ {
   "versao": "1.7.1",
   "data": "27/12/2026",
   "mudancas": [
