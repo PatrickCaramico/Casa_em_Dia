@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.7.1 (27/12/2026)
+
+- **Foto que podia se perder:** ao corrigir uma conclusão, tocar em Salvar logo depois de escolher a foto agora espera ela ficar pronta, e a foto escolhida enquanto a antiga ainda carregava não some mais. Desfazer traz a foto anterior nos dois casos.
+
 ## 1.7.0 (27/12/2026)
 
 - **Minha rotina:** no seu perfil, em Configurações, a semana de sempre e os dias que fogem dela. "Amanhã na empresa" e "Amanhã em casa" já vêm com os horários que você costuma usar.

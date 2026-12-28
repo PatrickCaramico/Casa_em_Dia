@@ -1,6 +1,16 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.7.1",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Foto que podia se perder:",
+    "d": "ao corrigir uma conclusão, tocar em Salvar logo depois de escolher a foto agora espera ela ficar pronta, e a foto escolhida enquanto a antiga ainda carregava não some mais. Desfazer traz a foto anterior nos dois casos."
+   }
+  ]
+ },
+ {
   "versao": "1.7.0",
   "data": "27/12/2026",
   "mudancas": [

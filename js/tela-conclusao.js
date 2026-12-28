@@ -62,34 +62,46 @@
     let guardada; // a foto de agora, para o desfazer
     let nova; // undefined: não mexeu; null: remover; Blob: trocar
     let url = '';
+    let pronta = null; // promessa da foto ainda sendo lida ou preparada: Salvar espera por ela
+    let salvando = false;
+    const esperar = (p) => { const minha = p.finally(() => { if (pronta === minha) pronta = null; }); pronta = minha; return minha; };
     janela({
       titulo: h.nome, classe: 'gaveta', rotulo: 'Salvar',
       corpo: `<fieldset class="marcas"><legend>Quem fez</legend>${pessoas.map((p) => marcar('por', p.nome, h.por.includes(p.id), p.id)).join('')}</fieldset>
         <div class="grade"><label class="campo">Dia<input type="date" name="data" max="${hoje}" value="${h.data}" required></label><label class="campo">Hora<input type="time" name="hora" value="${h.hora}"></label></div>
-        <fieldset class="c-foto"><legend>Foto</legend><div id="c-foto"></div></fieldset>
+        <fieldset class="c-foto"><legend>Foto</legend><div id="c-foto"><span id="c-ver"></span><label class="b"><input type="file" accept="image/*" class="so-leitor" id="c-arquivo">${ico('foto')}<span id="c-rotulo">Juntar foto</span></label><button type="button" class="b sutil" data-tirar hidden>Remover</button></div></fieldset>
         <p class="dica">Salvar refaz os pontos, os favores e a data da próxima vez. A mudança fica anotada no Histórico.</p>
         <h3>Não foi feita de verdade?</h3><div class="linha">${botao(t && t.manutencao ? 'Reabrir para hoje' : 'Voltar para hoje', 'reabrir', { id, para: 'hoje' }, { icone: 'voltar' })}${t && h.planejada !== hoje ? botao(`Voltar para ${/^\d/.test(D.relativa(h.planejada, hoje)) ? 'o dia ' : ''}${D.relativa(h.planejada, hoje)}`, 'reabrir', { id, para: 'original' }) : ''}</div>
         ${notas.length ? `<h3>Anotações</h3><ul class="c-notas">${notas.map((n) => `<li>${esc(R.maiuscula(n))}</li>`).join('')}</ul>` : ''}`,
       ligar: async (el) => {
         const lugar = $('#c-foto', el);
+        // O campo nunca é recriado: o seletor de fotos do aparelho pode estar aberto a partir dele.
         const mostrar = () => {
           const foto = nova === undefined ? guardada : nova;
           if (url) URL.revokeObjectURL(url);
           url = foto ? URL.createObjectURL(foto) : '';
-          lugar.innerHTML = `${foto ? `<img src="${url}" alt="Foto de ${esc(h.nome)}">` : ''}<label class="b"><input type="file" accept="image/*" class="so-leitor" id="c-arquivo">${ico('foto')}<span>${foto ? 'Trocar' : 'Juntar foto'}</span></label>${foto ? '<button type="button" class="b sutil" data-tirar>Remover</button>' : ''}`;
+          $('#c-ver', el).innerHTML = foto ? `<img src="${url}" alt="Foto de ${esc(h.nome)}">` : '';
+          $('#c-rotulo', el).textContent = foto ? 'Trocar' : 'Juntar foto';
+          $('[data-tirar]', el).hidden = !foto;
         };
         lugar.addEventListener('change', async (ev) => {
           const [f] = ev.target.files;
           if (!f) return;
-          try { nova = await CD.fotos.comprimir(f); mostrar(); $('#c-arquivo', el).focus(); } catch (_) { avisar('Não consegui ler esta foto. Tente outra, em JPEG ou PNG.'); }
+          ev.target.value = ''; // deixa escolher a mesma foto de novo
+          const antes = pronta;
+          try { await esperar((async () => { const b = await CD.fotos.comprimir(f); await Promise.resolve(antes).catch(() => {}); nova = b; })()); mostrar(); $('#c-arquivo', el).focus(); } catch (_) { salvando = false; avisar('Não consegui ler esta foto. Tente outra, em JPEG ou PNG.'); }
         });
         lugar.addEventListener('click', (ev) => { if (ev.target.closest('[data-tirar]')) { nova = guardada ? null : undefined; mostrar(); $('#c-arquivo', el).focus(); } });
         el.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); });
         mostrar();
-        guardada = await CD.fotos.ler(chave.id, chave.lado).catch(() => undefined);
+        await esperar(CD.fotos.ler(chave.id, chave.lado).catch(() => undefined).then((b) => { guardada = b; }));
         if (guardada && nova === undefined) mostrar();
       },
       enviar: (f, form) => {
+        if (pronta) {
+          if (!salvando) { salvando = true; pronta.then(() => { salvando = false; if (form.isConnected) form.requestSubmit(); }, () => {}); }
+          return false;
+        }
         const [por, data, hora] = [f.getAll('por'), f.get('data'), f.get('hora')];
         if (!por.length) { avisar('Marque pelo menos uma pessoa.'); return false; }
         if (!D.valida(data) || data > hoje || (data === hoje && hora && D.minutos(hora) > agora)) { avisar('Escolha um dia e uma hora que já passaram.'); form.elements[data === hoje ? 'hora' : 'data'].focus(); return false; }
