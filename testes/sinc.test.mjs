@@ -122,7 +122,7 @@ teste('resposta perdida no caminho: reenviar não duplica', async () => {
 teste('um conclui sem internet e o outro edita a mesma tarefa: a conclusão fica e a tarefa anda', async () => {
   const { a, b } = await doisCelulares();
   concluir(a, 'Louça', ['p1']);
-  await new Promise((ok) => setTimeout(ok, 5));
+  await new Promise((ok) => setTimeout(ok, 300));
   b.mudar(() => { nome(b, 'Louça').obs = 'Usar a esponja nova'; });
   await b.sincronizar();
   await acertarTudo(a, b);
@@ -134,7 +134,7 @@ teste('um conclui sem internet e o outro edita a mesma tarefa: a conclusão fica
 teste('vale quem mexeu por último, mesmo que envie primeiro', async () => {
   const { a, b } = await doisCelulares();
   a.mudar(() => { nome(a, 'Pano').minutos = 11; });
-  await new Promise((ok) => setTimeout(ok, 5));
+  await new Promise((ok) => setTimeout(ok, 300));
   b.mudar(() => { nome(b, 'Pano').minutos = 22; });
   await b.sincronizar();
   await acertarTudo(a, b);
@@ -155,7 +155,7 @@ teste('desfazer aqui não apaga o que o outro fez, e a exclusão chega nos dois'
   await acertarTudo(a, b);
   assert.equal(nome(a, 'Pano'), undefined);
 });
-const espera = () => new Promise((ok) => setTimeout(ok, 5));
+const espera = () => new Promise((ok) => setTimeout(ok, 300));
 const reabrir = (x, n, original) => x.mudar((e) => CD.acoes.reabrir(e, e.historico.findLast((h) => h.nome === n && h.tipo === 'feito').id, { ...op(x.hoje), eu: 'p1', original }));
 const contam = (x, n) => x.estado.historico.filter((h) => h.nome === n && h.tipo === 'feito');
 teste('reabrir em um aparelho chega no outro, e concluir de novo conta uma vez', async () => {

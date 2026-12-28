@@ -77,6 +77,27 @@ test('corrigir: salvar antes de a foto ficar pronta espera por ela, e desfazer t
   await expect.poll(() => tamanhos(page), { timeout: 9000 }).toEqual(primeira);
 });
 
+test('corrigir: a foto escolhida enquanto a antiga ainda carregava não se perde', async ({ page }) => {
+  await comHistoria(page);
+  await page.getByRole('button', { name: 'Feito: Lavar a louça' }).click();
+  const janela = page.locator('dialog');
+  const abrir = () => feitas(page, 'Lavar a louça').getByRole('button', { name: /^Corrigir a conclusão/ }).click();
+  await abrir();
+  await janela.locator('#c-arquivo').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await foto(page, '#3ee6f0') });
+  await janela.getByRole('button', { name: 'Salvar' }).click();
+  await expect.poll(async () => Object.keys(await tamanhos(page)).length).toBe(1);
+  const primeira = await tamanhos(page);
+  const vermelha = await foto(page, '#ff0000');
+  await page.evaluate(() => { const f = CD.fotos.ler; CD.fotos.ler = async (...a) => { await new Promise((r) => setTimeout(r, 900)); return f(...a); }; });
+  await abrir();
+  const campo = await janela.locator('#c-arquivo').elementHandle(); // o seletor de fotos do celular abre a partir deste campo
+  await expect(janela.locator('#c-foto img')).toBeVisible(); // e a foto antiga aparece com ele ainda aberto
+  await campo.setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: vermelha });
+  await janela.getByRole('button', { name: 'Salvar' }).click();
+  await expect(aviso(page)).toContainText('Lavar a louça: feito por');
+  await expect.poll(async () => JSON.stringify(await tamanhos(page)) === JSON.stringify(primeira), { timeout: 9000 }).toBe(false);
+});
+
 test('corrigir: quem fez, dia e foto, com desfazer', async ({ page }) => {
   test.slow(); // comprime duas fotos
   await comHistoria(page);

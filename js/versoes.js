@@ -6,7 +6,7 @@ globalThis.CD_VERSOES = [
   "mudancas": [
    {
     "t": "Foto que podia se perder:",
-    "d": "ao corrigir uma conclusão, tocar em Salvar logo depois de escolher a foto agora espera ela ficar pronta. Desfazer também traz a foto anterior nesse caso."
+    "d": "ao corrigir uma conclusão, tocar em Salvar logo depois de escolher a foto agora espera ela ficar pronta, e a foto escolhida enquanto a antiga ainda carregava não some mais. Desfazer traz a foto anterior nos dois casos."
    }
   ]
  },
