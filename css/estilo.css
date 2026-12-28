@@ -356,6 +356,22 @@ input[type="range"] { width: 100%; min-width: 0; height: 40px; margin: 0; accent
 .excecoes { display: grid; gap: 6px; } .excecoes li { display: flex; align-items: center; gap: 10px; } .excecoes li > span { flex: 1; }
 .periodo-det[open] { display: grid; gap: 12px; }
 .mais-lista { display: grid; gap: 6px; } .mais-lista a { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 14px; border-radius: 14px; background: var(--superficie-2); color: var(--texto); text-decoration: none; font-weight: 600; }
+/* Semana: cada cartão abre o dia */
+.qual-semana { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; } .qual-semana p { color: var(--suave); } .para-tras .i { transform: scaleX(-1); } .qual-semana .b-i:disabled { opacity: .35; }
+.resumo-semana { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; } .resumo-semana p { flex: 1 1 260px; max-width: 70ch; }
+.divisao.comeco span { background: var(--superficie-2); border-radius: 7px; box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.dia { position: relative; } .dia:hover { background: linear-gradient(var(--superficie-2) 0 0) top / 100% 3px no-repeat var(--superficie); }
+.abrir-dia { padding: 0; border: 0; background: none; font: inherit; text-align: left; } .abrir-dia::after { content: ""; position: absolute; inset: 0; border-radius: 18px; cursor: pointer; }
+.abrir-dia:focus-visible { outline: none; } .abrir-dia:focus-visible::after { outline: 3px solid var(--acento); outline-offset: 2px; }
+.dia :is(button.item-dia, .mais-do-dia) { position: relative; z-index: 1; } .dia li[draggable] { cursor: grab; } .dia.alvo { box-shadow: inset 0 0 0 3px var(--acento); }
+.sinais { display: flex; align-items: center; gap: 6px; color: var(--suave); } .sinais .i { display: block; width: 17px; height: 17px; } .sinais .atraso { color: var(--alerta); }
+.total-dia { font-weight: 600; font-variant-numeric: tabular-nums; } .contexto { color: var(--elo); font-size: .94rem; } .mais-do-dia { justify-self: start; }
+.so-mouse { display: none; } @media (hover: hover) and (pointer: fine) { .so-mouse { display: inline; } }
+.painel-dia { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); } .painel-dia[open] { animation: subir .22s ease-out; } .painel-dia::backdrop { background: var(--veu); }
+.painel-dia > div:first-child { display: flex; flex-direction: column; height: 100%; } .painel-dia > div > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 12px 8px 20px; } .painel-dia h2:focus { outline: none; }
+.painel-dia .miolo { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 14px; align-content: start; padding: 6px 20px calc(96px + env(safe-area-inset-bottom)); }
+.frase-dia { font-size: 1.08rem; line-height: 1.45; } .rotinas-dia { display: grid; gap: 6px; } :is(.rotinas-dia li, .contexto-dia) { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--superficie-2); } :is(.rotinas-dia span, .contexto-dia p) { flex: 1; min-width: 0; } .rotinas-dia .b span { flex: none; }
+.do-dia { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--linha); } .do-dia h3 { display: flex; align-items: center; gap: 10px; } .do-dia h4 { margin: 0; font-size: .96rem; font-weight: 600; } .do-dia .visao { background: var(--superficie-2); }
 #aviso { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); display: none; align-items: center; flex-wrap: wrap; gap: 4px 8px; max-width: 580px; margin: auto; padding: 8px 8px 8px 18px; border-radius: 16px; background: var(--texto); color: var(--fundo); box-shadow: var(--sombra); }
 #aviso.visivel { display: flex; animation: subir .2s ease-out; } #aviso p { flex: 1 1 200px; padding: 6px 0; } #aviso > div { display: flex; margin-left: auto; } #aviso ul { flex: 1 1 100%; order: 1; display: grid; gap: 4px; padding: 0 12px 6px 18px; list-style: disc; font-size: .94rem; } #aviso ul ~ div { order: 2; }
 #aviso .b, #aviso .b-i { color: inherit; } #aviso .b { text-decoration: underline; text-underline-offset: 4px; padding-inline: 10px; } #aviso .b:hover, #aviso .b-i:hover { background: rgba(128, 128, 160, .25); }
@@ -373,6 +389,7 @@ input[type="range"] { width: 100%; min-width: 0; height: 40px; margin: 0; accent
 /* ---------- Telas largas ---------- */
 @media (max-width: 379px) { .marca-app span { display: none; } }
 @media (min-width: 640px) {
+  .painel-dia { width: min(560px, 92vw); margin: 0 0 0 auto; border-radius: 24px 0 0 24px; }
   .modos { grid-template-columns: 1fr 1fr; }
   .janela { margin: auto; border-radius: 24px; } .janela.larga { max-width: 660px; } .janela.curta { max-width: 440px; }
   .dias { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
@@ -395,7 +412,7 @@ input[type="range"] { width: 100%; min-width: 0; height: 40px; margin: 0; accent
   .dias { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .pessoas, .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .painel { padding: 22px; } .so-eu { grid-template-columns: minmax(0, 1fr); }
-  #aviso { left: 272px; right: 24px; bottom: 24px; }
+  #aviso { left: 272px; right: 24px; bottom: 24px; } .painel-dia #aviso { left: auto; right: 20px; width: min(520px, 88vw); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .avatar, .ponto, .pilha i, .divisao span, .carga i, .trilho i { forced-color-adjust: none; } .escolha :checked + span { outline: 3px solid Highlight; } }

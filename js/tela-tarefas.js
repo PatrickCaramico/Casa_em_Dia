@@ -49,6 +49,15 @@
   }
 
   /* ---------- Formulário ---------- */
+  /** `em`: criada pelo detalhe de um dia. A primeira vez cai nele, ou no primeiro dia da frequência a partir dele. */
+  function guardar(s, dados, op, em) {
+    if (!em) return CD.acoes.salvar(s, dados, op);
+    const freq = M.limparFreq(dados.freq);
+    const vence = freq.tipo === 'unica' ? D.maior(freq.data || em, op.hoje) : freq.tipo === 'meses' ? em : CD.recorrencia.primeira(freq, em);
+    const t = CD.acoes.salvar(s, dados, { ...op, vence, fixarData: true });
+    if (!t.proxima.resp.length) CD.acoes.agendar(s, t, vence, op); // ninguém pode nesse dia: o primeiro que cabe, com o motivo
+    return t;
+  }
   function formulario(t, padrao = {}) {
     const e = loja.estado;
     const { hoje } = loja.op();
@@ -63,11 +72,11 @@
         <label class="campo">Duração em minutos<input type="number" name="minutos" min="1" max="480" inputmode="numeric" value="${x.minutos}"></label></div>
         ${escolha('esforco', 'Esforço', { leve: 'Leve, peso 1', medio: 'Médio, 1,5', pesado: 'Pesado, 2' }, x.esforco, 'larga')}
         <div class="grade"><label class="campo">Frequência<select name="tipo">${opcoes(FREQS, f.tipo)}</select></label>
-          <label class="campo" data-para="semanal quinzenal">Dia<select name="dia">${opcoes(semana, f.tipo === 'mensal' ? 6 : f.dia ?? 6)}</select></label>
-          <label class="campo" data-para="mensal">Dia do mês<input type="number" name="diaMes" min="1" max="31" inputmode="numeric" value="${f.tipo === 'mensal' ? f.dia : D.partes(hoje)[2]}"></label>
+          <label class="campo" data-para="semanal quinzenal">Dia<select name="dia">${opcoes(semana, f.tipo === 'mensal' ? 6 : f.dia ?? (padrao.em ? D.diaSemana(padrao.em) : 6))}</select></label>
+          <label class="campo" data-para="mensal">Dia do mês<input type="number" name="diaMes" min="1" max="31" inputmode="numeric" value="${f.tipo === 'mensal' ? f.dia : D.partes(padrao.em || hoje)[2]}"></label>
           <label class="campo" data-para="intervalo">Quantos dias<input type="number" name="nDias" min="1" max="365" inputmode="numeric" value="${f.tipo === 'intervalo' ? f.n : 3}"></label>
           <label class="campo" data-para="meses">Quantos meses<input type="number" name="nMeses" min="1" max="60" inputmode="numeric" value="${f.tipo === 'meses' ? f.n : 3}"></label>
-          <label class="campo" data-para="unica">Data<input type="date" name="data" value="${f.data || hoje}"></label></div>
+          <label class="campo" data-para="unica">Data<input type="date" name="data" value="${f.data || hoje}" min="${nova ? hoje : ''}"></label></div>
         <fieldset class="marcas" data-para="dias"><legend>Dias da semana</legend>${[1, 2, 3, 4, 5, 6, 0].map((d) => marcar('dias', D.CURTOS[d], (f.dias || []).includes(d), d)).join('')}</fieldset>
         <p class="dica" data-para="mensal">Em meses sem esse dia, vale o último dia do mês.</p>
         ${escolha('janela', 'Período preferido', { qualquer: 'Qualquer hora', ...Object.fromEntries(JANELAS.map((j) => [j.id, j.nome])) }, x.janela, 'larga')}
@@ -90,9 +99,9 @@
         const dias = d.getAll('dias').map(Number);
         if (tipoF === 'dias' && !dias.length) { avisar('Escolha pelo menos um dia da semana.'); return false; }
         const freq = { diaria: {}, dias: { dias }, intervalo: { n: d.get('nDias') }, semanal: { dia: d.get('dia') }, quinzenal: { dia: d.get('dia') }, mensal: { dia: d.get('diaMes') }, meses: { n: d.get('nMeses') }, unica: { data: d.get('data') } }[tipoF];
-        const r = loja.mudar(`${nova ? 'Criar' : 'Editar'} ${nome}`, (s, op) => CD.acoes.salvar(s, {
+        const r = loja.mudar(`${nova ? 'Criar' : 'Editar'} ${nome}`, (s, op) => guardar(s, {
           ...(t ? { id: t.id } : {}), nome, comodo: d.get('comodo'), minutos: d.get('minutos'), esforco: d.get('esforco'), freq: { tipo: tipoF, ...freq }, janela: d.get('janela'), quem: d.get('quem'), obs: d.get('obs'), manutencao: d.has('manutencao'), pedeFoto: d.has('pedeFoto')
-        }, op));
+        }, op, padrao.em));
         const o = r.proxima;
         comDesfazer(`${nome} salva.${o ? ` Próxima ${D.no(o.data, D.hoje())}${o.resp.length ? `, com ${R.nomes(loja.estado, o.resp)}` : ''}.` : ''}`);
       }
@@ -144,7 +153,7 @@
 
   CD.telaTarefas = { itemModelo, incluir };
   CD.app.registrar('tarefas', { titulo: 'Tarefas', desenhar, ligar }, {
-    nova: (d) => formulario(null, d.manutencao ? { manutencao: true, freq: { tipo: 'meses', n: 6 } } : {}),
+    nova: (d) => formulario(null, d.manutencao ? { manutencao: true, freq: { tipo: 'meses', n: 6 } } : d.data ? { em: d.data, freq: { tipo: 'unica', data: d.data } } : {}),
     editar: (d) => formulario(CD.acoes.achar(loja.estado, d.id)),
     colar, 'do-modelo': doModelo,
     'limpar-filtros': () => { for (const k of Object.keys(filtro)) filtro[k] = ''; CD.app.desenhar(); $('#f-busca').focus(); },

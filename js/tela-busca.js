@@ -55,13 +55,13 @@
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || $('dialog.janela')) return;
     // As letras só valem com o foco em uma tarefa: fora dela, o teclado é do navegador e do leitor de tela.
     const li = ev.target.closest && ev.target.closest('.tarefa');
-    if (!li) return;
+    if (!li || !li.dataset.id) return;
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-      const l = $$('#tela .tarefa').filter((x) => x.offsetParent);
+      const l = $$('.tarefa', li.closest('dialog') || $('#tela')).filter((x) => x.offsetParent);
       const alvo = l[l.indexOf(li) + (ev.key === 'ArrowDown' ? 1 : -1)];
       ev.preventDefault();
       if (alvo) { $('.t-nome', alvo).focus(); alvo.scrollIntoView({ block: 'nearest' }); }
-    } else if (!ev.repeat && ev.key.toLowerCase() === 'c') { ev.preventDefault(); app.acoes.feito({ id: li.dataset.id }); }
+    } else if (!ev.repeat && ev.key.toLowerCase() === 'c' && $('.feito', li)) { ev.preventDefault(); app.acoes.feito({ id: li.dataset.id }); }
     else if (!ev.repeat && ev.key.toLowerCase() === 'a') { ev.preventDefault(); app.acoes.adiar({ id: li.dataset.id, data: amanha() }); }
   });
 

@@ -55,12 +55,19 @@
     $('#tema').innerHTML = ico(CD.tema.atual() === 'claro' ? 'lua' : 'sol');
     $('#tema').setAttribute('aria-label', CD.tema.atual() === 'claro' ? 'Usar tema escuro' : 'Usar tema claro');
   }
+  /** '#semana/2026-12-28' vira ['semana', '2026-12-28']. */
+  const endereco = () => { const [id, dia = ''] = location.hash.slice(1).split('/'); return [app.telas[id] && id !== 'boasvindas' ? id : 'hoje', dia]; };
   function navegar() {
     if (location.hash.startsWith('#casa=')) return; // convite: quem cuida é a tela da casa
-    const id = location.hash.slice(1);
-    app.tela = app.telas[id] && id !== 'boasvindas' ? id : 'hoje';
+    const [id, dia] = endereco();
     CD.ui.fecharJanela();
+    // Abrir ou fechar um dia não refaz a Semana: ela fica onde estava, por baixo.
+    if (id === 'semana' && app.tela === 'semana') { CD.telaDia.rota(dia); return; }
+    app.tela = id;
+    if (id === 'semana') CD.telaSemana.semana.n = 0;
+    CD.telaDia.redesenhar();
     desenhar({ focar: true });
+    if (id === 'semana' && dia) CD.telaDia.rota(dia);
   }
   app.desenhar = desenhar;
   app.menu = () => MENU.map(([id, nome]) => [id, nome]);
@@ -142,15 +149,17 @@
 
   /* ---------- Início ---------- */
   app.iniciar = () => {
-    loja.aoMudar = () => desenhar();
+    loja.aoMudar = () => { desenhar(); CD.telaDia.redesenhar(); };
     CD.tema.aoVirar = botaoTema;
     loja.aoFalhar = () => avisar('O navegador não deixou salvar: o espaço pode ter acabado. Baixe um backup em Configurações.', [], 15000);
     loja.carregar();
     addEventListener('hashchange', navegar);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirDia(); });
     setInterval(() => { if (!document.hidden) conferirDia(); }, 60000);
-    app.tela = app.telas[location.hash.slice(1)] ? location.hash.slice(1) : 'hoje';
+    const [id, dia] = endereco();
+    app.tela = id;
     if (!conferirDia()) desenhar();
+    if (id === 'semana' && dia && !document.body.classList.contains('chegando')) CD.telaDia.rota(dia);
     offline();
     CD.provas.limpar();
     CD.telaCasa.iniciar();

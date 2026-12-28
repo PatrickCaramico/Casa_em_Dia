@@ -58,7 +58,7 @@
     }[m.cod] || `${vez}: pode ${quando} e está dentro do combinado.`;
     if (m.saiuDe) {
       const dia = D.relativa(m.saiuDe, hoje);
-      t += ` Era ${/^\d/.test(dia) ? 'dia ' : ''}${dia}; ${{ teto: 'mudou para ninguém passar do teto', tempo: 'mudou porque não cabia no dia', equilibrio: 'mudou para dividir melhor', noite: 'mudou para não pesar a noite de quem chega', vazia: 'a casa estará vazia, e isto não conta como atraso', fora: 'mudou porque quem faz estará fora', escolha: 'vocês deixaram para outro dia' }[m.porque] || 'mudou de data'}.`;
+      t += ` Era ${/^\d/.test(dia) ? 'dia ' : ''}${dia}; ${{ teto: 'mudou para ninguém passar do teto', tempo: 'mudou porque não cabia no dia', equilibrio: 'mudou para dividir melhor', noite: 'mudou para não pesar a noite de quem chega', vazia: 'a casa estará vazia, e isto não conta como atraso', fora: 'mudou porque quem faz estará fora', escolha: 'vocês deixaram para outro dia', adiada: 'vocês adiaram' }[m.porque] || 'mudou de data'}.`;
     }
     if (o.aviso === 'grande') t += ' Sozinha já passa do teto do dia: que tal dividir ou fazer juntos?';
     if (o.aviso === 'apertado') t += ' O dia ficou apertado.';
@@ -121,11 +121,18 @@
     return `Hoje você tem ${lista.length} tarefas${lista.every((t) => t.esforco === 'leve') ? ' leves' : ''}, cerca de ${duracao(lista.reduce((s, t) => s + t.minutos, 0))}.`;
   }
 
+  /** Ainda não há o que comparar: pouca coisa feita, ou só um lado registrou e não se passaram duas semanas completas. */
+  function comecando(estado, hoje) {
+    const { total, pessoas } = medir(estado, D.somar(hoje, 1 - MEMORIA), hoje);
+    if (total < 5) return true;
+    const primeira = estado.historico.find((h) => h.tipo === 'feito');
+    return ativas(estado).some((p) => !pessoas[p.id].feito) && !(primeira && D.somar(primeira.data, 14) <= D.segunda(hoje));
+  }
   /** Como anda a divisão. `previsao` (de projetar) diz em que dia a compensação aparece. */
   function fraseEquilibrio(estado, hoje, previsao = []) {
     const { total, pessoas } = medir(estado, D.somar(hoje, 1 - MEMORIA), hoje);
     if (ativas(estado).length < 2) return { tom: 'bom', texto: 'Uma pessoa só na casa: o app cuida da agenda.' };
-    if (total < 5) return { tom: 'bom', texto: 'Ainda conhecendo a rotina de vocês. O equilíbrio aparece depois das primeiras tarefas.' };
+    if (comecando(estado, hoje)) return { tom: 'comeco', texto: 'Ainda juntando as primeiras semanas. O combinado entra em cena com mais histórico.' };
     const sobra = ativas(estado).map((p) => ({ id: p.id, n: pessoas[p.id].feito - pessoas[p.id].alvo })).sort((a, b) => b.n - a.n);
     const [mais] = sobra;
     if (mais.n <= Math.max(3, total * 0.08)) return { tom: 'bom', texto: 'Tudo dentro do combinado.' };
@@ -246,7 +253,7 @@
   }
 
   CD.resumos = {
-    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, situacaoDoDia, fraseRotina, notas, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
+    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, situacaoDoDia, fraseRotina, notas, deHoje, fraseDoDia, fraseMinha, comecando, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
     diaEmDados, textoDia, textoSemana, textoMes, pontos
   };
 })();

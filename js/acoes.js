@@ -256,6 +256,22 @@
     return t;
   }
 
+  /** Quando a vez vai mais para a frente por escolha de alguém, o motivo guarda de que dia ela saiu: o detalhe daquele dia mostra "adiada". */
+  const deOnde = (o, data) => (data > o.data ? { saiuDe: o.data, porque: 'adiada' } : {});
+  /** Leva para um lugar já conferido (veja CD.dias.encaixe). */
+  function levar(estado, id, nova, op) {
+    const t = achar(estado, id);
+    const [antes, o] = [t.proxima.resp, t.proxima];
+    const mudou = antes.length > 0 && String(antes) !== String(nova.resp);
+    return mover(estado, t, { data: nova.data, janela: nova.janela, resp: [...nova.resp], aviso: nova.aviso || '' }, op, { motivo: { cod: mudou ? 'trocada' : 'escolhida', ...(mudou ? { outro: antes[0] } : {}), ...deOnde(o, nova.data) } });
+  }
+  /** Passa a vez para uma pessoa, no mesmo dia. */
+  function passarPara(estado, id, quem, op) {
+    const t = achar(estado, id);
+    const nova = distribuir(estado, { ...t, quem }, D.maior(t.proxima.data, op.hoje), { hoje: op.hoje, agora: op.agora, fixarData: true });
+    return nova.resp.length ? levar(estado, id, nova, op) : null;
+  }
+
   /** O que aconteceria com "Hoje não consigo", para mostrar antes de escolher: { passar, reagendar }. */
   function alternativas(estado, id, op) {
     const t = achar(estado, id);
@@ -274,7 +290,7 @@
     const nova = modo === 'passar' ? passar || reagendar : reagendar || passar;
     if (!nova) return null;
     const de = t.proxima.resp[0];
-    mover(estado, t, nova, op, { motivo: nova === passar ? { cod: 'cobriu', outro: de } : { cod: 'reagendada' } });
+    mover(estado, t, nova, op, { motivo: nova === passar ? { cod: 'cobriu', outro: de } : { cod: 'reagendada', ...deOnde(t.proxima, nova.data) } });
     return { tarefa: t, passou: nova === passar };
   }
 
@@ -284,10 +300,10 @@
     const o = t.proxima;
     const nova = distribuir(estado, t, data, { ...op, fixarData: true, preferir: o.resp[0] });
     if (!nova.resp.length) {
-      mover(estado, t, { data: D.maior(data, op.hoje), janela: o.janela, resp: o.resp, aviso: 'apertado' }, op, { motivo: { cod: 'escolhida' } });
+      mover(estado, t, { data: D.maior(data, op.hoje), janela: o.janela, resp: o.resp, aviso: 'apertado' }, op, { motivo: { cod: 'escolhida', ...deOnde(o, data) } });
       return t;
     }
-    return mover(estado, t, nova, op, { motivo: { cod: String(nova.resp) === String(o.resp) ? 'escolhida' : nova.motivo.cod, outro: nova.motivo.outro, por: nova.motivo.por } });
+    return mover(estado, t, nova, op, { motivo: { cod: String(nova.resp) === String(o.resp) ? 'escolhida' : nova.motivo.cod, outro: nova.motivo.outro, por: nova.motivo.por, ...deOnde(o, nova.data) } });
   }
 
   /** Inverte o responsável da vez. Se o outro não pode no dia, vai para o primeiro dia em que pode. */
@@ -373,7 +389,7 @@
   }
 
   CD.acoes = {
-    achar, agendar, idDaVez, seguinte, reabrir, corrigir, retomarReaberta, concluir, registrarExtra, pular, alternativas, naoConsigo, adiar, trocar, atrasadas, empurrar, aliviar,
+    achar, agendar, idDaVez, seguinte, reabrir, corrigir, retomarReaberta, concluir, registrarExtra, pular, alternativas, naoConsigo, adiar, levar, passarPara, trocar, atrasadas, empurrar, aliviar,
     salvar, pausar, excluir, ajustarUltima, creditar
   };
 })();

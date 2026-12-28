@@ -351,3 +351,29 @@ teste('rotina cancelada em um aparelho: o que nasceu por causa dela no outro vol
   for (const x of [a, b]) { assert.equal(x.estado.excecoes.length, 0); assert.equal(nome(x, 'Louça').proxima.rotina, undefined); }
   iguais(a, b);
 });
+
+/* ---------- 1.8: mover entre dias ---------- */
+const QUINTA = CD.datas.somar(SEGUNDA, 3);
+const levar = (x, n, data) => x.mudar((e) => {
+  const r = CD.dias.encaixe(e, nome(x, n).id, data, op(x.hoje));
+  CD.acoes.levar(e, nome(x, n).id, r.lugar || r.outro || r.depois, op(x.hoje));
+});
+teste('mover em um celular chega ao outro, e a vez segue uma só', async () => {
+  const { a, b } = await doisCelulares([tarefa('Pano', { freq: { tipo: 'semanal', dia: 2 } })]);
+  levar(a, 'Pano', QUINTA);
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(nome(b, 'Pano').proxima.data, nome(a, 'Pano').proxima.data);
+  assert.notEqual(nome(b, 'Pano').proxima.data, nome(b, 'Pano').proxima.vence);
+  assert.equal(b.estado.tarefas.length, 1);
+});
+teste('um moveu e o outro concluiu, sem internet: conta uma vez, e a próxima é a seguinte', async () => {
+  const { a, b } = await doisCelulares([tarefa('Pano', { freq: { tipo: 'semanal', dia: 0 } })]);
+  concluir(b, 'Pano', ['p2']);
+  await espera();
+  levar(a, 'Pano', QUINTA);
+  await acertarTudo(a, b);
+  iguais(a, b);
+  assert.equal(contam(a, 'Pano').length, 1);
+  assert.ok(nome(a, 'Pano').proxima.vence > SEGUNDA);
+});
