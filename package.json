@@ -10,6 +10,8 @@
     "servir": "node ferramentas/servir.mjs",
     "marca": "node ferramentas/marca.mjs",
     "arquivar": "node ferramentas/arquivar.mjs",
+    "dourados": "node ferramentas/dourados.mjs",
+    "orcamento": "node ferramentas/orcamento.mjs",
     "navegador": "playwright test",
     "capturas": "node ferramentas/capturas.mjs"
   },

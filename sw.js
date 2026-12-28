@@ -2,13 +2,14 @@
    MARCA muda quando qualquer arquivo muda (npm run marca; o teste confere). É ela que faz o navegador perceber a versão nova,
    que fica esperando até a pessoa tocar em "Atualizar" ou fechar o app. */
 const VERSAO = '1.9.0';
-const MARCA = '6ddec0eefe';
+const MARCA = 'ba4c954dea';
 const GUARDADO = `casa-em-dia-${VERSAO}-${MARCA}`;
 const ARQUIVO_MORTO = 'casa-em-dia:versoes'; // versões antigas que a pessoa já visitou
 const ARQUIVOS = [
   './',
   'manifest.json',
   'css/estilo.css',
+  'js/palco.js',
   'js/perfis.js',
   'js/tema.js',
   'js/datas.js',
@@ -29,11 +30,13 @@ const ARQUIVOS = [
   'js/dias.js',
   'js/insights.js',
   'js/enfeites.js',
+  'js/exemplo.js',
   'js/busca.js',
   'js/agenda.js',
   'js/sinc.js',
   'js/qr.js',
   'js/loja.js',
+  'js/copias.js',
   'js/config.js',
   'js/nuvem.js',
   'js/fotos.js',
@@ -42,6 +45,8 @@ const ARQUIVOS = [
   'js/app.js',
   'js/versoes.js',
   'js/tela-versoes.js',
+  'js/tela-exemplo.js',
+  'js/tela-recuperar.js',
   'js/tela-perfis.js',
   'js/tela-rotina.js',
   'js/tela-casa.js',

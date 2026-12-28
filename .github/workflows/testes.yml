@@ -30,6 +30,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run navegador
+      - run: npm run orcamento
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

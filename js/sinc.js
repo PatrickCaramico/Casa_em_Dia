@@ -215,6 +215,15 @@
     Object.assign(s, { versao, seq: 0 });
     return true;
   }
+  /**
+   * O quadro voltou de uma cópia: o que está na casa é mais novo e vale. Tudo daqui entra na fila com a hora mais antiga possível,
+   * então só completa o que faltar lá.
+   */
+  function recomecar(codigo, estado) {
+    const s = novo(codigo);
+    for (const [k, v] of quebrar(estado)) s.vivos[k] = [digital(v), 1, 1];
+    return s;
+  }
   const novo = (codigo) => ({ versao: CD.modelo.VERSAO_APP, codigo, aparelho: CD.modelo.novoId(), seq: 0, vivos: {}, desvio: 0, em: '' });
-  CD.sinc = { FORMATO, digital, quebrar, montar, reconciliar, novoCodigo, lerCodigo, mostrarCodigo, abrirCofre, notar, fila, acertar, rodada, baixar, aplicar, renovar, novo };
+  CD.sinc = { FORMATO, digital, quebrar, montar, reconciliar, novoCodigo, lerCodigo, mostrarCodigo, abrirCofre, notar, fila, acertar, rodada, baixar, aplicar, renovar, recomecar, novo };
 })();

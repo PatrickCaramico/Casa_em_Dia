@@ -8,17 +8,19 @@
   const APARELHO = 'casa-em-dia:aparelho'; // quem usa este aparelho: fica fora do quadro e do backup
   const VOLTAS = 10;
 
-  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas', enfeites: 0 }, pilha: [], aoMudar: () => {}, aoGravar: () => {}, aoFalhar: () => {} };
+  const loja = { estado: null, aparelho: { perfil: '', visao: 'minhas', enfeites: 0 }, pilha: [], quebrado: '', sumiu: false, aoMudar: () => {}, aoGravar: () => {}, aoFalhar: () => {} };
   const op = () => ({ hoje: D.hoje(), agora: D.agora() });
 
   function ler() {
     let bruto = null;
     try { bruto = localStorage.getItem(CHAVE); } catch (_) { return null; }
     if (!bruto) return null;
-    try { return CD.modelo.limparEstado(CD.modelo.migrar(JSON.parse(bruto)), D.hoje()); } catch (_) {
-      try { localStorage.setItem(QUEBRADO, bruto); } catch (e) { /* sem espaço para a cópia */ }
-      return null;
-    }
+    const estado = CD.modelo.ler(bruto, D.hoje());
+    if (estado) return estado;
+    // Danificado: daqui em diante nada é gravado por cima, até a pessoa escolher na tela de recuperação.
+    loja.quebrado = bruto;
+    try { localStorage.setItem(QUEBRADO, bruto); } catch (e) { /* sem espaço: a cópia em js/copias.js continua valendo */ }
+    return null;
   }
   function lerAparelho() {
     let a = null;
@@ -37,10 +39,12 @@
   /** Id de quem recorta a tela, ou '' para mostrar a casa toda. */
   const foco = () => (loja.aparelho.visao === 'minhas' && loja.estado.pessoas.filter((p) => p.ativa).length > 1 && eu() ? eu().id : '');
   function carregar() {
+    loja.quebrado = '';
     loja.estado = ler() || CD.modelo.estadoInicial(D.hoje());
     return loja.estado;
   }
   function gravar() {
+    if (loja.quebrado) return false;
     loja.estado.alteradoEm = new Date().toISOString();
     loja.aoGravar();
     try { localStorage.setItem(CHAVE, JSON.stringify(loja.estado)); return true; } catch (_) { loja.aoFalhar(); return false; }
@@ -80,6 +84,12 @@
     gravar();
     loja.aoMudar();
   }
+  /** Não há nada guardado: primeira vez aqui, ou o navegador limpou. */
+  function vazia() { try { return localStorage.getItem(CHAVE) === null; } catch (_) { return false; } }
+  /** Põe um quadro recuperado no lugar do danificado. Se não couber, tudo fica como estava. */
+  function repor(estado) {
+    try { localStorage.setItem(CHAVE, JSON.stringify({ ...estado, alteradoEm: new Date().toISOString() })); return true; } catch (_) { return false; }
+  }
   function apagarTudo() {
     localStorage.removeItem(CHAVE);
     localStorage.removeItem(QUEBRADO);
@@ -91,11 +101,13 @@
   /** Outra aba mudou os dados: esta acompanha, para uma não apagar o que a outra fez. */
   addEventListener('storage', (ev) => {
     if (ev.key !== CHAVE && ev.key !== null) return;
+    if (loja.quebrado || loja.sumiu) return location.reload(); // recuperado na outra aba
     carregar();
+    if (loja.quebrado) return location.reload();
     loja.pilha = [];
-    loja.aoMudar();
+    return loja.aoMudar();
   });
 
   lerAparelho();
-  CD.loja = Object.assign(loja, { CHAVE, noAparelho, perfil, eu, foco, carregar, mudar, ajustar, desfazer, trocar, receber, apagarTudo, op });
+  CD.loja = Object.assign(loja, { CHAVE, noAparelho, perfil, eu, foco, carregar, mudar, ajustar, desfazer, trocar, receber, vazia, repor, apagarTudo, op });
 })();

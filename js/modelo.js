@@ -241,6 +241,13 @@
     if (b.dados.versao > VERSAO_DADOS) return { erro: 'Este backup é de uma versão mais nova do app. Atualize o Casa em Dia e tente de novo.' };
     return { dados: limparEstado(migrar(b.dados), hoje), exportadoEm: texto(b.exportadoEm, 30) };
   }
+  /** O que estava guardado, pronto para usar, ou null se está danificado: não abre, ou perdeu uma das partes que todo quadro tem. */
+  function ler(conteudo, hoje) {
+    try {
+      const x = migrar(JSON.parse(conteudo));
+      return ['pessoas', 'tarefas', 'historico'].every((k) => Array.isArray(x[k])) && x.pessoas.length ? limparEstado(x, hoje) : null;
+    } catch (_) { return null; }
+  }
   function migrar(dados) {
     while (dados && dados.versao < VERSAO_DADOS && MIGRACOES[dados.versao]) dados = MIGRACOES[dados.versao](dados);
     return dados;
@@ -287,6 +294,6 @@
 
   CD.modelo = {
     VERSAO_APP, VERSAO_DADOS, MAX_FOTO, COMODOS, ESFORCOS, CORES, TEMAS, STATUS, MAX_PESSOAS, MODELO, novoId, criarPessoa, estadoInicial,
-    limparEstado, limparTarefa, limparFreq, limparPessoa, limparProjeto, limparMeta, migrar, criarBackup, lerBackup, juntar, lerLista, normal
+    limparEstado, limparTarefa, limparFreq, limparPessoa, limparProjeto, limparMeta, migrar, ler, criarBackup, lerBackup, juntar, lerLista, normal
   };
 })();

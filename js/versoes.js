@@ -1,6 +1,60 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.9.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "O app aprende o tempo real:",
+    "d": "ao concluir, um toque opcional diz se foi mais rápido, como esperado ou se demorou mais. Ignorar não muda nada, e a pergunta não volta para a mesma conclusão."
+   },
+   {
+    "t": "Estimado e na prática, lado a lado:",
+    "d": "depois de três respostas, a tarefa mostra \"estimado: 20 min\" e \"na prática: ~30 min\". O ajuste é aos poucos, tem limite para os dois lados e pode ser zerado."
+   },
+   {
+    "t": "A divisão usa o tempo de verdade:",
+    "d": "rodízio, noite de quem chega tarde, \"Tenho 10 minutos\" e o total do dia na Semana. Se isso mudou a escolha, o motivo diz."
+   },
+   {
+    "t": "É da tarefa, não da pessoa:",
+    "d": "não há comparação entre vocês. Cada um pode desligar a pergunta no próprio perfil."
+   },
+   {
+    "t": "Sugestão de atualizar o estimado",
+    "d": "quando a prática se afasta bastante, dentro do limite de uma sugestão por dia."
+   },
+   {
+    "t": "Atalhos no ícone do app (Android):",
+    "d": "Hoje, Tenho 10 minutos e Acabou abrem direto na ação, no perfil do aparelho e sem internet."
+   },
+   {
+    "t": "Ver como funciona:",
+    "d": "uma casa de exemplo para experimentar à vontade, na primeira tela e em Configurações. Nada dela toca no quadro de vocês, e tudo some ao sair. Uma casa nova pode começar com as tarefas do exemplo, sem histórico."
+   },
+   {
+    "t": "Cópia automática por dia:",
+    "d": "as três últimas ficam neste aparelho, separadas do quadro."
+   },
+   {
+    "t": "Quadro danificado não vira tela em branco:",
+    "d": "o app explica o que houve, oferece a cópia automática ou um backup, e guarda o arquivo com defeito."
+   },
+   {
+    "t": "Backups de todas as versões",
+    "d": "desde a 1.0.0 são restaurados a cada teste, para nada se perder ao atualizar."
+   },
+   {
+    "t": "README em inglês,",
+    "d": "e tamanho e tempo de abertura medidos a cada mudança."
+   },
+   {
+    "t": "Quem usa a sincronização:",
+    "d": "os dois aparelhos precisam estar na 1.9.0."
+   }
+  ]
+ },
+ {
   "versao": "1.8.0",
   "data": "27/12/2026",
   "mudancas": [

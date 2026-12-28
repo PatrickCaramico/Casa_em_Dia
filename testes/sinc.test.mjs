@@ -406,3 +406,19 @@ teste('tempo real: a mesma vez concluída nos dois sem internet conta uma respos
   assert.equal(nome(b, 'Louça').real, undefined);
   iguais(a, b);
 });
+
+teste('quem recupera uma cópia antiga volta para a casa sem apagar o que os outros fizeram, e leva só o que falta lá', async () => {
+  const { a, b } = await doisCelulares();
+  const copia = structuredClone(b.estado); // a cópia automática do b, de antes
+  concluir(a, 'Louça', ['p1']);
+  a.mudar((e) => CD.acoes.excluir(e, nome(a, 'Pano').id));
+  await acertarTudo(a, b);
+  copia.projetos.push(CD.modelo.limparProjeto({ id: 'so-na-copia', nome: 'Nunca enviado' }));
+  b.estado = copia;
+  b.s = S.recomecar(b.s.codigo, copia);
+  await acertarTudo(b, a);
+  iguais(a, b);
+  assert.deepEqual(b.estado.tarefas.map((t) => t.nome).sort(), ['Lixo', 'Louça']);
+  assert.equal(b.estado.historico.length, 1);
+  assert.equal(a.estado.projetos[0].nome, 'Nunca enviado');
+});

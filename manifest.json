@@ -15,7 +15,8 @@
     { "src": "icones/icone-cheio.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Semana", "url": "./#semana", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
-    { "name": "Tarefas", "url": "./#tarefas", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] }
+    { "name": "Hoje", "url": "./#hoje", "icons": [{ "src": "icones/atalho-hoje.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Tenho 10 minutos", "short_name": "10 minutos", "url": "./#rapido", "icons": [{ "src": "icones/atalho-minutos.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Acabou: pôr na lista do mercado", "short_name": "Acabou", "url": "./#acabou", "icons": [{ "src": "icones/atalho-acabou.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

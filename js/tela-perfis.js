@@ -22,6 +22,7 @@
     loja.noAparelho({ perfil: id, visao: id === P.TODOS ? 'casa' : 'minhas' });
     app.desenhar({ focar: true });
     avisar(id === P.TODOS ? 'Mostrando a casa toda.' : `Oi, ${achar(id).nome}! Este é o seu quadro.`);
+    app.seguirAtalho();
   }
   function usar(id) {
     const p = achar(id);

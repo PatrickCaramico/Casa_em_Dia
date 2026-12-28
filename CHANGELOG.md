@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## 1.9.0 (27/12/2026)
+
+- **O app aprende o tempo real:** ao concluir, um toque opcional diz se foi mais rápido, como esperado ou se demorou mais. Ignorar não muda nada, e a pergunta não volta para a mesma conclusão.
+- **Estimado e na prática, lado a lado:** depois de três respostas, a tarefa mostra "estimado: 20 min" e "na prática: ~30 min". O ajuste é aos poucos, tem limite para os dois lados e pode ser zerado.
+- **A divisão usa o tempo de verdade:** rodízio, noite de quem chega tarde, "Tenho 10 minutos" e o total do dia na Semana. Se isso mudou a escolha, o motivo diz.
+- **É da tarefa, não da pessoa:** não há comparação entre vocês. Cada um pode desligar a pergunta no próprio perfil.
+- **Sugestão de atualizar o estimado** quando a prática se afasta bastante, dentro do limite de uma sugestão por dia.
+- **Atalhos no ícone do app (Android):** Hoje, Tenho 10 minutos e Acabou abrem direto na ação, no perfil do aparelho e sem internet.
+- **Ver como funciona:** uma casa de exemplo para experimentar à vontade, na primeira tela e em Configurações. Nada dela toca no quadro de vocês, e tudo some ao sair. Uma casa nova pode começar com as tarefas do exemplo, sem histórico.
+- **Cópia automática por dia:** as três últimas ficam neste aparelho, separadas do quadro.
+- **Quadro danificado não vira tela em branco:** o app explica o que houve, oferece a cópia automática ou um backup, e guarda o arquivo com defeito.
+- **Backups de todas as versões** desde a 1.0.0 são restaurados a cada teste, para nada se perder ao atualizar.
+- **README em inglês,** e tamanho e tempo de abertura medidos a cada mudança.
+- **Quem usa a sincronização:** os dois aparelhos precisam estar na 1.9.0.
+
 ## 1.8.0 (27/12/2026)
 
 - **Tocar no dia abre o dia inteiro:** na Semana, cada cartão abre um painel com tudo daquele dia (pendente, feito, pulado e adiado), por pessoa e por período, sem corte. Dá para agir dali mesmo, e o cartão acompanha na hora.

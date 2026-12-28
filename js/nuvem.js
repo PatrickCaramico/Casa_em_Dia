@@ -14,8 +14,8 @@
     try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (_) { return false; }
   }
   const endereco = String(url).trim().replace(/\/+$/, '');
-  /** Este site tem nuvem? Numa visita a versão antiga, nunca: a cópia não pode sair do lugar. */
-  const disponivel = /^https:\/\/[\w-]+\.supabase\.co$/.test(endereco) && !!chave && !chaveSecreta(chave) && !globalThis.CDVisita && !!(globalThis.crypto && crypto.subtle);
+  /** Este site tem nuvem? Numa visita a versão antiga ou na casa de exemplo, nunca: aquilo não pode sair do lugar. */
+  const disponivel = /^https:\/\/[\w-]+\.supabase\.co$/.test(endereco) && !!chave && !chaveSecreta(chave) && !globalThis.CDVisita && !CD.palco && !!(globalThis.crypto && crypto.subtle);
 
   const nuvem = { disponivel, s: null, situacao: 'parada', erro: '', aoMudar: () => {}, aoPerder: () => {} };
   let cofre = null;
@@ -61,7 +61,8 @@
   const sozinho = (fazer) => (navigator.locks ? navigator.locks.request(CHAVE, fazer) : fazer());
   function sincronizar() {
     clearTimeout(relogio);
-    if (!nuvem.s || !disponivel) return Promise.resolve(false);
+    // Sem quadro aqui (danificado, ou limpo pelo navegador), enviar agora diria à casa que tudo foi apagado.
+    if (!nuvem.s || !disponivel || loja.quebrado || loja.estado.boasVindas) return Promise.resolve(false);
     andando = andando || (async () => {
       situar('andando');
       try {
@@ -127,6 +128,16 @@
     guardar();
     return sincronizar();
   }
+  /** Depois de recuperar o quadro de uma cópia: a casa manda, e daqui só vai o que ela não tem. */
+  function recomecar(estado) {
+    const s = ler();
+    if (!s) return;
+    nuvem.s = sinc.recomecar(s.codigo, estado);
+    guardar();
+    nuvem.s = null;
+  }
+  /** O quadro inteiro que está na casa deste aparelho, para quem perdeu o daqui. */
+  const buscar = async () => (await espiar(ler().codigo)).estado;
   const copia = () => { try { return JSON.parse(localStorage.getItem(COPIA)); } catch (_) { return null; } };
   function descartarCopia() { localStorage.removeItem(COPIA); }
   async function apagarDaNuvem() {
@@ -161,5 +172,5 @@
   }
   const link = () => `${location.href.split('#')[0]}#casa=${nuvem.s.codigo}`;
 
-  CD.nuvem = Object.assign(nuvem, { iniciar, sincronizar, criar, espiar, entrar, sair: soltar, apagarDaNuvem, copia, descartarCopia, link, esperando: () => (nuvem.s ? sinc.fila(nuvem.s).length : 0) });
+  CD.nuvem = Object.assign(nuvem, { iniciar, sincronizar, criar, espiar, entrar, sair: soltar, apagarDaNuvem, copia, descartarCopia, recomecar, buscar, temCasa: () => disponivel && !!ler(), esquecer: () => localStorage.removeItem(CHAVE), link, esperando: () => (nuvem.s ? sinc.fila(nuvem.s).length : 0) });
 })();
