@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const CD = (globalThis.CD = globalThis.CD || {});
-  const FORMATO = 4; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
+  const FORMATO = 5; // suba quando os registros ganharem campos: aparelho desatualizado para de sincronizar em vez de apagá-los
   const LOTE = 200;
   const LISTAS = { tarefa: 'tarefas', hist: 'historico', excecao: 'excecoes', credito: 'creditos', projeto: 'projetos', compra: 'compras', dica: 'dicas' };
   const CONJUNTOS = { mutirao: 'mutitem', saida: 'saidaitem' }; // uma lista do momento: a capa e os itens, cada um no seu registro
@@ -65,6 +65,8 @@
   function reconciliar(estado, op) {
     const porId = new Map(estado.historico.map((h) => [h.id, h]));
     let n = 0;
+    // Rotina de um dia cancelada no outro aparelho: o que nasceu aqui por causa dela volta ao lugar.
+    for (const t of estado.tarefas) if (t.proxima && t.proxima.rotina && !CD.rotina.rotinas(estado, t.proxima.rotina).length) { CD.rotina.voltar(estado, t.proxima.rotina, op.hoje); n++; }
     for (const t of estado.tarefas) {
       if (CD.acoes.retomarReaberta(estado, t, op)) n++;
       for (let voltas = 0; t.proxima && voltas < 60; voltas++) {

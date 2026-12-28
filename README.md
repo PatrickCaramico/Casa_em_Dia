@@ -43,7 +43,7 @@ Opcional e desligado por padrão. Em *Configurações*, uma pessoa toca em **Cri
 - **O código do convite é a chave.** Quem tiver o link vê e muda o quadro inteiro, então guarde como uma senha.
 - **O conteúdo vai cifrado.** O aparelho cifra tudo com o código antes de enviar. A nuvem vê o tipo, o tamanho e a hora de cada registro, e não o conteúdo.
 - **Sem internet, tudo continua funcionando.** As mudanças esperam numa fila. Se os dois mexerem na mesma coisa, vale a mudança mais recente, e a mesma tarefa concluída nos dois aparelhos conta uma vez só. Se um reabre e o outro conclui, vale o mais recente.
-- **Vai junto:** tarefas, histórico, perfis (com a foto pequena), projetos e exceções. **Não vai:** as fotos dos projetos e das tarefas, que ficam no aparelho em que foram tiradas.
+- **Vai junto:** tarefas, histórico, perfis (com a foto pequena), projetos, exceções e a rotina de cada dia. **Não vai:** as fotos dos projetos e das tarefas, que ficam no aparelho em que foram tiradas.
 - **Sair da casa** para de sincronizar aquele aparelho. **Apagar da nuvem** encerra a casa para todos. Nos dois casos, o quadro local continua inteiro.
 
 ### Ligar a sincronização no seu site
@@ -71,6 +71,10 @@ Toque no nome da tarefa para ver o resto: *Hoje não consigo*, *Adiar*, *Trocar*
 
 <img src="docs/celular-feitas.webp" alt="Feitas hoje, com o botão Reabrir em cada tarefa" width="265"> <img src="docs/celular-corrigir.webp" alt="Corrigir uma conclusão: quem fez, dia, hora e foto" width="265">
 
+**Amanhã vai ser diferente?** Em *Configurações → Minha rotina*, toque em **Amanhã na empresa**, **Amanhã em casa** ou **Outro dia**, ajuste a saída e a chegada e veja a prévia antes de salvar. Vale só naquela data, aparece para os dois e dá para editar ou cancelar: as tarefas voltam para onde estavam.
+
+<img src="docs/celular-minha-rotina.webp" alt="Minha rotina: a semana de sempre e os atalhos para um dia diferente" width="265"> <img src="docs/celular-previa.webp" alt="Prévia de um dia fora: o que muda de pessoa, o que espera a chegada e o que fica para outro dia" width="265">
+
 ## Como o rodízio decide
 
 Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da última vez". Por trás dela:
@@ -83,6 +87,13 @@ Cada tarefa mostra o motivo em uma frase, como "Vez da Lara: o Patrick fez da ú
    Contam as últimas quatro semanas, o que já está marcado e os favores em aberto.
 3. **Ajustes pequenos:** período preferido, quem fez por último e quanto cada um já tem no dia.
 4. **Teto do dia.** Se passaria do teto, a tarefa vai para outro dia, e a frase diz isso.
+
+**Um dia com rotina própria.** Quando alguém marca que vai estar fora, com hora de sair e de chegar:
+
+- a tarefa com período marcado fica com quem está em casa. Se não há ninguém, vira *urgente* para quem chega primeiro;
+- a que pode ser a qualquer hora espera a chegada, com 30 minutos de respiro. Com a casa vazia da manhã à tarde, segue para outro dia, menos as que voltam em menos de quatro dias, que esperam a noite;
+- chegando às 19h ou depois, são no máximo duas tarefas, 45 minutos ao todo e nada pesado. O resto vai para outro dia, sem contar atraso;
+- a escolha feita à mão na prévia vale mais que tudo isso, e o esforço a mais de quem ficou é compensado nos dias seguintes.
 
 **Exceções não viram dívida.** Se um viajou e o outro segurou a casa, aqueles dias não contam contra quem viajou: o rodízio retoma de onde parou.
 
@@ -180,6 +191,7 @@ Não há build: edite e recarregue. Os módulos são scripts comuns, para que o 
 | `js/perfis.js`, `js/avatares.js` | O que é de cada perfil, o recorte Minhas e os avatares |
 | `js/disponibilidade.js` | Rotina, exceções e o que cabe em cada período |
 | `js/equilibrio.js`, `js/rodizio.js` | Pontos, divisão combinada, escolha do responsável e previsão da semana |
+| `js/rotina.js` | A rotina de um dia: quem fica com o quê, a prévia e a volta ao que era |
 | `js/acoes.js`, `js/modos.js` | Concluir, reabrir, corrigir, adiar, trocar, créditos, dez minutos e mutirão |
 | `js/modelo.js`, `js/loja.js` | Formato dos dados, limpeza, backup, gravação e desfazer |
 | `js/resumos.js`, `js/agenda.js` | Frases, estatísticas, textos e `.ics` |

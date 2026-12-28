@@ -22,13 +22,14 @@
   }
   const quando = (data, min) => `${data.replace(/-/g, '')}T${D.hora(min).replace(':', '')}00`;
 
-  /** A hora do lembrete: a do período ou meia hora depois de a pessoa chegar, o que for mais tarde. */
+  /** A hora do lembrete: a do período ou, se a pessoa chega durante ele, meia hora depois da chegada. */
   function horario(estado, resp, data, janela) {
     let min = HORAS[janela];
     for (const id of resp) {
       const p = estado.pessoas.find((x) => x.id === id);
       const { chega } = p ? CD.disponibilidade.doDia(estado, p, data) : {};
-      if (chega && janela === 'noite') min = Math.max(min, D.minutos(chega) + 30);
+      const pronta = chega ? D.minutos(chega) + CD.disponibilidade.DESCANSO : 0;
+      if (pronta && (janela === 'noite' || pronta < CD.disponibilidade.janela(janela).fim)) min = Math.max(min, pronta);
     }
     return Math.min(min, 22 * 60 + 30);
   }

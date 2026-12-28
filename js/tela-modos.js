@@ -97,7 +97,7 @@
         if (tipo === 'viagem' && (!D.valida(de) || !D.valida(ate) || ate < de)) { avisar('Confira as datas: a volta vem depois da saída.'); return false; }
         CD.app.revisarCom(tipo === 'viagem' ? 'Viagem' : 'Antes de sair', (x, op) => {
           x.saida = { criadoEm: op.hoje, tipo, volta: tipo === 'viagem' ? ate : '', itens: CD.modos.montarSaida(tipo, nomes, quem) };
-          if (tipo === 'viagem') for (const pessoa of quem) x.excecoes.push({ id: CD.modelo.novoId(), pessoa, tipo: 'viagem', de, ate, janelas: null, chega: '' });
+          if (tipo === 'viagem') for (const pessoa of quem) { const v = { id: CD.modelo.novoId(), pessoa, tipo: 'viagem', de, ate, janelas: null, chega: '' }; CD.rotina.substituir(x, v, op); x.excecoes.push(v); }
         });
         if (location.hash !== '#hoje' && location.hash) location.hash = 'hoje';
         comDesfazer(tipo === 'viagem' ? `Boa viagem! O quadro espera a volta, ${D.no(ate, hoje)}.` : 'Lista pronta. Vão marcando.');

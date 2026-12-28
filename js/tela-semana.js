@@ -34,6 +34,7 @@
       const fora = ativas(e).filter((p) => CD.disponibilidade.bloqueado(e, p.id, data));
       return `<section class="dia${k === 0 ? ' hoje' : ''}" aria-labelledby="d-${data}"><header><h2 id="d-${data}">${k === 0 ? 'Hoje' : R.maiuscula(D.nomeDia(data))}</h2><time datetime="${data}">${D.partes(data)[2]}/${D.partes(data)[1]}</time></header>
         <div class="cargas">${cargas.map(({ p, n, t }) => `<div class="carga" data-cor="${p.cor}" title="${esc(p.nome)}: ${R.decimal(n)} de ${R.decimal(t)} pontos"><span class="so-leitor">${esc(p.nome)}: ${R.decimal(n)} de até ${R.decimal(t)} pontos</span><i style="width:${Math.min(100, (n / t) * 100)}%"></i></div>`).join('')}</div>
+        ${CD.rotina.rotinas(e, data).map((x) => `<p class="dica">${esc(R.fraseRotina(e, x))}</p>`).join('')}
         ${fora.length ? `<p class="dica">${esc(R.juntar(fora.map((p) => p.nome)))} de folga do quadro</p>` : ''}
         ${l.length ? `<ul>${l.map((x) => `<li><button type="button" class="item-dia" ${acao(x.planejada === (CD.acoes.achar(e, x.tarefa).proxima || {}).data ? 'opcoes' : 'editar', { id: x.tarefa, dia: data })}><span class="quem">${avatares(x.resp)}</span><span><b>${esc(x.nome)}</b><small>${x.planejada < hoje ? 'de outro dia' : CD.disponibilidade.janela(x.janela).nome}, ${R.duracao(x.minutos)}</small></span></button></li>`).join('')}</ul>` : '<p class="folga">Livre</p>'}</section>`;
     }).join('');

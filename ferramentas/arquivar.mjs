@@ -7,14 +7,21 @@ import { fileURLToPath } from 'node:url';
 import { versoes } from './marca.mjs';
 
 const raiz = fileURLToPath(new URL('../', import.meta.url));
-const git = (...a) => execFileSync('git', a, { cwd: raiz, maxBuffer: 1 << 26 });
+const git = (a, input) => execFileSync('git', a, { cwd: raiz, maxBuffer: 1 << 28, input });
 const DO_APP = /^(index\.html|manifest\.json|css\/|js\/|fontes\/|icones\/)/;
 export const injetar = (html, versao) => html.replace(/<title>/, `<script src="../visita.js" data-versao="${versao}"></script>\n$&`);
 
 /** [caminho, conteúdo] de tudo que a versão arquivada deve ter. */
 export function arquivosDaTag(versao) {
-  return git('ls-tree', '-r', '--name-only', '-z', `refs/tags/v${versao}`).toString().split('\0').filter((c) => DO_APP.test(c)).map((c) => {
-    const b = git('show', `refs/tags/v${versao}:${c}`);
+  const nomes = git(['ls-tree', '-r', '--name-only', '-z', `refs/tags/v${versao}`]).toString().split('\0').filter((c) => DO_APP.test(c));
+  // Um processo só para todos os arquivos: abrir um git para cada levava mais de um minuto no Windows. A resposta é "id tipo tamanho", o conteúdo e uma quebra.
+  const tudo = git(['cat-file', '--batch'], nomes.map((c) => `refs/tags/v${versao}:${c}\n`).join(''));
+  let k = 0;
+  return nomes.map((c) => {
+    const fim = tudo.indexOf(10, k);
+    const tamanho = Number(tudo.toString('utf8', k, fim).split(' ')[2]);
+    const b = tudo.subarray(fim + 1, fim + 1 + tamanho);
+    k = fim + tamanho + 2;
     return [c, c === 'index.html' ? Buffer.from(injetar(b.toString(), versao)) : b];
   });
 }

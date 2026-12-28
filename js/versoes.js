@@ -1,6 +1,44 @@
 /* Gerado do CHANGELOG.md por npm run marca. Não edite à mão. */
 globalThis.CD_VERSOES = [
  {
+  "versao": "1.7.0",
+  "data": "27/12/2026",
+  "mudancas": [
+   {
+    "t": "Minha rotina:",
+    "d": "no seu perfil, em Configurações, a semana de sempre e os dias que fogem dela. \"Amanhã na empresa\" e \"Amanhã em casa\" já vêm com os horários que você costuma usar."
+   },
+   {
+    "t": "Rotina de um dia:",
+    "d": "em casa, home office, na empresa ou fora (com saída e chegada), folga ou viagem. Vale só naquela data, dá para editar, cancelar e desfazer."
+   },
+   {
+    "t": "O dia se redistribui:",
+    "d": "o que tem hora marcada fica com quem está em casa, e o que pode esperar fica para depois da chegada, com 30 minutos de respiro. O esforço a mais de quem ficou volta equilibrado nos dias seguintes."
+   },
+   {
+    "t": "Noite leve para quem chega tarde:",
+    "d": "chegando às 19h ou depois, no máximo duas tarefas, 45 minutos ao todo e nada pesado. O resto segue para outro dia, sem contar atraso."
+   },
+   {
+    "t": "Os dois fora:",
+    "d": "a tarefa com hora marcada aparece como urgente para quem chega primeiro, e a que pode esperar é adiada."
+   },
+   {
+    "t": "Prévia antes de salvar:",
+    "d": "o que muda de pessoa, o que espera a chegada e o que vai para outro dia. Você ajusta qualquer uma, e a sua escolha vale mais que a do app."
+   },
+   {
+    "t": "Lembrete na hora certa:",
+    "d": "no calendário, a tarefa de quem chega à tarde também espera a chegada."
+   },
+   {
+    "t": "Nos dois perfis:",
+    "d": "a rotina diferente aparece em Hoje, na Semana e no Quadro da cozinha. Vai no backup e, com a sincronização ligada, para o outro aparelho, que também precisa estar na 1.7.0."
+   }
+  ]
+ },
+ {
   "versao": "1.6.0",
   "data": "27/12/2026",
   "mudancas": [

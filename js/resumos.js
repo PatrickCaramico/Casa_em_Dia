@@ -51,16 +51,23 @@
       trocada: `Vez trocada com ${outro}. O app compensa nas próximas.`,
       reagendada: 'Reagendada com calma, na primeira data que cabe.',
       escolhida: 'Data escolhida por vocês.',
+      combinada: 'Escolha de vocês para este dia.',
+      chegada: `Espera ${nome(estado, id)} chegar: ${quando}${m.hora ? `, a partir das ${m.hora}` : ''}, com calma.`,
+      primeiro: `Ninguém em casa na hora marcada: fica com quem chega primeiro, ${nome(estado, id)}${m.hora ? `, a partir das ${m.hora}` : ''}.`,
       adiantada: `Adiantada: ${nome(estado, id)} está com energia de sobra hoje.`
     }[m.cod] || `${vez}: pode ${quando} e está dentro do combinado.`;
     if (m.saiuDe) {
       const dia = D.relativa(m.saiuDe, hoje);
-      t += ` Era ${/^\d/.test(dia) ? 'dia ' : ''}${dia}; ${{ teto: 'mudou para ninguém passar do teto', tempo: 'mudou porque não cabia no dia', equilibrio: 'mudou para dividir melhor' }[m.porque] || 'mudou de data'}.`;
+      t += ` Era ${/^\d/.test(dia) ? 'dia ' : ''}${dia}; ${{ teto: 'mudou para ninguém passar do teto', tempo: 'mudou porque não cabia no dia', equilibrio: 'mudou para dividir melhor', noite: 'mudou para não pesar a noite de quem chega', vazia: 'a casa estará vazia, e isto não conta como atraso', fora: 'mudou porque quem faz estará fora', escolha: 'vocês deixaram para outro dia' }[m.porque] || 'mudou de data'}.`;
     }
     if (o.aviso === 'grande') t += ' Sozinha já passa do teto do dia: que tal dividir ou fazer juntos?';
     if (o.aviso === 'apertado') t += ' O dia ficou apertado.';
     return t;
   }
+
+  /* ---------- Rotina de um dia ---------- */
+  const situacaoDoDia = (x) => ({ casa: 'em casa', home: 'de home office', folga: 'de folga', viagem: 'em viagem' }[x.tipo] || `fora de casa, das ${x.sai} às ${x.chega}`);
+  const fraseRotina = (estado, x) => `${pessoa(estado, x.pessoa).nome} ${situacaoDoDia(x)}`;
 
   /* ---------- O que mudou em uma conclusão ---------- */
   /** "feita por Lara, reaberta por Patrick hoje": uma frase por anotação, da mais antiga para a mais nova. */
@@ -239,7 +246,7 @@
   }
 
   CD.resumos = {
-    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, notas, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
+    pessoa, nome, nomes, maiuscula, juntar, plural, duracao, decimal, textoMotivo, situacaoDoDia, fraseRotina, notas, deHoje, fraseDoDia, fraseMinha, fraseEquilibrio, porSemana, sequencia, maisAtrasadas, doMes,
     diaEmDados, textoDia, textoSemana, textoMes, pontos
   };
 })();

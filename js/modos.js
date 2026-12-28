@@ -96,7 +96,7 @@
         if (!adiada && (nivel !== 'disposto' || adiantadas >= 2 || t.proxima.data > CD.datas.somar(hoje, 2) || CD.recorrencia.ciclo(t.freq) < 7)) continue;
         const nova = CD.rodizio.distribuir(estado, t, hoje, { ...op, fixarData: true, preferir: pessoa });
         if (String(nova.resp) !== pessoa || nova.aviso) continue;
-        Object.assign(t.proxima, nova, adiada ? {} : { motivo: { cod: 'adiantada' } });
+        CD.rodizio.por(t.proxima, { ...nova, ...(adiada ? {} : { motivo: { cod: 'adiantada' } }) });
         if (!adiada) adiantadas++;
       }
     }

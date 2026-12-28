@@ -16,6 +16,8 @@
   const DESCANSO = 30; // minutos entre chegar em casa e a primeira tarefa
   const CHEGA_TARDE = 19 * 60; // de 19h em diante, a noite é curta e sem nada pesado
   const TEMPO_DE_QUEM_CHEGA_TARDE = 45;
+  const VEZES_DE_QUEM_CHEGA_TARDE = 2; // na rotina marcada para um dia, no máximo duas tarefas nessa noite
+  const ACORDADO = 8 * 60; // antes de sair, só conta das 8h em diante, e até meia hora antes da saída
 
   const EXCECOES = {
     home: { nome: 'Home office', icone: 'casa', dica: 'só tarefas rápidas durante o dia' },
@@ -24,18 +26,24 @@
     doente: { nome: 'Doente', icone: 'termometro', dica: 'não recebe nada' },
     ferias: { nome: 'Férias em casa', icone: 'sol', dica: 'livre o dia todo' },
     puxado: { nome: 'Dia puxado', icone: 'bateria', dica: 'só o leve, e metade do teto' },
+    // Só na rotina de um dia (js/rotina.js), que tem tela própria.
+    casa: { nome: 'Em casa', icone: 'casa', dica: 'livre o dia todo', soRotina: true },
+    folga: { nome: 'Folga', icone: 'sol', dica: 'em casa, com metade do teto', soRotina: true },
     visita: { nome: 'Visita em casa', icone: 'visita', dica: 'só tarefas leves e rápidas' },
     // A energia do dia usa o mesmo caminho das exceções, mas tem botões próprios.
     cansado: { nome: 'Cansado', icone: 'bateria', dica: 'menos esforço e nada pesado', energia: true },
     disposto: { nome: 'Disposto', icone: 'sol', dica: 'cabe um pouco mais', energia: true }
   };
   const BLOQUEIAM = ['viagem', 'doente'];
+  const DIZEM_ONDE = ['home', 'presencial', 'viagem', 'ferias']; // onde a pessoa está: a rotina marcada para o dia vale no lugar destas
 
   const janela = (id) => JANELAS.find((j) => j.id === id);
   const janelaAgora = (min) => (JANELAS.find((j) => min < j.fim) || JANELAS[3]).id;
 
-  const excecoesDe = (estado, pessoaId, data) =>
-    estado.excecoes.filter((e) => e.pessoa === pessoaId && e.de <= data && data <= e.ate);
+  function excecoesDe(estado, pessoaId, data) {
+    const l = estado.excecoes.filter((e) => e.pessoa === pessoaId && e.de <= data && data <= e.ate);
+    return l.some((e) => e.rotina) ? l.filter((e) => e.rotina || !DIZEM_ONDE.includes(e.tipo)) : l;
+  }
   const energiaDe = (estado, pessoaId, data) => (excecoesDe(estado, pessoaId, data).find((e) => EXCECOES[e.tipo].energia) || { tipo: 'normal' }).tipo;
   const bloqueado = (estado, pessoaId, data) =>
     excecoesDe(estado, pessoaId, data).some((e) => BLOQUEIAM.includes(e.tipo) && !e.janelas);
@@ -60,8 +68,10 @@
       const vale = (id) => !e.janelas || e.janelas.includes(id);
       const por = (ids, situacao) => ids.filter(vale).forEach((id) => { dia.janelas[id].situacao = situacao; });
       if (e.tipo === 'home') { por(DE_DIA, 'home'); por(['noite'], 'livre'); if (!e.janelas) dia.chega = ''; }
-      if (e.tipo === 'presencial') { por(DE_DIA, 'fora'); por(['noite'], 'livre'); if (!e.janelas) dia.chega = e.chega || chegadaDeCostume(pessoa); }
-      if (e.tipo === 'ferias') { por(JANELAS.map((j) => j.id), 'livre'); if (!e.janelas) dia.chega = ''; }
+      if (e.tipo === 'presencial' && e.sai) { por(JANELAS.map((j) => j.id), 'livre'); dia.sai = e.sai; dia.chega = e.chega; dia.rotina = true; }
+      else if (e.tipo === 'presencial') { por(DE_DIA, 'fora'); por(['noite'], 'livre'); if (!e.janelas) dia.chega = e.chega || chegadaDeCostume(pessoa); }
+      if (e.tipo === 'folga') dia.tetoFator = Math.min(dia.tetoFator, 0.5);
+      if (['ferias', 'casa', 'folga'].includes(e.tipo)) { por(JANELAS.map((j) => j.id), 'livre'); if (!e.janelas) dia.chega = ''; }
       if (e.tipo === 'puxado') { if (!e.janelas) dia.tetoFator = 0.5; JANELAS.filter((j) => vale(j.id)).forEach((j) => { dia.janelas[j.id].soLeve = true; }); }
       if (e.tipo === 'cansado') { dia.tetoFator = Math.min(dia.tetoFator, 0.6); for (const j of JANELAS) Object.assign(dia.janelas[j.id], { pesado: false, cansado: true }); }
       if (e.tipo === 'disposto' && dia.tetoFator === 1) dia.tetoFator = 1.4;
@@ -76,8 +86,9 @@
       let tempo = j.tempo;
       if (dia.chega) {
         const chega = D.minutos(dia.chega);
-        tempo = Math.min(tempo, Math.max(0, j.fim - Math.max(chega + DESCANSO, j.inicio)));
-        if (chega >= CHEGA_TARDE && j.id === 'noite') { tempo = Math.min(tempo, TEMPO_DE_QUEM_CHEGA_TARDE); x.pesado = false; x.chegouTarde = true; }
+        const antes = dia.sai ? Math.min(j.fim, D.minutos(dia.sai) - DESCANSO) - Math.max(ACORDADO, j.inicio) : 0;
+        tempo = Math.min(tempo, Math.max(0, antes, j.fim - Math.max(chega + DESCANSO, j.inicio)));
+        if (chega >= CHEGA_TARDE && j.id === 'noite') { tempo = Math.min(tempo, TEMPO_DE_QUEM_CHEGA_TARDE); x.pesado = false; x.chegouTarde = true; if (dia.rotina) x.vezes = VEZES_DE_QUEM_CHEGA_TARDE; }
         if (tempo === 0) x.situacao = 'fora';
       }
       if (x.situacao === 'fora') tempo = 0;
@@ -88,13 +99,13 @@
     return dia;
   }
 
-  /** Por que a tarefa não cabe neste período, ou '' quando cabe. `ocupado`: minutos já comprometidos nele. */
-  function impede(x, tarefa, ocupado = 0) {
+  /** Por que a tarefa não cabe neste período, ou '' quando cabe. `ocupado` e `vezes`: minutos e tarefas já comprometidos nele. */
+  function impede(x, tarefa, ocupado = 0, vezes = 0) {
     if (x.situacao === 'fora') return 'fora';
     if (x.soLeve && tarefa.esforco !== 'leve') return 'puxado';
     if (!x.pesado && tarefa.esforco === 'pesado') return x.situacao === 'home' ? 'home' : x.cansado ? 'cansado' : 'cansaco';
     if (tarefa.minutos > x.maximo) return x.situacao === 'home' ? 'home' : 'tempo';
-    if (ocupado + tarefa.minutos > x.tempo) return 'cheio';
+    if (ocupado + tarefa.minutos > x.tempo || vezes >= (x.vezes || Infinity)) return 'cheio';
     return '';
   }
 
@@ -109,5 +120,5 @@
     return Array.from({ length: 7 }, (_, d) => (d === 0 || d === 6 ? livre() : util()));
   }
 
-  CD.disponibilidade = { JANELAS, EXCECOES, BLOQUEIAM, janela, janelaAgora, excecoesDe, energiaDe, bloqueado, doDia, impede, rotinaModelo, chegadaDeCostume };
+  CD.disponibilidade = { DIZEM_ONDE, DESCANSO, CHEGA_TARDE, JANELAS, EXCECOES, BLOQUEIAM, janela, janelaAgora, excecoesDe, energiaDe, bloqueado, doDia, impede, rotinaModelo, chegadaDeCostume };
 })();

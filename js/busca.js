@@ -8,7 +8,7 @@
   /** [nome, outras palavras, ação, dados] */
   const ATALHOS = [
     ['Nova tarefa', 'criar adicionar', 'nova', {}], ['Novo projeto', 'criar adicionar', 'projeto', {}], ['Tenho 10 minutos', 'rapido dez', 'rapido', {}], ['Vem visita', 'mutirao arrumar', 'mutirao', {}],
-    ['Vou sair', 'viagem conferir porta', 'saida', {}], ['Baixar backup', 'salvar copia exportar', 'backup', {}], ['Exportar para o calendário', 'lembrete agenda ics', 'calendario', { tipo: 'tudo' }],
+    ['Mudar a rotina de um dia', 'amanha empresa fora folga home office excecao', 'rotina-dia', {}], ['Vou sair', 'viagem conferir porta', 'saida', {}], ['Baixar backup', 'salvar copia exportar', 'backup', {}], ['Exportar para o calendário', 'lembrete agenda ics', 'calendario', { tipo: 'tudo' }],
     ['Folha para a geladeira', 'imprimir semana', 'geladeira', {}], ['Trocar de perfil', 'pessoa usuario', 'perfis', {}], ['Mudar o tema', 'claro escuro cor', 'tema', {}], ['Ver versões', 'novidades', 'versoes', {}]
   ];
 

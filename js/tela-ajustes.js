@@ -58,6 +58,7 @@
     const secao = (id, titulo, texto, corpo) => `<section class="painel" aria-labelledby="s-${id}"><header><div><h2 id="s-${id}">${titulo}</h2>${texto ? `<p>${texto}</p>` : ''}</div></header>${corpo}</section>`;
     return `<h1 tabindex="-1">Configurações</h1><div class="duas">
       ${CD.telaPerfis.secao(e, secao)}
+      ${CD.telaRotina.secao(e, secao, hoje)}
       ${secao('pessoas', 'Pessoas e rotina', 'O rodízio só chama quem pode naquele período.', `<ul class="cadastro">${l.map((p) => `<li>${avatar(p, 'grande')}<button type="button" class="t-corpo" ${acao('pessoa', { id: p.id })}><b>${esc(p.nome)}</b><small>${esc(resumoRotina(p))}</small></button>${botao('Rotina', 'rotina', { id: p.id }, { icone: 'relogio', classe: 'sutil', extra: `aria-label="Rotina ${esc(R.nome(e, p.id, 'de'))}"` })}</li>`).join('')}</ul>
         ${l.length < M.MAX_PESSOAS ? `<div class="linha">${botao('Adicionar pessoa', 'pessoa', {}, { icone: 'mais' })}</div>` : ''}`)}
       ${secao('meta', 'Divisão combinada', 'A parte do esforço de cada um. O app compensa ao longo das semanas.', `${meta(e, 'uteis')}${meta(e, 'fds')}${l.length < 2 ? '<p class="folga">Com uma pessoa só, não há o que dividir.</p>' : ''}

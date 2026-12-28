@@ -23,7 +23,7 @@
     if (juntos.length) grupos.push({ cor: '', topo: `<span class="quem">${avatares(juntos[0].proxima.resp)}</span><h2>Juntos</h2>`, l: juntos });
     const mercado = CD.compras.quantos(e);
     const manut = CD.equilibrio.abertas(e).filter((t) => t.manutencao && t.proxima.data <= D.somar(hoje, 7));
-    const pe = [mercado ? `${R.plural(mercado, 'item', 'itens')} no mercado` : '', manut.length ? `Manutenção por perto: ${R.juntar(manut.slice(0, 3).map((t) => t.nome))}` : ''].filter(Boolean);
+    const pe = [...CD.rotina.rotinas(e, hoje).map((x) => R.fraseRotina(e, x)), mercado ? `${R.plural(mercado, 'item', 'itens')} no mercado` : '', manut.length ? `Manutenção por perto: ${R.juntar(manut.slice(0, 3).map((t) => t.nome))}` : ''].filter(Boolean);
     return `<section class="q-topo"><div class="q-casa">${CD.casa.desenhar(luzes, CD.enfeites.ver(e, hoje).desenhos)}</div><div><time id="q-hora">${agora()}</time><p>${R.maiuscula(D.nomeDia(hoje))}, ${D.longa(hoje)}</p><h1 tabindex="-1">${esc(R.fraseDoDia(e, hoje))}</h1></div></section>
       <div class="q-pessoas">${grupos.map((g) => `<section class="painel"${g.cor ? ` data-cor="${g.cor}"` : ''}><header>${g.topo}</header>${g.l.length ? `<ul>${g.l.map(linha).join('')}</ul>` : '<p class="folga">Livre por hoje</p>'}</section>`).join('')}</div>
       <footer class="q-pe"><p>${esc(pe.join('. '))}</p><div class="linha">${document.fullscreenEnabled ? botao('Tela cheia', 'quadro-cheia', {}, { classe: 'sutil', icone: 'tela' }) : ''}<a class="b sutil" href="#hoje">${ico('fechar')}<span>Sair do quadro</span></a></div></footer>`;
