@@ -12,6 +12,7 @@
 - **Cópia automática por dia:** as três últimas ficam neste aparelho, separadas do quadro.
 - **Quadro danificado não vira tela em branco:** o app explica o que houve, oferece a cópia automática ou um backup, e guarda o arquivo com defeito.
 - **Backups de todas as versões** desde a 1.0.0 são restaurados a cada teste, para nada se perder ao atualizar.
+- **Primeira abertura mais rápida:** os arquivos do app agora baixam ao mesmo tempo, e não um depois do outro.
 - **README em inglês,** e tamanho e tempo de abertura medidos a cada mudança.
 - **Quem usa a sincronização:** os dois aparelhos precisam estar na 1.9.0.
 

@@ -45,6 +45,10 @@ globalThis.CD_VERSOES = [
     "d": "desde a 1.0.0 são restaurados a cada teste, para nada se perder ao atualizar."
    },
    {
+    "t": "Primeira abertura mais rápida:",
+    "d": "os arquivos do app agora baixam ao mesmo tempo, e não um depois do outro."
+   },
+   {
     "t": "README em inglês,",
     "d": "e tamanho e tempo de abertura medidos a cada mudança."
    },
