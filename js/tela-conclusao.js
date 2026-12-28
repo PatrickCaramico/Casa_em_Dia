@@ -62,6 +62,9 @@
     let guardada; // a foto de agora, para o desfazer
     let nova; // undefined: não mexeu; null: remover; Blob: trocar
     let url = '';
+    let pronta = null; // promessa da foto ainda sendo lida ou preparada: Salvar espera por ela
+    let salvando = false;
+    const esperar = (p) => { const minha = p.finally(() => { if (pronta === minha) pronta = null; }); pronta = minha; return minha; };
     janela({
       titulo: h.nome, classe: 'gaveta', rotulo: 'Salvar',
       corpo: `<fieldset class="marcas"><legend>Quem fez</legend>${pessoas.map((p) => marcar('por', p.nome, h.por.includes(p.id), p.id)).join('')}</fieldset>
@@ -81,15 +84,20 @@
         lugar.addEventListener('change', async (ev) => {
           const [f] = ev.target.files;
           if (!f) return;
-          try { nova = await CD.fotos.comprimir(f); mostrar(); $('#c-arquivo', el).focus(); } catch (_) { avisar('Não consegui ler esta foto. Tente outra, em JPEG ou PNG.'); }
+          const antes = pronta;
+          try { await esperar((async () => { const b = await CD.fotos.comprimir(f); await Promise.resolve(antes).catch(() => {}); nova = b; })()); mostrar(); $('#c-arquivo', el).focus(); } catch (_) { salvando = false; avisar('Não consegui ler esta foto. Tente outra, em JPEG ou PNG.'); }
         });
         lugar.addEventListener('click', (ev) => { if (ev.target.closest('[data-tirar]')) { nova = guardada ? null : undefined; mostrar(); $('#c-arquivo', el).focus(); } });
         el.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); });
         mostrar();
-        guardada = await CD.fotos.ler(chave.id, chave.lado).catch(() => undefined);
+        await esperar(CD.fotos.ler(chave.id, chave.lado).catch(() => undefined).then((b) => { guardada = b; }));
         if (guardada && nova === undefined) mostrar();
       },
       enviar: (f, form) => {
+        if (pronta) {
+          if (!salvando) { salvando = true; pronta.then(() => { salvando = false; if (form.isConnected) form.requestSubmit(); }, () => {}); }
+          return false;
+        }
         const [por, data, hora] = [f.getAll('por'), f.get('data'), f.get('hora')];
         if (!por.length) { avisar('Marque pelo menos uma pessoa.'); return false; }
         if (!D.valida(data) || data > hoje || (data === hoje && hora && D.minutos(hora) > agora)) { avisar('Escolha um dia e uma hora que já passaram.'); form.elements[data === hoje ? 'hora' : 'data'].focus(); return false; }

@@ -53,6 +53,30 @@ test('pelo Histórico: a de ontem volta para hoje ou fica na data original, uma 
   await expect(page.locator('.tarefa', { hasText: 'Lavar a louça' })).toHaveCount(1);
 });
 
+test('corrigir: salvar antes de a foto ficar pronta espera por ela, e desfazer traz a antiga', async ({ page }) => {
+  test.slow();
+  await comHistoria(page);
+  await page.getByRole('button', { name: 'Feito: Lavar a louça' }).click();
+  const janela = page.locator('dialog');
+  const trocar = async (cor) => {
+    await feitas(page, 'Lavar a louça').getByRole('button', { name: /^Corrigir a conclusão/ }).click();
+    await janela.locator('#c-arquivo').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await foto(page, cor) });
+    await janela.getByRole('button', { name: 'Salvar' }).click();
+    await janela.getByRole('button', { name: 'Salvar' }).click({ timeout: 300 }).catch(() => {}); // toque repetido não salva duas vezes
+    await expect(janela).toHaveCount(0);
+    await expect(aviso(page)).toContainText('Lavar a louça: feito por');
+  };
+  // Um celular lento: preparar e ler a foto demoram.
+  await page.evaluate(() => { for (const n of ['comprimir', 'ler']) { const f = CD.fotos[n]; CD.fotos[n] = async (...a) => { await new Promise((r) => setTimeout(r, 900)); return f(...a); }; } });
+  await trocar('#3ee6f0');
+  await expect.poll(async () => Object.keys(await tamanhos(page)).length).toBe(1);
+  const primeira = await tamanhos(page);
+  await trocar('#ff0000');
+  await expect.poll(async () => JSON.stringify(await tamanhos(page)) === JSON.stringify(primeira), { timeout: 9000 }).toBe(false);
+  await aviso(page).getByRole('button', { name: 'Desfazer' }).click();
+  await expect.poll(() => tamanhos(page), { timeout: 9000 }).toEqual(primeira);
+});
+
 test('corrigir: quem fez, dia e foto, com desfazer', async ({ page }) => {
   test.slow(); // comprime duas fotos
   await comHistoria(page);
